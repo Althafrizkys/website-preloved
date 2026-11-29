@@ -188,6 +188,8 @@ Semua akun demo memakai password **`Demo12345!`** dan sudah terverifikasi (tanpa
 Buka C:\xampp\php\php.ini, ubah ;extension=gd menjadi extension=gd (hapus titik koma)
 php -m | findstr -i gd
 php artisan db:seed --class=DemoSeeder
+
+DemoSeeder membuat gambar produk dengan PHP GD. Kalau ekstensinya belum aktif, seeder berhenti dengan error "Ekstensi PHP GD belum terpasang"
 ```
 
 Aman dijalankan berulang: data lama milik 3 akun demo dihapus, lalu dibuat ulang.
