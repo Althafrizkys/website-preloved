@@ -185,6 +185,8 @@ Semua akun demo memakai password **`Demo12345!`** dan sudah terverifikasi (tanpa
 ### 🔄 Mengulang data demo
 
 ```bash
+Buka C:\xampp\php\php.ini, ubah ;extension=gd menjadi extension=gd (hapus titik koma), simpan, lalu restart Apache di XAMPP. Cek lagi dengan perintah yang sama.
+php -m | findstr -i gd
 php artisan db:seed --class=DemoSeeder
 ```
 
