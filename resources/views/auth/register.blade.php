@@ -13,6 +13,18 @@
         @csrf
 
         <div>
+            <label for="name" class="sr-only">Nama lengkap</label>
+            <div class="relative">
+                <x-auth.icon name="user-plus" :class="$icon" />
+                <input id="name" name="name" type="text" value="{{ old('name') }}" placeholder="Nama lengkap" autocomplete="name" maxlength="255"
+                    class="{{ $field }} pr-4">
+            </div>
+            @error('name')
+                <p class="{{ $error }}">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
             <label for="email" class="sr-only">Email kampus</label>
             <div class="relative">
                 <x-auth.icon name="mail" :class="$icon" />
@@ -34,7 +46,7 @@
             @error('npm')
                 <p class="{{ $error }}">{{ $message }}</p>
             @else
-                <p class="mt-1.5 px-4 text-[12px] text-[#6b7a82]">Wajib untuk UNSIKA, boleh kosong untuk UBP</p>
+                <p class="mt-1.5 px-4 text-[12px] text-[#6b7a82]">UNSIKA: sama dengan angka di email. UBP: isi NIM kamu.</p>
             @enderror
         </div>
 

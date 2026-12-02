@@ -21,6 +21,7 @@ class RegisterRequest extends FormRequest
         $npm = trim((string) $this->input('npm'));
 
         $this->merge([
+            'name' => trim((string) preg_replace('/\s+/', ' ', (string) $this->input('name'))),
             'email' => strtolower(trim((string) $this->input('email'))),
             'npm' => $npm === '' ? null : $npm,
         ]);
@@ -32,6 +33,7 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'npm' => ['nullable', 'regex:/^[0-9]+$/', 'max:30', 'unique:users,npm'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
@@ -44,6 +46,8 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.max' => 'Nama maksimal 255 karakter.',
             'email.required' => 'Email kampus wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah digunakan.',
@@ -77,16 +81,14 @@ class RegisterRequest extends FormRequest
                     return;
                 }
 
-                // NPM wajib dan harus sama dengan angka di email hanya untuk UNSIKA.
-                // Untuk UBP, NIM opsional (tidak bisa dicocokkan dengan email).
-                if ($info['campus'] === 'UNSIKA') {
-                    $npm = $this->input('npm');
+                // NPM/NIM wajib untuk semua mahasiswa sebagai jaminan.
+                // UNSIKA: harus sama dengan angka di email. UBP: tidak bisa dicocokkan dengan email.
+                $npm = $this->input('npm');
 
-                    if ($npm === null) {
-                        $validator->errors()->add('npm', 'NPM wajib diisi untuk mahasiswa UNSIKA.');
-                    } elseif ($npm !== $info['local']) {
-                        $validator->errors()->add('npm', 'NPM harus sama dengan angka pada email kampus.');
-                    }
+                if ($npm === null) {
+                    $validator->errors()->add('npm', 'NPM/NIM wajib diisi.');
+                } elseif ($info['campus'] === 'UNSIKA' && $npm !== $info['local']) {
+                    $validator->errors()->add('npm', 'NPM harus sama dengan angka pada email kampus.');
                 }
             },
         ];

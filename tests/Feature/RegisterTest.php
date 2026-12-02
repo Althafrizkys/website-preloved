@@ -13,6 +13,7 @@ class RegisterTest extends TestCase
     private function payload(array $override = []): array
     {
         return array_merge([
+            'name' => 'Althaf Rizky',
             'email' => '2410631170172@student.unsika.ac.id',
             'npm' => '2410631170172',
             'password' => 'rahasia123',
@@ -28,34 +29,57 @@ class RegisterTest extends TestCase
         $this->assertSame('UNSIKA', $user->campus);
         $this->assertSame('2024', $user->cohort);
         $this->assertSame('2410631170172', $user->npm);
-        $this->assertNull($user->name);
+        $this->assertSame('Althaf Rizky', $user->name);
         $this->assertFalse((bool) $user->is_verified);
         $this->assertNotSame('rahasia123', $user->password);
     }
 
-    public function test_ubp_valid_tanpa_nim(): void
+    public function test_ubp_valid_dengan_nim(): void
     {
         $this->post('/register', $this->payload([
             'email' => 'ak24.reysadwiputra@mhs.ubpkarawang.ac.id',
-            'npm' => '',
+            'npm' => '2410001',
         ]))->assertRedirect('/otp');
 
         $user = User::where('email', 'ak24.reysadwiputra@mhs.ubpkarawang.ac.id')->first();
         $this->assertSame('UBP', $user->campus);
         $this->assertSame('2024', $user->cohort);
-        $this->assertNull($user->npm);
+        $this->assertSame('2410001', $user->npm);
     }
 
-    public function test_dua_user_ubp_tanpa_nim_boleh(): void
+    public function test_ubp_tanpa_nim_ditolak(): void
     {
-        foreach (['ak24.satu', 'ak24.dua'] as $nama) {
-            $this->post('/register', $this->payload([
-                'email' => $nama.'@mhs.ubpkarawang.ac.id',
-                'npm' => null,
-            ]))->assertRedirect('/otp');
-        }
+        $this->post('/register', $this->payload([
+            'email' => 'ak24.reysadwiputra@mhs.ubpkarawang.ac.id',
+            'npm' => '',
+        ]))->assertSessionHasErrors('npm');
 
-        $this->assertSame(2, User::count());
+        $this->assertSame(0, User::count());
+    }
+
+    public function test_nim_ubp_tidak_harus_sama_dengan_email(): void
+    {
+        $this->post('/register', $this->payload([
+            'email' => 'ak24.reysadwiputra@mhs.ubpkarawang.ac.id',
+            'npm' => '987654',
+        ]))->assertRedirect('/otp');
+
+        $this->assertSame('987654', User::first()->npm);
+    }
+
+    public function test_nim_ubp_duplikat_ditolak(): void
+    {
+        $this->post('/register', $this->payload([
+            'email' => 'ak24.satu@mhs.ubpkarawang.ac.id',
+            'npm' => '2410001',
+        ]))->assertRedirect('/otp');
+
+        $this->post('/register', $this->payload([
+            'email' => 'ak24.dua@mhs.ubpkarawang.ac.id',
+            'npm' => '2410001',
+        ]))->assertSessionHasErrors('npm');
+
+        $this->assertSame(1, User::count());
     }
 
     public function test_email_huruf_besar_dinormalisasi(): void
@@ -113,5 +137,19 @@ class RegisterTest extends TestCase
         $this->post('/register', $this->payload())->assertRedirect('/otp');
         $this->post('/register', $this->payload())->assertSessionHasErrors('email');
         $this->assertSame(1, User::count());
+    }
+
+    public function test_nama_wajib_diisi(): void
+    {
+        $this->post('/register', $this->payload(['name' => '   ']))
+            ->assertSessionHasErrors('name');
+        $this->assertSame(0, User::count());
+    }
+
+    public function test_spasi_berlebih_pada_nama_dirapikan(): void
+    {
+        $this->post('/register', $this->payload(['name' => '  Althaf   Rizky  ']))->assertRedirect('/otp');
+
+        $this->assertSame('Althaf Rizky', User::first()->name);
     }
 }
