@@ -134,7 +134,7 @@
                             Produk Dipesan
                         </h2>
                         <p class="mt-1 text-[12px] text-[#718096]">
-                            Penjual: {{ $seller?->name ?? 'Penjual' }} ({{ $seller?->campus ?? 'Kampus' }}) · {{ $items->count() }} produk, {{ $totalUnits }} unit
+                            Penjual: <x-profile-link :user="$seller">{{ $seller?->name ?? 'Penjual' }}</x-profile-link> ({{ $seller?->campus ?? 'Kampus' }}) · {{ $items->count() }} produk, {{ $totalUnits }} unit
                         </p>
 
                         <div class="mt-4">
