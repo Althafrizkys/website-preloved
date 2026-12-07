@@ -27,9 +27,13 @@
     <header class="flex items-center justify-between gap-3 border-b border-[#e7ebee] px-3 py-3 sm:px-5 sm:py-4">
         <div class="flex min-w-0 items-center gap-3">
             <a href="{{ route('chat.index') }}" class="mr-1 grid size-11 shrink-0 place-items-center rounded-full text-[24px] text-[#236a5a] transition-colors hover:bg-[#edf7f4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8fd0bb] lg:hidden" aria-label="Kembali ke daftar pesan">‹</a>
-            @include('chat._avatar', ['user' => $other, 'size' => 'size-12'])
+            <x-profile-link :user="$other" plain class="shrink-0">
+    @include('chat._avatar', ['user' => $other, 'size' => 'size-12'])
+</x-profile-link>
             <div class="min-w-0">
-                <p class="truncate font-['Poppins'] text-[16px] font-semibold text-[#263746]">{{ $other?->name ?? 'Pengguna' }}</p>
+               <p class="truncate font-['Poppins'] text-[16px] font-semibold text-[#263746]">
+    <x-profile-link :user="$other">{{ $other?->name ?? 'Pengguna' }}</x-profile-link>
+</p>
                 <p class="mt-0.5 text-[11px]">
                     @if ($other?->campus)
                         <span class="inline-block max-w-full truncate rounded-full bg-[#e6f4f0] px-2.5 py-0.5 align-bottom font-medium text-[#236a5a]">{{ $other->campus }} · {{ $isWishlistConversation ? ($iAmSeller ? 'Pemilik wishlist' : 'Calon penjual') : ($iAmSeller ? 'Pembeli' : 'Penjual') }}</span>
