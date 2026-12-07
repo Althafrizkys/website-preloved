@@ -10,7 +10,9 @@
                 <article class="rounded-[12px] border border-[#e7ebee] p-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h3 class="text-[13px] font-semibold text-[#263746]">{{ $conversation->buyer?->name ?? 'Pembeli' }}</h3>
+                            <h3 class="text-[13px] font-semibold text-[#263746]">
+    <x-profile-link :user="$conversation->buyer">{{ $conversation->buyer?->name ?? 'Pembeli' }}</x-profile-link>
+</h3>
                             @if ($conversation->buyer?->campus)
                                 <p class="mt-1 text-[11px] text-[#718096]">{{ $conversation->buyer->campus }}</p>
                             @endif
