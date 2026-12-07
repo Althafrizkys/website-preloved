@@ -17,6 +17,7 @@ class OtpFlowTest extends TestCase
         Mail::fake();
 
         $this->post('/register', [
+            'name' => 'Althaf Rizky',
             'email' => '2410631170172@student.unsika.ac.id',
             'npm' => '2410631170172',
             'password' => 'rahasia123',

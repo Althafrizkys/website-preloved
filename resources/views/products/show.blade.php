@@ -22,7 +22,7 @@
             $sellerInitial = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($sellerName, 0, 1));
         @endphp
 
-        <main class="mx-auto max-w-[1076px] px-4 pb-10 pt-5 sm:px-0 sm:pt-7">
+        <main class="mx-auto max-w-[1076px] px-4 pb-10 pt-5 sm:px-6 sm:pt-7 lg:px-0">
             <nav class="mb-5 truncate text-[12px] text-[#718096] sm:text-[13px]" aria-label="Breadcrumb">
                 <a href="{{ route('home') }}" class="hover:text-[#00523f]">Beranda</a>
                 <span class="px-2">/</span>
@@ -33,6 +33,9 @@
 
             @if (session('success'))
                 <p class="mb-5 rounded-[10px] bg-[#e6f7f1] px-4 py-3 text-[14px] text-[#00523f]">{{ session('success') }}</p>
+            @endif
+            @if ($errors->has('product_id') || $errors->has('quantity'))
+                <p class="mb-5 rounded-[10px] bg-[#fff5f5] px-4 py-3 text-[14px] text-[#9b3434]" role="alert">{{ $errors->first('product_id') ?: $errors->first('quantity') }}</p>
             @endif
 
             <section class="grid gap-6 rounded-[14px] border border-[#e5e9ed] bg-white p-4 shadow-[0_3px_12px_rgba(22,34,48,0.04)] sm:p-[22px] lg:grid-cols-[0.83fr_1fr] lg:gap-[42px]" aria-labelledby="product-title">
@@ -108,7 +111,7 @@
 
                     <div class="mt-4 border-t border-[#e2e7e9] pt-4 sm:mt-4">
                         <h2 class="text-[13px] font-semibold text-[#263746]">Tentang produk</h2>
-                        <p class="mt-2 line-clamp-3 whitespace-pre-line text-[12px] leading-[1.7] text-[#718096]">{{ $product->description }}</p>
+                        <p class="mt-2 line-clamp-3 whitespace-pre-line text-[14px] leading-[1.7] text-[#718096]">{{ $product->description }}</p>
                     </div>
 
                     <div class="mt-auto pt-6">
@@ -144,14 +147,23 @@
                                     @endif
                                 @endif
                             @endif
-                            <button type="button" disabled title="Fitur keranjang segera hadir" class="inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-1.5 rounded-[8px] border border-[#dce3e6] px-4 text-[12px] font-semibold text-[#236a5a] opacity-80">
-                                <svg class="size-[17px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                    <path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
-                                    <circle cx="10" cy="20" r="1.2" fill="currentColor"/>
-                                    <circle cx="18" cy="20" r="1.2" fill="currentColor"/>
-                                </svg>
-                                Keranjang
-                            </button>
+                            @php
+                                $cartIcon = '<svg class="size-[17px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><circle cx="10" cy="20" r="1.2" fill="currentColor"/><circle cx="18" cy="20" r="1.2" fill="currentColor"/></svg>';
+                            @endphp
+                            @guest
+                                <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] border border-[#dce3e6] px-4 text-[12px] font-semibold text-[#236a5a] transition hover:border-[#00523f] hover:bg-[#f7f9fa]">{!! $cartIcon !!} Keranjang</a>
+                            @else
+                                @if ((int) auth()->id() === (int) $product->seller_id || $product->status !== 'tersedia' || $product->stock < 1)
+                                    <button type="button" disabled title="{{ (int) auth()->id() === (int) $product->seller_id ? 'Tidak bisa memasukkan barang sendiri ke keranjang' : 'Stok barang habis' }}" class="inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-1.5 rounded-[8px] border border-[#dce3e6] px-4 text-[12px] font-semibold text-[#718096] opacity-70">{!! $cartIcon !!} Keranjang</button>
+                                @else
+                                    <form method="POST" action="{{ route('cart.store') }}" data-product-cart-form class="contents">
+                                        @csrf
+                                        <input type="hidden" name="product_id" value="{{ $product->product_id }}">
+                                        <input type="hidden" name="quantity" value="1" data-product-cart-quantity>
+                                        <button type="submit" class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] border border-[#dce3e6] px-4 text-[12px] font-semibold text-[#236a5a] transition hover:border-[#00523f] hover:bg-[#f7f9fa]">{!! $cartIcon !!} Keranjang</button>
+                                    </form>
+                                @endif
+                            @endguest
                         </div>
                     </div>
                 </div>
@@ -159,7 +171,11 @@
 
             <section class="mt-5 flex flex-col gap-4 rounded-[12px] border border-[#e5e9ed] bg-white p-4 shadow-[0_2px_8px_rgba(22,34,48,0.025)] sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3" aria-label="Informasi penjual">
                 <div class="flex min-w-0 items-center gap-3">
-                    <div class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-[#e9d8e6] font-['Poppins'] text-[17px] font-semibold text-[#00523f]" aria-hidden="true">{{ $sellerInitial }}</div>
+                    @if ($product->seller)
+                        <x-avatar :user="$product->seller" size="size-14" text="text-[17px]" />
+                    @else
+                        <div class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-[#e9d8e6] font-['Poppins'] text-[17px] font-semibold text-[#00523f]" aria-hidden="true">{{ $sellerInitial }}</div>
+                    @endif
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <p class="truncate text-[13px] font-semibold text-[#263746]">{{ $sellerName }}</p>
@@ -203,7 +219,7 @@
 
             <section class="mt-5 rounded-[12px] border border-[#e5e9ed] bg-white p-4 sm:p-5" aria-labelledby="description-title">
                 <h2 id="description-title" class="font-['Poppins'] text-[15px] font-semibold text-[#263746]">Deskripsi Produk</h2>
-                <p class="mt-2 whitespace-pre-line text-[12px] leading-[1.8] text-[#718096]">{{ $product->description }}</p>
+                <p class="mt-2 whitespace-pre-line text-[14px] leading-[1.8] text-[#718096]">{{ $product->description }}</p>
                 @if ($product->usage_period || $product->defects)
                     <div class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[12px] text-[#526170]">
                         @if ($product->usage_period)
@@ -222,7 +238,7 @@
                     <a href="{{ route('home', ['kategori' => $product->category_id]) }}" class="text-[11px] font-medium text-[#00523f] hover:underline">Lihat semua</a>
                 </div>
                 @if ($relatedProducts->isNotEmpty())
-                    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
+                    <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 sm:gap-5">
                         @foreach ($relatedProducts as $relatedProduct)
                             <a href="{{ route('products.show', $relatedProduct) }}" class="group flex min-w-0 flex-col overflow-hidden rounded-[17px] bg-white shadow-[0_2px_10px_rgba(22,34,48,0.045)] transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(22,34,48,0.09)]">
                                 <div class="aspect-[0.82] overflow-hidden bg-[#f0f1ef]">

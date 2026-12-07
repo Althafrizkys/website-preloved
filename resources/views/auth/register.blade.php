@@ -1,95 +1,91 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+@php
+    $field = 'block h-12 w-full rounded-full border-2 border-transparent bg-[#e4eee9] pl-12 text-[16px] text-[#1f2933] placeholder:text-[#6b7a82] outline-none transition focus:border-[#00523f] focus:bg-[#f3f8f5]';
+    $icon = 'pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-[#00523f]';
+    $error = 'mt-1.5 px-4 text-[13px] text-[#c0392b]';
+    $eye = 'absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full p-1.5 text-[#6b7a82] hover:text-[#00523f]';
+@endphp
 
-        <title>Sign Up - {{ config('app.name', 'Seklov') }}</title>
+<x-layouts.auth title="Sign Up" badge="user-plus">
+    <h1 class="text-center text-[22px] font-bold text-[#00382a]">Buat akun Seklov</h1>
+    <p class="mt-1 text-center text-[14px] text-[#5b6770]">Pakai email kampus UNSIKA atau UBP</p>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <form method="POST" action="{{ url('/register') }}" class="mt-5 space-y-3">
+        @csrf
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="m-0 bg-white font-['Inter']">
-        <div class="relative flex min-h-screen overflow-hidden bg-white">
-
-            {{-- Dekorasi pojok kanan atas --}}
-            <div class="absolute top-0 right-0 h-[200px] w-[243px]">
-                <div class="absolute inset-[0_-1.65%_-4%_-1.65%]">
-                    <img src="{{ asset('images/dekor-kanan-atas.svg') }}" alt="" class="block size-full max-w-none">
-                </div>
+        <div>
+            <label for="name" class="sr-only">Nama lengkap</label>
+            <div class="relative">
+                <x-auth.icon name="user-plus" :class="$icon" />
+                <input id="name" name="name" type="text" value="{{ old('name') }}" placeholder="Nama lengkap" autocomplete="name" maxlength="255"
+                    class="{{ $field }} pr-4">
             </div>
+            @error('name')
+                <p class="{{ $error }}">{{ $message }}</p>
+            @enderror
+        </div>
 
-            {{-- Panel kiri --}}
-            <div class="flex w-[55%] flex-col items-center justify-center rounded-tr-[383px] rounded-bl-[396px] bg-linear-to-b from-[#00523c] via-[#005a42] via-[44.231%] to-[#00b888] shadow-[0_4px_4px_rgba(0,0,0,0.25)]">
-                {{-- Logo: sementara placeholder lingkaran putih --}}
-                <div class="size-[182px] rounded-full bg-white shadow-[0_4px_4px_rgba(0,0,0,0.25)]"></div>
-
-                <h1 class="mt-[29px] text-center font-['Poppins'] text-[48px] leading-[72px] font-semibold text-[#ececec] [text-shadow:0_4px_4px_rgba(0,0,0,0.25)]">
-                    WELCOME TO<br>SEKLOV
-                </h1>
-
-                <div class="mt-[184px] w-[395px]">
-                    <p class="text-center text-[24px] text-white [text-shadow:0_4px_4px_rgba(0,0,0,0.25)]">Sudah punya akun?</p>
-                    <a href="/login" class="mt-[12px] flex h-[48px] w-full items-center justify-center rounded-[10px] bg-white text-[24px] font-semibold text-[#00523f]">
-                        Login
-                    </a>
-                </div>
+        <div>
+            <label for="email" class="sr-only">Email kampus</label>
+            <div class="relative">
+                <x-auth.icon name="mail" :class="$icon" />
+                <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="Email kampus" autocomplete="email"
+                    class="{{ $field }} pr-4">
             </div>
+            @error('email')
+                <p class="{{ $error }}">{{ $message }}</p>
+            @enderror
+        </div>
 
-            {{-- Panel kanan --}}
-            <div class="flex flex-1 items-center justify-center">
-                <div class="w-[395px]">
-                    <h2 class="mb-[70px] text-center font-['Poppins'] text-[48px] leading-normal font-semibold text-[#00523f] [text-shadow:0_4px_4px_rgba(0,0,0,0.25)]">
-                        Sign Up
-                    </h2>
+        <div>
+            <label for="npm" class="sr-only">NPM atau NIM</label>
+            <div class="relative">
+                <x-auth.icon name="id" :class="$icon" />
+                <input id="npm" name="npm" type="text" value="{{ old('npm') }}" placeholder="NPM / NIM" inputmode="numeric"
+                    class="{{ $field }} pr-4">
+            </div>
+            @error('npm')
+                <p class="{{ $error }}">{{ $message }}</p>
+            @else
+                <p class="mt-1.5 px-4 text-[12px] text-[#6b7a82]">UNSIKA: sama dengan angka di email. UBP: isi NIM kamu.</p>
+            @enderror
+        </div>
 
-                    <form method="POST" action="{{ url('/register') }}">
-                        @csrf
+        <div>
+            <label for="password" class="sr-only">Buat password</label>
+            <div class="relative" data-password-field>
+                <x-auth.icon name="lock" :class="$icon" />
+                <input id="password" name="password" type="password" placeholder="Buat password (min. 8 karakter)" autocomplete="new-password"
+                    class="{{ $field }} pr-12">
+                <button type="button" data-toggle-password aria-label="Tampilkan password" class="{{ $eye }}">
+                    <x-auth.icon name="eye" data-icon-show />
+                    <x-auth.icon name="eye-off" class="hidden size-5" data-icon-hide />
+                </button>
+            </div>
+            @error('password')
+                <p class="{{ $error }}">{{ $message }}</p>
+            @enderror
+        </div>
 
-                        <div>
-                            <label for="email" class="block text-[24px] text-[#00523f]">email kampus :</label>
-                            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email"
-                                class="mt-[6px] block h-[48px] w-full rounded-[5px] bg-[rgba(0,82,63,0.6)] px-[21px] text-[24px] text-white">
-                            @error('email')
-                                <p class="mt-1 text-[16px] text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div class="mt-[11px]">
-                            <label for="npm" class="block text-[24px] text-[#00523f]">Npm atau NIM :</label>
-                            <input id="npm" name="npm" type="text" value="{{ old('npm') }}" inputmode="numeric"
-                                class="mt-[6px] block h-[48px] w-full rounded-[5px] bg-[rgba(0,82,63,0.6)] px-[21px] text-[24px] text-white">
-                            @error('npm')
-                                <p class="mt-1 text-[16px] text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div class="mt-[11px]">
-                            <label for="password" class="block text-[24px] text-[#00523f]">Buat Password :</label>
-                            <input id="password" name="password" type="password" autocomplete="new-password"
-                                class="mt-[6px] block h-[48px] w-full rounded-[5px] bg-[rgba(0,82,63,0.6)] px-[21px] text-[24px] text-white">
-                            @error('password')
-                                <p class="mt-1 text-[16px] text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div class="mt-[11px]">
-                            <label for="password_confirmation" class="block text-[24px] text-[#00523f]">Konfirmasi Password :</label>
-                            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password"
-                                class="mt-[6px] block h-[48px] w-full rounded-[5px] bg-[rgba(0,82,63,0.6)] px-[21px] text-[24px] text-white">
-                        </div>
-
-                        <button type="submit"
-                            class="mt-[57px] h-[48px] w-full cursor-pointer rounded-[10px] border border-[#00523f] bg-[#00523f] text-[24px] font-semibold text-white">
-                            Daftar
-                        </button>
-                    </form>
-                </div>
+        <div>
+            <label for="password_confirmation" class="sr-only">Konfirmasi password</label>
+            <div class="relative" data-password-field>
+                <x-auth.icon name="lock" :class="$icon" />
+                <input id="password_confirmation" name="password_confirmation" type="password" placeholder="Ulangi password" autocomplete="new-password"
+                    class="{{ $field }} pr-12">
+                <button type="button" data-toggle-password aria-label="Tampilkan password" class="{{ $eye }}">
+                    <x-auth.icon name="eye" data-icon-show />
+                    <x-auth.icon name="eye-off" class="hidden size-5" data-icon-hide />
+                </button>
             </div>
         </div>
-    </body>
-</html>
+
+        <button type="submit"
+            class="!mt-5 h-12 w-full cursor-pointer rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-[16px] font-semibold text-white shadow-[0_6px_16px_rgba(0,82,63,0.30)] transition hover:brightness-110 active:scale-[0.99]">
+            Daftar
+        </button>
+    </form>
+
+    <p class="mt-5 text-center text-[14px] text-[#5b6770]">
+        Sudah punya akun? <a href="{{ route('login') }}" class="font-bold text-[#00523f] hover:underline">Masuk</a>
+    </p>
+</x-layouts.auth>

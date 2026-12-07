@@ -10,7 +10,7 @@
 
     {{-- Top Navbar --}}
     <header class="sticky top-0 z-30 border-b border-[#e5eaed] bg-white">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+        <div class="mx-auto flex max-w-6xl flex-col items-start gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div class="flex items-center gap-3">
                 <a href="{{ route('admin.dashboard') }}" class="text-[22px] font-extrabold tracking-tight text-[#084734]">
                     Seklov
@@ -20,9 +20,9 @@
                 </span>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto sm:gap-3">
                 <a href="{{ route('home') }}"
-                   class="rounded-[10px] border border-[#dce3e6] bg-white px-3.5 py-2 text-[13px] font-medium text-[#202b3d] hover:bg-[#f7f9fa]">
+                   class="inline-flex min-h-11 items-center rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] font-medium text-[#202b3d] hover:bg-[#f7f9fa]">
                     Lihat Beranda
                 </a>
                 <span class="hidden text-[13px] text-[#5c6a7a] sm:inline">
@@ -31,7 +31,7 @@
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit"
-                            class="rounded-[10px] bg-[#fee2e2] px-3.5 py-2 text-[13px] font-semibold text-[#b91c1c] hover:bg-[#fecaca]">
+                            class="min-h-11 rounded-[10px] bg-[#fee2e2] px-3.5 text-[14px] font-semibold text-[#b91c1c] hover:bg-[#fecaca]">
                         Keluar
                     </button>
                 </form>
@@ -87,11 +87,12 @@
                 <p class="mt-1 text-[12px] text-[#084734]">{{ $stats['active_meeting_points'] }} titik aktif tersedia</p>
             </div>
 
-            <div class="rounded-[16px] border border-[#e5eaed] bg-white p-5 shadow-xs">
+            <a href="#section-transaksi-cod"
+               class="block rounded-[16px] border border-[#e5eaed] bg-white p-5 shadow-xs transition hover:border-[#084734]">
                 <p class="text-[12px] font-medium text-[#64748b]">Total Transaksi COD</p>
                 <p class="mt-2 text-[28px] font-bold text-[#0f172a]">{{ $stats['total_transactions'] }}</p>
-                <p class="mt-1 text-[12px] text-[#64748b]">Seluruh transaksi tercatat</p>
-            </div>
+                <p class="mt-1 text-[12px] font-medium text-[#084734]">Lihat detail &amp; status transaksi &rarr;</p>
+            </a>
         </section>
 
         {{-- Manajemen Titik COD & Kampus --}}
@@ -109,11 +110,11 @@
                            value="{{ $pointSearch ?? '' }}"
                            oninput="filterMeetingPoints()"
                            placeholder="Cari titik COD / patokan..."
-                           class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3.5 py-2 text-[13px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none sm:w-64">
+                           class="min-h-11 w-full rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none sm:w-64">
 
                     <select id="campusFilterSelect"
                             onchange="filterMeetingPoints()"
-                            class="rounded-[10px] border border-[#dce3e6] bg-white px-3.5 py-2 text-[13px] font-medium text-[#202b3d] focus:border-[#084734] focus:outline-none">
+                            class="min-h-11 w-full rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] font-medium text-[#202b3d] focus:border-[#084734] focus:outline-none sm:w-auto">
                         <option value="" @selected(($campusFilter ?? '') === '')>Semua Kampus</option>
                         <option value="UNSIKA" @selected(($campusFilter ?? '') === 'UNSIKA')>UNSIKA</option>
                         <option value="UBP" @selected(($campusFilter ?? '') === 'UBP')>UBP</option>
@@ -129,7 +130,7 @@
                     <div class="md:col-span-2">
                         <label class="mb-1 block text-[12px] font-semibold text-[#334155]">Kampus</label>
                         <select name="campus" required
-                                class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3 py-2 text-[13px] text-[#202b3d] focus:border-[#084734] focus:outline-none">
+                                class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3 py-2 text-[14px] text-[#202b3d] focus:border-[#084734] focus:outline-none">
                             <option value="UNSIKA" @selected(old('campus') === 'UNSIKA')>UNSIKA</option>
                             <option value="UBP" @selected(old('campus') === 'UBP')>UBP</option>
                         </select>
@@ -139,14 +140,14 @@
                         <label class="mb-1 block text-[12px] font-semibold text-[#334155]">Nama Titik COD</label>
                         <input type="text" name="point_name" value="{{ old('point_name') }}" required
                                placeholder="Contoh: Depan Gedung Rektorat"
-                               class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3 py-2 text-[13px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none">
+                               class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3 py-2 text-[14px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none">
                     </div>
 
                     <div class="md:col-span-4">
                         <label class="mb-1 block text-[12px] font-semibold text-[#334155]">Deskripsi / Patokan Lokasi</label>
                         <input type="text" name="address_description" value="{{ old('address_description') }}" required
                                placeholder="Contoh: Area tangga lobi utama dekat pos satpam"
-                               class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3 py-2 text-[13px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none">
+                               class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3 py-2 text-[14px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none">
                     </div>
 
                     <div class="flex items-center justify-between gap-3 md:col-span-3 md:justify-end">
@@ -157,7 +158,7 @@
                         </label>
 
                         <button type="submit"
-                                class="rounded-[10px] bg-[#084734] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#063829]">
+                                class="min-h-11 rounded-[10px] bg-[#084734] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#063829]">
                             + Tambah Titik
                         </button>
                     </div>
@@ -166,7 +167,7 @@
 
             {{-- Tabel Titik COD --}}
             <div class="mt-5 overflow-x-auto">
-                <table class="w-full border-collapse text-left">
+                <table class="w-full min-w-[720px] border-collapse text-left">
                     <thead>
                         <tr class="border-b border-[#e5eaed] text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
                             <th class="py-3 pr-4">Kampus</th>
@@ -210,7 +211,7 @@
                                                 data-description="{{ $point->address_description }}"
                                                 data-active="{{ $point->is_active ? '1' : '0' }}"
                                                 onclick="openEditPointModal(this)"
-                                                class="rounded-[8px] border border-[#dce3e6] bg-white px-3 py-1.5 text-[12px] font-medium text-[#202b3d] hover:bg-[#f7f9fa]">
+                                                class="min-h-11 rounded-[8px] border border-[#dce3e6] bg-white px-3 text-[14px] font-medium text-[#202b3d] hover:bg-[#f7f9fa]">
                                             Edit
                                         </button>
 
@@ -220,7 +221,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
-                                                    class="rounded-[8px] bg-[#fee2e2] px-3 py-1.5 text-[12px] font-medium text-[#b91c1c] hover:bg-[#fecaca]">
+                                                    class="min-h-11 rounded-[8px] bg-[#fee2e2] px-3 text-[14px] font-medium text-[#b91c1c] hover:bg-[#fecaca]">
                                                 Hapus
                                             </button>
                                         </form>
@@ -255,13 +256,13 @@
                     </p>
                 </div>
 
-                <form action="{{ route('admin.dashboard') }}" method="GET" class="flex flex-wrap items-center gap-2">
+                <form action="{{ route('admin.dashboard') }}" method="GET" class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                     <input type="text" name="product_q" value="{{ $productSearch ?? '' }}"
                            placeholder="Cari nama produk / penjual..."
-                           class="rounded-[10px] border border-[#dce3e6] bg-white px-3.5 py-2 text-[13px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none">
+                           class="min-h-11 w-full min-w-0 rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none sm:w-auto">
 
                     <select name="product_status"
-                            class="rounded-[10px] border border-[#dce3e6] bg-white px-3.5 py-2 text-[13px] text-[#202b3d] focus:border-[#084734] focus:outline-none">
+                            class="min-h-11 w-full rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] focus:border-[#084734] focus:outline-none sm:w-auto">
                         <option value="">Semua Status</option>
                         <option value="available" @selected(($productStatusFilter ?? '') === 'available')>Tersedia</option>
                         <option value="sold" @selected(($productStatusFilter ?? '') === 'sold')>Terjual</option>
@@ -269,13 +270,13 @@
                     </select>
 
                     <button type="submit"
-                            class="rounded-[10px] bg-[#084734] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#063829]">
+                            class="min-h-11 rounded-[10px] bg-[#084734] px-4 text-[14px] font-semibold text-white hover:bg-[#063829]">
                         Cari
                     </button>
 
                     @if (($productSearch ?? '') !== '' || ($productStatusFilter ?? '') !== '')
                         <a href="{{ route('admin.dashboard') }}"
-                           class="rounded-[10px] border border-[#dce3e6] bg-white px-3.5 py-2 text-[13px] font-medium text-[#475569] hover:bg-[#f7f9fa]">
+                           class="inline-flex min-h-11 items-center rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] font-medium text-[#475569] hover:bg-[#f7f9fa]">
                             Reset
                         </a>
                     @endif
@@ -283,7 +284,7 @@
             </div>
 
             <div class="mt-5 overflow-x-auto">
-                <table class="w-full border-collapse text-left">
+                <table class="w-full min-w-[760px] border-collapse text-left">
                     <thead>
                         <tr class="border-b border-[#e5eaed] text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
                             <th class="py-3 pr-4">Produk</th>
@@ -332,7 +333,7 @@
                                 <td class="py-3.5 text-right">
                                     <div class="inline-flex items-center justify-end gap-2">
                                         <a href="{{ route('products.show', $product) }}" target="_blank"
-                                           class="rounded-[8px] border border-[#dce3e6] bg-white px-3 py-1.5 text-[12px] font-medium text-[#202b3d] hover:bg-[#f7f9fa]">
+                                           class="inline-flex min-h-11 items-center rounded-[8px] border border-[#dce3e6] bg-white px-3 text-[14px] font-medium text-[#202b3d] hover:bg-[#f7f9fa]">
                                             Lihat
                                         </a>
 
@@ -342,7 +343,7 @@
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
-                                                    class="rounded-[8px] bg-[#fee2e2] px-3 py-1.5 text-[12px] font-medium text-[#b91c1c] hover:bg-[#fecaca]">
+                                                    class="min-h-11 rounded-[8px] bg-[#fee2e2] px-3 text-[14px] font-medium text-[#b91c1c] hover:bg-[#fecaca]">
                                                 Hapus
                                             </button>
                                         </form>
@@ -367,6 +368,129 @@
             @endif
         </section>
 
+        {{-- Monitoring Transaksi COD --}}
+        <section id="section-transaksi-cod" class="rounded-[16px] border border-[#e5eaed] bg-white p-6 shadow-xs">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-[18px] font-bold text-[#0f172a]">Monitoring Transaksi COD</h2>
+                    <p class="text-[13px] text-[#64748b]">
+                        Pantau seluruh transaksi COD antar mahasiswa beserta titik temu dan statusnya.
+                    </p>
+                </div>
+
+                <form action="{{ route('admin.dashboard') }}#section-transaksi-cod" method="GET" class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                    <input type="text" name="tx_q" value="{{ $transactionSearch ?? '' }}"
+                           placeholder="Cari produk, pembeli, penjual..."
+                           class="min-h-11 w-full min-w-0 rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none sm:w-auto">
+
+                    <select name="tx_status"
+                            class="min-h-11 w-full rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] focus:border-[#084734] focus:outline-none sm:w-auto">
+                        <option value="">Semua Status</option>
+                        <option value="pending" @selected(($transactionStatusFilter ?? '') === 'pending')>Menunggu Konfirmasi</option>
+                        <option value="confirmed" @selected(($transactionStatusFilter ?? '') === 'confirmed')>Dijadwalkan COD</option>
+                        <option value="completed" @selected(($transactionStatusFilter ?? '') === 'completed')>Selesai</option>
+                        <option value="cancelled" @selected(($transactionStatusFilter ?? '') === 'cancelled')>Dibatalkan</option>
+                    </select>
+
+                    <button type="submit"
+                            class="min-h-11 rounded-[10px] bg-[#084734] px-4 text-[14px] font-semibold text-white hover:bg-[#063829]">
+                        Cari
+                    </button>
+
+                    @if (($transactionSearch ?? '') !== '' || ($transactionStatusFilter ?? '') !== '')
+                        <a href="{{ route('admin.dashboard') }}#section-transaksi-cod"
+                           class="inline-flex min-h-11 items-center rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] font-medium text-[#475569] hover:bg-[#f7f9fa]">
+                            Reset
+                        </a>
+                    @endif
+                </form>
+            </div>
+
+            <div class="mt-5 overflow-x-auto">
+                <table class="w-full min-w-[720px] border-collapse text-left">
+                    <thead>
+                        <tr class="border-b border-[#e5eaed] text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
+                            <th class="py-3 pr-4">Produk &amp; Total</th>
+                            <th class="py-3 pr-4">Pembeli &rarr; Penjual</th>
+                            <th class="py-3 pr-4">Titik COD &amp; Jadwal</th>
+                            <th class="py-3 pr-4">Status Transaksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#eef2f5] text-[13px]">
+                        @forelse ($transactions ?? [] as $tx)
+                            @php
+                                $firstItem = $tx->items->first();
+                                $txProductName = $firstItem?->product?->product_name ?? ($tx->product?->product_name ?? 'Produk tidak tersedia');
+                                $txQty = $firstItem?->quantity ?? ($tx->quantity ?? 1);
+                                $rawStatus = $tx->transaction_status ?? $tx->cod_status ?? $tx->status ?? '';
+                                $txStatus = strtolower((string) $rawStatus);
+                            @endphp
+                            <tr class="hover:bg-[#fafbfc]">
+                                <td class="py-3.5 pr-4">
+                                    <p class="font-semibold text-[#0f172a]">
+                                        {{ $txProductName }}
+                                        <span class="text-[12px] font-normal text-[#64748b]">(x{{ $txQty }})</span>
+                                    </p>
+                                    <p class="text-[12px] font-semibold text-[#084734]">
+                                        Rp {{ number_format((float) ($tx->total_price ?? $tx->agreed_price ?? $firstItem?->subtotal ?? 0), 0, ',', '.') }}
+                                    </p>
+                                </td>
+                                <td class="py-3.5 pr-4">
+                                    <p class="text-[#202b3d]">
+                                        <span class="font-medium">{{ $tx->buyer->name ?? '-' }}</span>
+                                        <span class="text-[#94a3b8]">&rarr;</span>
+                                        <span class="font-medium">{{ $tx->seller->name ?? '-' }}</span>
+                                    </p>
+                                    <p class="text-[12px] text-[#64748b]">
+                                        {{ $tx->buyer->campus ?? '-' }} / {{ $tx->seller->campus ?? '-' }}
+                                    </p>
+                                </td>
+                                <td class="py-3.5 pr-4">
+                                    <p class="font-medium text-[#202b3d]">
+                                        {{ $tx->meetingPoint->point_name ?? ($tx->custom_meeting_point ?? 'Belum ditentukan') }}
+                                    </p>
+                                    <p class="text-[12px] text-[#64748b]">
+                                        {{ $tx->cod_schedule ? \Carbon\Carbon::parse($tx->cod_schedule)->format('d M Y, H:i') : ($tx->created_at?->format('d M Y, H:i') ?? '-') }}
+                                    </p>
+                                </td>
+                                <td class="py-3.5 pr-4">
+                                    @if (in_array($txStatus, ['completed', 'selesai', 'done']))
+                                        <span class="inline-flex rounded-full bg-[#dcfce7] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803d]">
+                                            Selesai
+                                        </span>
+                                    @elseif (in_array($txStatus, ['confirmed', 'scheduled', 'dijadwalkan', 'processing']))
+                                        <span class="inline-flex rounded-full bg-[#e0f2fe] px-2.5 py-0.5 text-[11px] font-semibold text-[#0369a1]">
+                                            Dijadwalkan COD
+                                        </span>
+                                    @elseif (in_array($txStatus, ['cancelled', 'canceled', 'dibatalkan', 'rejected']))
+                                        <span class="inline-flex rounded-full bg-[#fee2e2] px-2.5 py-0.5 text-[11px] font-semibold text-[#b91c1c]">
+                                            Dibatalkan
+                                        </span>
+                                    @else
+                                        <span class="inline-flex rounded-full bg-[#fef3c7] px-2.5 py-0.5 text-[11px] font-semibold text-[#b45309]">
+                                            {{ $rawStatus !== '' ? ucfirst($rawStatus) : 'Menunggu Konfirmasi' }}
+                                        </span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="py-6 text-center text-[13px] text-[#64748b]">
+                                    Belum ada transaksi COD yang tercatat.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if (isset($transactions) && method_exists($transactions, 'links'))
+                <div class="mt-4">
+                    {{ $transactions->links() }}
+                </div>
+            @endif
+        </section>
+
         {{-- Manajemen Akun & Role Pengguna --}}
         <section class="rounded-[16px] border border-[#e5eaed] bg-white p-6 shadow-xs">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -375,26 +499,26 @@
                     <p class="text-[13px] text-[#64748b]">Atur hak akses admin atau nonaktifkan akun bermasalah.</p>
                 </div>
 
-                <form action="{{ route('admin.dashboard') }}" method="GET" class="flex flex-wrap items-center gap-2">
+                <form action="{{ route('admin.dashboard') }}" method="GET" class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                     <input type="text" name="q" value="{{ $search }}"
                            placeholder="Cari nama, email, atau NPM..."
-                           class="rounded-[10px] border border-[#dce3e6] bg-white px-3.5 py-2 text-[13px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none">
+                           class="min-h-11 w-full min-w-0 rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none sm:w-auto">
 
                     <select name="role"
-                            class="rounded-[10px] border border-[#dce3e6] bg-white px-3.5 py-2 text-[13px] text-[#202b3d] focus:border-[#084734] focus:outline-none">
+                            class="min-h-11 w-full rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] focus:border-[#084734] focus:outline-none sm:w-auto">
                         <option value="">Semua Role</option>
                         <option value="user" @selected($roleFilter === 'user')>User</option>
                         <option value="admin" @selected($roleFilter === 'admin')>Admin</option>
                     </select>
 
                     <button type="submit"
-                            class="rounded-[10px] bg-[#084734] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#063829]">
+                            class="min-h-11 rounded-[10px] bg-[#084734] px-4 text-[14px] font-semibold text-white hover:bg-[#063829]">
                         Cari
                     </button>
 
                     @if ($search !== '' || $roleFilter !== '')
                         <a href="{{ route('admin.dashboard') }}"
-                           class="rounded-[10px] border border-[#dce3e6] bg-white px-3.5 py-2 text-[13px] font-medium text-[#475569] hover:bg-[#f7f9fa]">
+                           class="inline-flex min-h-11 items-center rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] font-medium text-[#475569] hover:bg-[#f7f9fa]">
                             Reset
                         </a>
                     @endif
@@ -402,7 +526,7 @@
             </div>
 
             <div class="mt-5 overflow-x-auto">
-                <table class="w-full border-collapse text-left">
+                <table class="w-full min-w-[760px] border-collapse text-left">
                     <thead>
                         <tr class="border-b border-[#e5eaed] text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
                             <th class="py-3 pr-4">Pengguna</th>
@@ -428,7 +552,7 @@
                                         @method('PATCH')
                                         <select name="role" onchange="this.form.submit()"
                                                 @disabled($user->user_id === auth()->id())
-                                                class="rounded-[8px] border border-[#dce3e6] bg-white px-2.5 py-1 text-[12px] font-medium text-[#202b3d] disabled:bg-[#f1f5f9] disabled:text-[#94a3b8]">
+                                                class="min-h-11 rounded-[8px] border border-[#dce3e6] bg-white px-2.5 text-[14px] font-medium text-[#202b3d] disabled:bg-[#f1f5f9] disabled:text-[#94a3b8]">
                                             <option value="user" @selected($user->role === 'user')>user</option>
                                             <option value="admin" @selected($user->role === 'admin')>admin</option>
                                         </select>
@@ -449,14 +573,27 @@
                                     @if ($user->user_id === auth()->id())
                                         <span class="text-[12px] italic text-[#94a3b8]">Akun saat ini</span>
                                     @else
-                                        <form action="{{ route('admin.users.toggle-status', $user) }}" method="POST" class="inline">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit"
-                                                    class="rounded-[8px] px-3 py-1.5 text-[12px] font-medium {{ $user->is_active ? 'bg-[#fee2e2] text-[#b91c1c] hover:bg-[#fecaca]' : 'bg-[#dcfce7] text-[#15803d] hover:bg-[#bbf7d0]' }}">
-                                                {{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                                            </button>
-                                        </form>
+                                        <div class="inline-flex items-center justify-end gap-2">
+                                            <form action="{{ route('admin.users.toggle-status', $user) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                        @disabled($user->is_active)
+                                                        class="min-h-11 rounded-[8px] px-3 text-[14px] font-medium {{ $user->is_active ? 'cursor-not-allowed bg-[#f1f5f9] text-[#94a3b8]' : 'bg-[#dcfce7] text-[#15803d] hover:bg-[#bbf7d0]' }}">
+                                                    Aktifkan
+                                                </button>
+                                            </form>
+
+                                            <form action="{{ route('admin.users.toggle-status', $user) }}" method="POST" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                        @disabled(! $user->is_active)
+                                                        class="min-h-11 rounded-[8px] px-3 text-[14px] font-medium {{ ! $user->is_active ? 'cursor-not-allowed bg-[#f1f5f9] text-[#94a3b8]' : 'bg-[#fee2e2] text-[#b91c1c] hover:bg-[#fecaca]' }}">
+                                                    Nonaktifkan
+                                                </button>
+                                            </form>
+                                        </div>
                                     @endif
                                 </td>
                             </tr>
@@ -480,11 +617,11 @@
 
     {{-- Modal Edit Titik COD --}}
     <div id="editPointModal" style="display: none;"
-         class="fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
-        <div class="w-full max-w-md rounded-[16px] bg-white p-6 shadow-xl">
+         class="fixed inset-0 z-50 items-center justify-center overflow-y-auto bg-black/50 p-4">
+        <div class="max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-[16px] bg-white p-5 shadow-xl sm:p-6">
             <div class="flex items-center justify-between">
                 <h3 class="text-[16px] font-bold text-[#0f172a]">Edit Titik COD Kampus</h3>
-                <button type="button" onclick="closeEditPointModal()" class="text-[20px] leading-none text-[#64748b] hover:text-[#0f172a]">&times;</button>
+                <button type="button" onclick="closeEditPointModal()" aria-label="Tutup" class="grid size-11 place-items-center text-[24px] leading-none text-[#64748b] hover:text-[#0f172a]">&times;</button>
             </div>
 
             <form id="editPointForm" method="POST" class="mt-4 space-y-3.5">
@@ -522,11 +659,11 @@
 
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeEditPointModal()"
-                            class="rounded-[10px] border border-[#dce3e6] bg-white px-4 py-2 text-[13px] font-medium text-[#475569] hover:bg-[#f7f9fa]">
+                            class="min-h-11 rounded-[10px] border border-[#dce3e6] bg-white px-4 text-[14px] font-medium text-[#475569] hover:bg-[#f7f9fa]">
                         Batal
                     </button>
                     <button type="submit"
-                            class="rounded-[10px] bg-[#084734] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#063829]">
+                            class="min-h-11 rounded-[10px] bg-[#084734] px-4 text-[14px] font-semibold text-white hover:bg-[#063829]">
                         Simpan Perubahan
                     </button>
                 </div>

@@ -1,73 +1,60 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+@php
+    $wait = max(0, (int) ($wait ?? 0));
+@endphp
 
-        <title>Verifikasi OTP - {{ config('app.name', 'Seklov') }}</title>
+<x-layouts.auth title="Verifikasi OTP" badge="mail-check" :chips="false">
+    <h1 class="text-center text-[22px] font-bold text-[#00382a]">Verifikasi OTP</h1>
+    <p class="mt-1 text-center text-[14px] leading-relaxed text-[#5b6770]">
+        Masukkan 6 digit kode yang kami kirim ke<br>
+        <span class="break-all font-semibold text-[#00523f]">{{ $email }}</span>
+    </p>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+    {{-- Route verifikasi dan kirim ulang dikirim controller: OTP register atau OTP lupa password --}}
+    <form id="otp-form" method="POST" action="{{ route($verifyRoute ?? 'otp.verify') }}" class="mt-5">
+        @csrf
+        <input type="hidden" name="code" id="code">
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="m-0 bg-white font-['Inter']">
-        <div class="relative flex min-h-screen flex-col items-center overflow-hidden bg-white pt-[155px]">
-
-            {{-- Dekorasi pojok kanan atas dan kiri bawah (bentuk yang sama, diputar 180 derajat) --}}
-            <img src="{{ asset('images/dekor-kanan-atas.svg') }}" alt=""
-                class="absolute top-0 right-0 h-[200px] w-[243px] drop-shadow-[0_4px_4px_rgba(0,0,0,0.25)]">
-            <img src="{{ asset('images/dekor-kanan-atas.svg') }}" alt=""
-                class="absolute bottom-0 left-0 h-[200px] w-[243px] rotate-180 drop-shadow-[0_4px_4px_rgba(0,0,0,0.25)]">
-
-            <h1 class="font-['Poppins'] text-[60px] leading-normal font-semibold text-[#00523f]">Verifikasi OTP</h1>
-            <p class="mt-[25px] text-[25px] font-semibold text-[#00523f]">Masukan 6 digit Angka</p>
-
-            <form id="otp-form" method="POST" action="{{ route($verifyRoute ?? 'otp.verify') }}" class="mt-[48px] w-[922px]">
-                @csrf
-                <input type="hidden" name="code" id="code">
-
-                <div class="flex items-baseline gap-[26px]">
-                    <p class="text-[20px] font-medium text-black">Kami telah mengirim Kode OTP ke email</p>
-                    <p class="font-['Poppins'] text-[20px] font-medium text-[#00523f]">{{ $email }}</p>
-                </div>
-
-                <div class="mt-[13px] flex gap-[20px]">
-                    @for ($i = 1; $i <= 6; $i++)
-                        <input type="text" data-otp-box inputmode="numeric" maxlength="1" autocomplete="{{ $i === 1 ? 'one-time-code' : 'off' }}"
-                            aria-label="Digit ke-{{ $i }}"
-                            class="h-[170px] w-[137px] rounded-[5px] border-2 border-[#00523f] bg-white text-center text-[100px] font-semibold text-black shadow-[0_4px_4px_rgba(0,0,0,0.25)]">
-                    @endfor
-                </div>
-
-                <div class="mt-[20px] flex items-baseline gap-[17px] text-[20px] font-medium">
-                    <span class="text-black">Tidak menerima kode ?</span>
-                    <button type="submit" form="resend-form" class="cursor-pointer text-[#00523f]">Kirim ulang</button>
-                </div>
-
-                <div class="mt-[16px] min-h-[24px] text-[18px]">
-                    @if (session('status'))
-                        <p class="text-[#00523f]">{{ session('status') }}</p>
-                    @endif
-                    @error('code')
-                        <p class="text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <button type="submit"
-                    class="mx-auto mt-[195px] block h-[72px] w-[596px] cursor-pointer rounded-[10px] border border-[#00523f] bg-[#00523f] text-[40px] font-semibold text-white">
-                    Verifikasi
-                </button>
-            </form>
-
-            {{-- Form terpisah untuk kirim ulang (dipanggil lewat atribut form pada tombol "Kirim ulang") --}}
-            <form id="resend-form" method="POST" action="{{ route($resendRoute ?? 'otp.resend') }}">
-                @csrf
-            </form>
+        <div class="grid grid-cols-6 gap-2 sm:gap-2.5">
+            @for ($i = 1; $i <= 6; $i++)
+                <input type="text" data-otp-box inputmode="numeric" maxlength="1" autocomplete="{{ $i === 1 ? 'one-time-code' : 'off' }}"
+                    aria-label="Digit ke-{{ $i }}"
+                    class="h-14 w-full min-w-0 rounded-[14px] border-2 border-transparent bg-[#e4eee9] text-center text-[24px] font-bold text-[#00382a] caret-[#00523f] outline-none transition focus:border-[#00523f] focus:bg-[#f3f8f5]">
+            @endfor
         </div>
 
+        <div class="mt-3 min-h-[20px] text-center text-[13px]">
+            @if (session('status'))
+                <p class="text-[#00523f]">{{ session('status') }}</p>
+            @endif
+            @error('code')
+                <p class="text-[#c0392b]">{{ $message }}</p>
+            @enderror
+        </div>
+
+        {{-- Hitung mundur kirim ulang; batas sebenarnya tetap dicek di server --}}
+        <p class="mt-1 text-center text-[14px] text-[#5b6770]">
+            <span data-resend-wait @class(['hidden' => $wait === 0])>
+                Kirim ulang kode dalam
+                <span data-countdown="{{ $wait }}" class="font-semibold text-[#00523f]">{{ sprintf('%02d:%02d', intdiv($wait, 60), $wait % 60) }}</span>
+            </span>
+            <span data-resend-ready @class(['hidden' => $wait > 0])>
+                Tidak menerima kode?
+                <button type="submit" form="resend-form" class="cursor-pointer font-semibold text-[#00523f] hover:underline">Kirim ulang</button>
+            </span>
+        </p>
+
+        <button type="submit"
+            class="mt-5 h-12 w-full cursor-pointer rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-[16px] font-semibold text-white shadow-[0_6px_16px_rgba(0,82,63,0.30)] transition hover:brightness-110 active:scale-[0.99]">
+            Verifikasi
+        </button>
+    </form>
+
+    {{-- Form terpisah untuk kirim ulang (dipanggil lewat atribut form pada tombol "Kirim ulang") --}}
+    <form id="resend-form" method="POST" action="{{ route($resendRoute ?? 'otp.resend') }}">
+        @csrf
+    </form>
+
+    <x-slot:scripts>
         <script>
             (function () {
                 const boxes = Array.from(document.querySelectorAll('[data-otp-box]'));
@@ -110,7 +97,26 @@
                 });
 
                 boxes[0].focus();
+
+                // Hitung mundur kirim ulang.
+                const counter = document.querySelector('[data-countdown]');
+                const waitText = document.querySelector('[data-resend-wait]');
+                const readyText = document.querySelector('[data-resend-ready]');
+                let left = Number(counter.dataset.countdown || 0);
+
+                const tick = function () {
+                    if (left <= 0) {
+                        waitText.classList.add('hidden');
+                        readyText.classList.remove('hidden');
+                        return;
+                    }
+                    counter.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+                    left -= 1;
+                    setTimeout(tick, 1000);
+                };
+
+                tick();
             })();
         </script>
-    </body>
-</html>
+    </x-slot:scripts>
+</x-layouts.auth>

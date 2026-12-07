@@ -12,7 +12,9 @@ use App\Http\Controllers\NegotiationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RewardController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\WishlistDealController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -118,10 +120,22 @@ Route::middleware('auth')->group(function () {
     Route::post('/chat/mulai/{product}', [ChatController::class, 'start'])
         ->whereNumber('product')
         ->name('chat.start');
+    Route::post('/chat/wishlist/{wishlist}/mulai', [ChatController::class, 'startWishlist'])
+        ->whereNumber('wishlist')
+        ->name('chat.wishlist.start');
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/{conversation}', [ChatController::class, 'show'])
         ->whereNumber('conversation')
         ->name('chat.show');
+    Route::post('/chat/{conversation}/wishlist-offers', [WishlistDealController::class, 'store'])
+        ->whereNumber('conversation')
+        ->name('wishlist-deals.store');
+    Route::post('/wishlist-offers/{negotiation}/terima', [WishlistDealController::class, 'accept'])
+        ->whereNumber('negotiation')
+        ->name('wishlist-deals.accept');
+    Route::post('/wishlist-offers/{negotiation}/tolak', [WishlistDealController::class, 'reject'])
+        ->whereNumber('negotiation')
+        ->name('wishlist-deals.reject');
     Route::get('/chat/{conversation}/pesan', [ChatController::class, 'messages'])
         ->whereNumber('conversation')
         ->name('chat.messages');
@@ -130,10 +144,26 @@ Route::middleware('auth')->group(function () {
         ->name('chat.store');
 
     // Transaksi & COD
+    Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
+    Route::delete('/keranjang', [CartController::class, 'destroySelected'])->name('cart.destroy-selected');
+    Route::get('/keranjang/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
+    Route::post('/keranjang/checkout', [CartController::class, 'placeOrder'])->name('cart.place-order');
+    Route::patch('/keranjang/{cartItem}', [CartController::class, 'update'])
+        ->whereNumber('cartItem')
+        ->name('cart.update');
+    Route::delete('/keranjang/{cartItem}', [CartController::class, 'destroy'])
+        ->whereNumber('cartItem')
+        ->name('cart.destroy');
+
     Route::get('/transaksi', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('/transaksi/export', [TransactionController::class, 'export'])->name('transactions.export');
     Route::get('/transaksi/buat/{product}', [TransactionController::class, 'create'])
         ->whereNumber('product')
         ->name('transactions.create');
+    Route::get('/transaksi/buat-wishlist/{negotiation}', [TransactionController::class, 'createWishlist'])
+        ->whereNumber('negotiation')
+        ->name('transactions.create-wishlist');
     Route::post('/transaksi', [TransactionController::class, 'store'])->name('transactions.store');
     Route::get('/transaksi/{transaction}', [TransactionController::class, 'show'])
         ->whereNumber('transaction')
@@ -165,6 +195,8 @@ Route::get('/toko/{user}', [\App\Http\Controllers\ProfileController::class, 'sho
 
 Route::middleware('auth')->group(function () {
     Route::get('/profil-saya', [\App\Http\Controllers\ProfileController::class, 'me'])->name('profile.me');
+    Route::get('/profil-saya/edit', [\App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil-saya', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
 
     Route::get('/wishlist/buat', [\App\Http\Controllers\WishlistController::class, 'create'])->name('wishlist.create');
     Route::post('/wishlist', [\App\Http\Controllers\WishlistController::class, 'store'])->name('wishlist.store');

@@ -21,6 +21,7 @@ class RegisterController extends Controller
     public function store(RegisterRequest $request, OtpService $otp): RedirectResponse
     {
         $user = User::create([
+            'name' => $request->input('name'),
             'email' => $request->input('email'),
             'npm' => $request->input('npm'),
             'campus' => $request->campus(),

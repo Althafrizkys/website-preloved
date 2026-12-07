@@ -1,89 +1,58 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+@php
+    $field = 'block h-12 w-full rounded-full border-2 border-transparent bg-[#e4eee9] pl-12 text-[16px] text-[#1f2933] placeholder:text-[#6b7a82] outline-none transition focus:border-[#00523f] focus:bg-[#f3f8f5]';
+@endphp
 
-        <title>Log in - {{ config('app.name', 'Seklov') }}</title>
+<x-layouts.auth title="Log in">
+    <h1 class="text-center text-[22px] font-bold text-[#00382a]">Halo, selamat datang</h1>
+    <p class="mt-1 text-center text-[14px] text-[#5b6770]">Masuk dengan email kampusmu</p>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    @if (session('status'))
+        <p class="mt-4 rounded-2xl bg-[#dcefe6] px-4 py-2.5 text-center text-[14px] text-[#00523f]">{{ session('status') }}</p>
+    @endif
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="m-0 bg-white font-['Inter']">
-        <div class="relative flex min-h-screen overflow-hidden bg-white">
+    <form method="POST" action="{{ route('login') }}" class="mt-5">
+        @csrf
 
-            {{-- Dekorasi pojok kanan atas --}}
-            <div class="absolute top-0 right-0 h-[200px] w-[243px]">
-                <div class="absolute inset-[0_-1.65%_-4%_-1.65%]">
-                    <img src="{{ asset('images/dekor-kanan-atas.svg') }}" alt="" class="block size-full max-w-none">
-                </div>
+        <div>
+            <label for="email" class="sr-only">Email kampus</label>
+            <div class="relative">
+                <x-auth.icon name="mail" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-[#00523f]" />
+                <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="Email kampus" autocomplete="email"
+                    class="{{ $field }} pr-4">
             </div>
-
-            {{-- Panel kiri --}}
-            <div class="flex w-[55%] flex-col items-center justify-center rounded-tr-[383px] rounded-bl-[396px] bg-linear-to-b from-[#00523c] via-[#005a42] via-[44.231%] to-[#00b888] shadow-[0_4px_4px_rgba(0,0,0,0.25)]">
-                {{-- Logo: sementara placeholder lingkaran putih --}}
-                <div class="size-[182px] rounded-full bg-white shadow-[0_4px_4px_rgba(0,0,0,0.25)]"></div>
-
-                <h1 class="mt-[29px] text-center font-['Poppins'] text-[48px] leading-[72px] font-semibold text-[#ececec] [text-shadow:0_4px_4px_rgba(0,0,0,0.25)]">
-                    WELCOME TO<br>SEKLOV
-                </h1>
-
-                <div class="mt-[184px] w-[395px]">
-                    <p class="text-center text-[24px] text-white [text-shadow:0_4px_4px_rgba(0,0,0,0.25)]">Belum punya akun?</p>
-                    <a href="{{ route('register') }}" class="mt-[12px] flex h-[48px] w-full items-center justify-center rounded-[10px] bg-white text-[24px] font-semibold text-[#00523f]">
-                        Register
-                    </a>
-                </div>
-            </div>
-
-            {{-- Panel kanan --}}
-            <div class="flex flex-1 items-center justify-center">
-                <div class="w-[395px]">
-                    <h2 class="mb-[70px] text-center font-['Poppins'] text-[48px] leading-normal font-semibold text-[#00523f] [text-shadow:0_4px_4px_rgba(0,0,0,0.25)]">
-                        Log in
-                    </h2>
-
-                    @if (session('status'))
-                        <p class="mb-4 text-center text-[16px] text-[#00523f]">{{ session('status') }}</p>
-                    @endif
-
-                    <form method="POST" action="{{ route('login') }}">
-                        @csrf
-
-                        <div>
-                            <label for="email" class="block text-[24px] text-[#00523f]">email kampus :</label>
-                            <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="email kampus" autocomplete="email"
-                                class="mt-[6px] block h-[48px] w-full rounded-[5px] bg-[rgba(0,82,63,0.6)] px-[21px] text-[24px] text-white placeholder:text-[#ececec]">
-                            @error('email')
-                                <p class="mt-1 text-[16px] text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <div class="mt-[11px]">
-                            <label for="password" class="block text-[24px] text-[#00523f]">Password :</label>
-                            <input id="password" name="password" type="password" placeholder="password" autocomplete="current-password"
-                                class="mt-[6px] block h-[48px] w-full rounded-[5px] bg-[rgba(0,82,63,0.6)] px-[21px] text-[24px] text-white placeholder:text-[#ececec]">
-                            @error('password')
-                                <p class="mt-1 text-[16px] text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <button type="submit"
-                            class="mt-[33px] h-[48px] w-full cursor-pointer rounded-[10px] border border-[#00523f] bg-[#00523f] text-[24px] font-semibold text-white">
-                            Login
-                        </button>
-
-                        {{-- Tautan Lupa Password: sementara "#", diisi saat halaman lupa password dibuat --}}
-                    <a href="{{ route('password.request') }}" class="mt-[12px] block text-center text-[24px] text-[#00523f] [text-shadow:0_4px_4px_rgba(0,0,0,0.25)]">
-                         Lupa Password?
-                    </a>
-                    </form>
-                </div>
-            </div>
+            @error('email')
+                <p class="mt-1.5 px-4 text-[13px] text-[#c0392b]">{{ $message }}</p>
+            @enderror
         </div>
-    </body>
-</html>
+
+        <div class="mt-3">
+            <label for="password" class="sr-only">Password</label>
+            <div class="relative" data-password-field>
+                <x-auth.icon name="lock" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-[#00523f]" />
+                <input id="password" name="password" type="password" placeholder="Password" autocomplete="current-password"
+                    class="{{ $field }} pr-12">
+                <button type="button" data-toggle-password aria-label="Tampilkan password"
+                    class="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full p-1.5 text-[#6b7a82] hover:text-[#00523f]">
+                    <x-auth.icon name="eye" data-icon-show />
+                    <x-auth.icon name="eye-off" class="hidden size-5" data-icon-hide />
+                </button>
+            </div>
+            @error('password')
+                <p class="mt-1.5 px-4 text-[13px] text-[#c0392b]">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div class="mt-2 text-right">
+            <a href="{{ route('password.request') }}" class="px-2 text-[13px] font-medium text-[#00523f] hover:underline">Lupa Password?</a>
+        </div>
+
+        <button type="submit"
+            class="mt-4 h-12 w-full cursor-pointer rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-[16px] font-semibold text-white shadow-[0_6px_16px_rgba(0,82,63,0.30)] transition hover:brightness-110 active:scale-[0.99]">
+            Masuk
+        </button>
+    </form>
+
+    <p class="mt-5 text-center text-[14px] text-[#5b6770]">
+        Belum punya akun? <a href="{{ route('register') }}" class="font-bold text-[#00523f] hover:underline">Daftar</a>
+    </p>
+</x-layouts.auth>
