@@ -57,12 +57,22 @@
         @error('description') <p class="{{ $error }}">{{ $message }}</p> @enderror
     </div>
 
-    <div>
-        <label for="image" class="{{ $label }}">Foto referensi (opsional)</label>
-        <input id="image" type="file" name="image" accept="image/*" class="block w-full text-[14px] text-[#526170] file:mr-3 file:rounded-[8px] file:border-0 file:bg-[#edf7f4] file:px-4 file:py-2 file:text-[14px] file:font-semibold file:text-[#00523f]">
-        @if ($w?->image)
-            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($w->image) }}" alt="Foto saat ini" class="mt-3 h-28 w-full max-w-[280px] rounded-[10px] object-cover">
-        @endif
+        <div>
+        <span class="{{ $label }}">Foto referensi (opsional)</span>
+
+        <input id="image" type="file" name="image" accept="image/*" class="peer sr-only">
+        <label for="image" class="relative flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden rounded-[12px] border-2 border-dashed border-[#d6dee2] bg-[#f7f9fa] transition hover:border-[#00523f] peer-focus-visible:border-[#00523f]">
+            <img id="image-preview" alt="Pratinjau foto"
+                 @if ($w?->image) src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($w->image) }}" @endif
+                 class="{{ $w?->image ? '' : 'hidden ' }}absolute inset-0 size-full object-cover">
+            <span id="image-placeholder" class="{{ $w?->image ? 'hidden ' : '' }}flex flex-col items-center gap-2 px-4 text-center text-[13px] text-[#718096]">
+                <svg class="size-9 text-[#98a4a8]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+                </svg>
+                Klik untuk pilih foto (maks. 2 MB)
+            </span>
+        </label>
+        <p id="image-hint" class="mt-1.5 text-[12px] text-[#718096]">{{ $w?->image ? 'Klik gambar untuk mengganti foto.' : '' }}</p>
         @error('image') <p class="{{ $error }}">{{ $message }}</p> @enderror
     </div>
 
@@ -83,3 +93,39 @@
         <a href="{{ route('profile.me', ['tab' => 'wishlist']) }}" class="inline-flex min-h-11 items-center px-3 text-[14px] font-medium text-[#718096] hover:text-[#00523f]">Batal</a>
     </div>
 </form>
+
+<script>
+    (function () {
+        const input = document.getElementById('image');
+        const preview = document.getElementById('image-preview');
+        const placeholder = document.getElementById('image-placeholder');
+        const hint = document.getElementById('image-hint');
+        const MAX_BYTES = 2 * 1024 * 1024;
+        if (!input) return;
+
+        const showHint = (text, isError) => {
+            hint.textContent = text;
+            hint.classList.toggle('text-[#e53e3e]', isError);
+            hint.classList.toggle('text-[#718096]', !isError);
+        };
+
+        input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            if (file.size > MAX_BYTES) {
+                input.value = '';
+                showHint('Ukuran foto melebihi 2 MB, pilih foto yang lebih kecil.', true);
+                return;
+            }
+
+            if (preview.dataset.blob) URL.revokeObjectURL(preview.dataset.blob);
+            const url = URL.createObjectURL(file);
+            preview.dataset.blob = url;
+            preview.src = url;
+            preview.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+            showHint(file.name + ' · klik gambar untuk mengganti.', false);
+        });
+    })();
+</script>

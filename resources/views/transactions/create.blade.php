@@ -20,6 +20,7 @@
             $checkoutItemName = $product?->product_name ?? $wishlistDeal?->offered_item_name;
             $checkoutSellerName = $product?->seller?->name ?? ($seller ?? null)?->name;
             $checkoutSellerCampus = $product?->seller?->campus ?? ($seller ?? null)?->campus;
+            $checkoutSeller = $product?->seller ?? ($seller ?? null);
         @endphp
 
         <main class="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
@@ -180,7 +181,7 @@
                                             {{ $checkoutItemName }}
                                         </h3>
                                         <p class="mt-0.5 text-[11px] text-[#718096]">
-                                            Penjual: {{ $checkoutSellerName }} ({{ $checkoutSellerCampus ?? 'Kampus' }})
+                                            Penjual: <x-profile-link :user="$checkoutSeller">{{ $checkoutSellerName }}</x-profile-link> ({{ $checkoutSellerCampus ?? 'Kampus' }})
                                         </p>
                                         @if ($product)
                                             <p class="mt-0.5 text-[11px] text-[#718096]">Stok tersedia: {{ $product->stock }} unit</p>
