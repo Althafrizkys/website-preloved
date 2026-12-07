@@ -19,7 +19,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-2">
                         <div>
                             <p class="text-[12px] font-semibold text-[#263746]">
-                                {{ $offer->sender?->name ?? 'Pengguna' }}
+                               <x-profile-link :user="$offer->sender">{{ $offer->sender?->name ?? 'Pengguna' }}</x-profile-link>
                                 <span class="font-normal text-[#718096]">· {{ $isBuyerOffer ? 'Pembeli' : 'Penjual' }}</span>
                             </p>
                             <p class="mt-1 text-[17px] font-bold text-[#00523f]">Rp{{ number_format((float) $offer->offered_price, 0, ',', '.') }}</p>
