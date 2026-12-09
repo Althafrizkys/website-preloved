@@ -5,13 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login Admin - {{ config('app.name', 'Seklov') }}</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="relative flex min-h-screen flex-col items-center justify-center overflow-x-hidden bg-gradient-to-br from-[#063f2e] via-[#0a5b43] to-[#118260] px-4 py-12 font-['Inter'] text-[#1e293b] antialiased">
+<body class="relative flex min-h-screen flex-col items-center justify-center overflow-x-hidden bg-gradient-to-br from-[#063f2e] via-[#0a5b43] to-[#118260] px-4 py-12 font-jakarta text-[#1e293b] antialiased">
 
     {{-- Brand Pojok Kiri Atas --}}
     <a href="{{ route('home') }}"
@@ -21,7 +17,7 @@
                 <path d="M12 2L3 6.5l9 4.5 7.5-3.75V12h1.5V6.5L12 2zm-5 8.5V19a2 2 0 002 2h6a2 2 0 002-2v-8.5l-5 2.5-5-2.5z"/>
             </svg>
         </span>
-        <span class="font-['Poppins'] text-[17px] font-bold tracking-tight">Seklov</span>
+        <span class="text-[17px] font-bold tracking-tight">Seklov</span>
     </a>
 
     {{-- Kartu Login Utama --}}
@@ -41,7 +37,7 @@
             <span class="inline-block rounded-full bg-[#e6f2ee] px-3 py-0.5 text-[11px] font-semibold text-[#084734]">
                 Panel Administrator
             </span>
-            <h1 class="mt-2 font-['Poppins'] text-[22px] font-bold tracking-tight text-[#084734]">
+            <h1 class="mt-2 text-[22px] font-bold tracking-tight text-[#084734]">
                 Halo, selamat datang
             </h1>
             <p class="mt-1 text-[13px] text-[#64748b]">

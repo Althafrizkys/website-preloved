@@ -1,671 +1,477 @@
+@php
+    $sections = [
+        'ringkasan' => ['Ringkasan', 'Angka utama dan transaksi terbaru.'],
+        'titik-cod' => ['Titik COD', 'Kelola lokasi pertemuan COD resmi untuk kampus UNSIKA dan UBP.'],
+        'produk' => ['Produk', 'Moderasi produk penjual. Hapus produk yang melanggar aturan.'],
+        'transaksi' => ['Transaksi', 'Pantau transaksi COD antar mahasiswa beserta titik temu dan statusnya.'],
+        'pengguna' => ['Pengguna', 'Atur hak akses admin atau nonaktifkan akun bermasalah.'],
+    ];
+    $bagian = array_key_exists(request('bagian'), $sections) ? request('bagian') : 'ringkasan';
+    $sectionUrl = fn (string $key) => route('admin.dashboard', ['bagian' => $key]);
+
+    $card = 'rounded-[24px] border border-[#e1ece6] bg-white p-4 sm:rounded-[28px] sm:p-5';
+    $field = 'h-11 w-full min-w-0 rounded-full border-2 border-transparent bg-white px-4 text-[14px] text-[#1f2933] shadow-[0_0_0_1px_#e1ece6] outline-none transition placeholder:text-[#8a979e] focus:border-[#00523f] sm:w-auto';
+    $fieldSoft = 'h-11 w-full rounded-full border-2 border-transparent bg-[#e4eee9] px-4 text-[14px] text-[#1f2933] outline-none transition placeholder:text-[#8a979e] focus:border-[#00523f] focus:bg-white';
+    $btnDark = 'inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-[#00523f] px-5 text-[14px] font-bold text-white transition hover:bg-[#006c52]';
+    $btnSoft = 'inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-[#e4eee9] px-4 text-[13px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]';
+    $btnDanger = 'inline-flex h-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#e8c9c9] bg-white px-4 text-[13px] font-bold text-[#a12b2b] transition hover:bg-[#fdecec]';
+    $th = 'px-3 py-2.5 text-[12px] font-bold text-[#5b6770]';
+    $td = 'px-3 py-3 align-middle';
+    $label = 'mb-1.5 block text-[13px] font-bold text-[#1f2933]';
+    $chip = fn (string $tone) => 'inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-bold '.match ($tone) {
+        'green' => 'bg-[#dcefe6] text-[#00523f]',
+        'blue' => 'bg-[#e0efff] text-[#0b5394]',
+        'red' => 'bg-[#fdecec] text-[#9b3434]',
+        'yellow' => 'bg-[#fff3d6] text-[#7a5600]',
+        default => 'bg-[#e4eee9] text-[#3f5249]',
+    };
+    $txChip = function ($tx) use ($chip) {
+        $raw = strtolower((string) ($tx->transaction_status ?? ''));
+        return match (true) {
+            in_array($raw, ['selesai', 'completed', 'done']) => [$chip('green'), 'Selesai'],
+            in_array($raw, ['dijadwalkan', 'confirmed', 'scheduled', 'processing']) => [$chip('blue'), 'Dijadwalkan COD'],
+            in_array($raw, ['dibatalkan', 'cancelled', 'canceled', 'rejected']) => [$chip('red'), 'Dibatalkan'],
+            default => [$chip('yellow'), 'Menunggu Konfirmasi'],
+        };
+    };
+    $stats += ['pending_transactions' => 0];
+    $tiles = [
+        ['pengguna', 'Pengguna', $stats['total_users'], $stats['active_users'].' aktif · '.$stats['inactive_users'].' nonaktif · '.$stats['total_admins'].' admin'],
+        ['titik-cod', 'Titik COD', $stats['total_meeting_points'], $stats['active_meeting_points'].' titik aktif'],
+        ['produk', 'Produk', $stats['total_products'], $stats['available_products'].' tersedia'],
+        ['transaksi', 'Transaksi COD', $stats['total_transactions'], $stats['pending_transactions'].' menunggu konfirmasi'],
+    ];
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard admin - Seklov</title>
+    <title>Dashboard admin · {{ $sections[$bagian][0] }} | Seklov</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#f6f8f9] text-[#202b3d] antialiased">
-
-    {{-- Top Navbar --}}
-    <header class="sticky top-0 z-30 border-b border-[#e5eaed] bg-white">
-        <div class="mx-auto flex max-w-6xl flex-col items-start gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div class="flex items-center gap-3">
-                <a href="{{ route('admin.dashboard') }}" class="text-[22px] font-extrabold tracking-tight text-[#084734]">
-                    Seklov
-                </a>
-                <span class="rounded-full bg-[#e6f2ee] px-3 py-1 text-[12px] font-semibold text-[#084734]">
-                    Dashboard admin
+<body class="m-0 min-h-screen bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased lg:flex">
+    {{-- Sidebar (desktop) / bar atas (HP & tablet) --}}
+    <aside class="bg-linear-to-b from-[#002f23] to-[#00523f] text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:shrink-0 lg:flex-col lg:px-3.5 lg:py-5">
+        <div class="flex items-center gap-3 px-4 pt-4 lg:px-1.5 lg:pt-0 lg:pb-5">
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
+                <img src="{{ asset('images/logo-seklov.png') }}" alt="" class="size-9 rounded-[11px] shadow-[0_0_0_1px_rgba(255,255,255,0.3)]">
+                <span>
+                    <span class="block text-[18px] leading-tight font-extrabold">Seklov</span>
+                    <span class="block text-[12px] text-[#b7f0dc]">Dashboard admin</span>
                 </span>
-            </div>
-
-            <div class="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto sm:gap-3">
-                <a href="{{ route('home') }}"
-                   class="inline-flex min-h-11 items-center rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] font-medium text-[#202b3d] hover:bg-[#f7f9fa]">
-                    Lihat Beranda
-                </a>
-                <span class="hidden text-[13px] text-[#5c6a7a] sm:inline">
-                    Halo, <strong class="font-semibold text-[#202b3d]">{{ auth()->user()->name }}</strong>
-                </span>
+            </a>
+            <div class="ml-auto flex items-center gap-2 lg:hidden">
+                <a href="{{ route('home') }}" class="inline-flex h-9 items-center rounded-full bg-white/14 px-3.5 text-[13px] font-bold">Beranda</a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit"
-                            class="min-h-11 rounded-[10px] bg-[#fee2e2] px-3.5 text-[14px] font-semibold text-[#b91c1c] hover:bg-[#fecaca]">
-                        Keluar
-                    </button>
+                    <button type="submit" class="h-9 cursor-pointer rounded-full bg-[#fdecec] px-3.5 text-[13px] font-bold text-[#a12b2b]">Keluar</button>
                 </form>
             </div>
         </div>
-    </header>
 
-    <main class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+        <nav aria-label="Menu admin" class="flex gap-1.5 overflow-x-auto px-4 py-3 lg:flex-col lg:overflow-visible lg:p-0">
+            @foreach ($sections as $key => [$name])
+                <a href="{{ $sectionUrl($key) }}" @if ($bagian === $key) aria-current="page" @endif
+                   class="flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-bold whitespace-nowrap transition lg:h-11 {{ $bagian === $key ? 'bg-[#b7f0dc] text-[#00382a]' : 'text-white/85 hover:bg-white/10' }}">
+                    {{ $name }}
+                    @if ($key === 'transaksi' && $stats['pending_transactions'] > 0)
+                        <span class="ml-auto rounded-full bg-[#fff3d6] px-2 text-[11px] leading-5 font-extrabold text-[#7a5600]" title="Menunggu konfirmasi">{{ $stats['pending_transactions'] }}</span>
+                    @endif
+                </a>
+            @endforeach
+        </nav>
 
-        {{-- Alert Notifikasi --}}
-        @if (session('success'))
-            <div class="rounded-[12px] border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-[13px] font-medium text-[#166534]">
-                {{ session('success') }}
+        <div class="mt-auto hidden rounded-[20px] bg-white/8 p-3 lg:block">
+            <p class="truncate text-[13px] font-extrabold">{{ auth()->user()->name }}</p>
+            <p class="truncate text-[12px] text-white/70">{{ auth()->user()->email }}</p>
+            <div class="mt-2.5 flex gap-1.5">
+                <a href="{{ route('home') }}" class="inline-flex h-9 flex-1 items-center justify-center rounded-full bg-white/14 text-[13px] font-bold transition hover:bg-white/20">Beranda</a>
+                <form action="{{ route('logout') }}" method="POST" class="flex-1">
+                    @csrf
+                    <button type="submit" class="h-9 w-full cursor-pointer rounded-full bg-[#fdecec] text-[13px] font-bold text-[#a12b2b]">Keluar</button>
+                </form>
             </div>
-        @endif
+        </div>
+    </aside>
 
-        @if (session('error'))
-            <div class="rounded-[12px] border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-[13px] font-medium text-[#991b1b]">
-                {{ session('error') }}
-            </div>
-        @endif
+    <main class="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+        <div class="mx-auto max-w-[1180px]">
+            <h1 class="text-[24px] leading-tight font-extrabold text-[#00382a] sm:text-[28px]">{{ $bagian === 'ringkasan' ? 'Ringkasan' : $sections[$bagian][0] }}</h1>
+            <p class="mt-1 text-[14px] text-[#5b6770]">{{ $sections[$bagian][1] }}</p>
 
-        @if ($errors->any())
-            <div class="rounded-[12px] border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-[13px] text-[#991b1b]">
-                <ul class="list-disc pl-5 space-y-1">
+            @if (session('success'))
+                <p role="status" class="mt-4 rounded-[18px] bg-[#dcefe6] px-4 py-3 text-[14px] font-medium text-[#00523f]">{{ session('success') }}</p>
+            @endif
+            @if (session('error'))
+                <p role="alert" class="mt-4 rounded-[18px] bg-[#fdecec] px-4 py-3 text-[14px] font-medium text-[#9b3434]">{{ session('error') }}</p>
+            @endif
+            @if ($errors->any())
+                <ul role="alert" class="mt-4 list-inside list-disc rounded-[18px] bg-[#fdecec] px-4 py-3 text-[14px] font-medium text-[#9b3434]">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
-            </div>
-        @endif
-
-        {{-- Ringkasan Statistik --}}
-        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="rounded-[16px] border border-[#e5eaed] bg-white p-5 shadow-xs">
-                <p class="text-[12px] font-medium text-[#64748b]">Total Pengguna</p>
-                <p class="mt-2 text-[28px] font-bold text-[#0f172a]">{{ $stats['total_users'] }}</p>
-                <p class="mt-1 text-[12px] text-[#084734]">
-                    {{ $stats['active_users'] }} aktif &middot;
-                    <span class="text-[#64748b]">{{ $stats['inactive_users'] }} nonaktif</span>
-                </p>
-            </div>
-
-            <div class="rounded-[16px] border border-[#e5eaed] bg-white p-5 shadow-xs">
-                <p class="text-[12px] font-medium text-[#64748b]">Akun Administrator</p>
-                <p class="mt-2 text-[28px] font-bold text-[#0f172a]">{{ $stats['total_admins'] }}</p>
-                <p class="mt-1 text-[12px] text-[#64748b]">Role admin aktif</p>
-            </div>
-
-            <div class="rounded-[16px] border border-[#e5eaed] bg-white p-5 shadow-xs">
-                <p class="text-[12px] font-medium text-[#64748b]">Titik COD Kampus</p>
-                <p class="mt-2 text-[28px] font-bold text-[#0f172a]">{{ $stats['total_meeting_points'] }}</p>
-                <p class="mt-1 text-[12px] text-[#084734]">{{ $stats['active_meeting_points'] }} titik aktif tersedia</p>
-            </div>
-
-            <a href="#section-transaksi-cod"
-               class="block rounded-[16px] border border-[#e5eaed] bg-white p-5 shadow-xs transition hover:border-[#084734]">
-                <p class="text-[12px] font-medium text-[#64748b]">Total Transaksi COD</p>
-                <p class="mt-2 text-[28px] font-bold text-[#0f172a]">{{ $stats['total_transactions'] }}</p>
-                <p class="mt-1 text-[12px] font-medium text-[#084734]">Lihat detail &amp; status transaksi &rarr;</p>
-            </a>
-        </section>
-
-        {{-- Manajemen Titik COD & Kampus --}}
-        <section class="rounded-[16px] border border-[#e5eaed] bg-white p-6 shadow-xs">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 class="text-[18px] font-bold text-[#0f172a]">Manajemen Titik COD &amp; Kampus</h2>
-                    <p class="text-[13px] text-[#64748b]">Kelola lokasi pertemuan COD resmi untuk kampus UNSIKA dan UBP.</p>
-                </div>
-
-                {{-- Filter Kampus + Live Search Titik COD --}}
-                <div class="flex flex-wrap items-center gap-2">
-                    <input type="text"
-                           id="pointSearchInput"
-                           value="{{ $pointSearch ?? '' }}"
-                           oninput="filterMeetingPoints()"
-                           placeholder="Cari titik COD / patokan..."
-                           class="min-h-11 w-full rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none sm:w-64">
-
-                    <select id="campusFilterSelect"
-                            onchange="filterMeetingPoints()"
-                            class="min-h-11 w-full rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] font-medium text-[#202b3d] focus:border-[#084734] focus:outline-none sm:w-auto">
-                        <option value="" @selected(($campusFilter ?? '') === '')>Semua Kampus</option>
-                        <option value="UNSIKA" @selected(($campusFilter ?? '') === 'UNSIKA')>UNSIKA</option>
-                        <option value="UBP" @selected(($campusFilter ?? '') === 'UBP')>UBP</option>
-                    </select>
-                </div>
-            </div>
-
-            {{-- Form Tambah Titik COD --}}
-            <form action="{{ route('admin.meeting-points.store') }}" method="POST"
-                  class="mt-5 rounded-[14px] border border-[#e5eaed] bg-[#f9fbfc] p-4">
-                @csrf
-                <div class="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-end">
-                    <div class="md:col-span-2">
-                        <label class="mb-1 block text-[12px] font-semibold text-[#334155]">Kampus</label>
-                        <select name="campus" required
-                                class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3 py-2 text-[14px] text-[#202b3d] focus:border-[#084734] focus:outline-none">
-                            <option value="UNSIKA" @selected(old('campus') === 'UNSIKA')>UNSIKA</option>
-                            <option value="UBP" @selected(old('campus') === 'UBP')>UBP</option>
-                        </select>
-                    </div>
-
-                    <div class="md:col-span-3">
-                        <label class="mb-1 block text-[12px] font-semibold text-[#334155]">Nama Titik COD</label>
-                        <input type="text" name="point_name" value="{{ old('point_name') }}" required
-                               placeholder="Contoh: Depan Gedung Rektorat"
-                               class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3 py-2 text-[14px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none">
-                    </div>
-
-                    <div class="md:col-span-4">
-                        <label class="mb-1 block text-[12px] font-semibold text-[#334155]">Deskripsi / Patokan Lokasi</label>
-                        <input type="text" name="address_description" value="{{ old('address_description') }}" required
-                               placeholder="Contoh: Area tangga lobi utama dekat pos satpam"
-                               class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3 py-2 text-[14px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none">
-                    </div>
-
-                    <div class="flex items-center justify-between gap-3 md:col-span-3 md:justify-end">
-                        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#202b3d]">
-                            <input type="checkbox" name="is_active" value="1" checked
-                                   class="h-4 w-4 rounded border-[#cbd5e1] text-[#084734] focus:ring-[#084734]">
-                            Aktif
-                        </label>
-
-                        <button type="submit"
-                                class="min-h-11 rounded-[10px] bg-[#084734] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[#063829]">
-                            + Tambah Titik
-                        </button>
-                    </div>
-                </div>
-            </form>
-
-            {{-- Tabel Titik COD --}}
-            <div class="mt-5 overflow-x-auto">
-                <table class="w-full min-w-[720px] border-collapse text-left">
-                    <thead>
-                        <tr class="border-b border-[#e5eaed] text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
-                            <th class="py-3 pr-4">Kampus</th>
-                            <th class="py-3 pr-4">Nama Titik COD</th>
-                            <th class="py-3 pr-4">Deskripsi Lokasi</th>
-                            <th class="py-3 pr-4">Status</th>
-                            <th class="py-3 text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="meetingPointsTableBody" class="divide-y divide-[#eef2f5] text-[13px]">
-                        @forelse ($meetingPoints as $point)
-                            <tr class="meeting-point-row hover:bg-[#fafbfc]"
-                                data-campus="{{ strtolower($point->campus) }}"
-                                data-search="{{ strtolower($point->campus . ' ' . $point->point_name . ' ' . $point->address_description) }}">
-                                <td class="py-3.5 pr-4 font-bold text-[#084734]">
-                                    {{ $point->campus }}
-                                </td>
-                                <td class="py-3.5 pr-4 font-semibold text-[#0f172a]">
-                                    {{ $point->point_name }}
-                                </td>
-                                <td class="py-3.5 pr-4 text-[#475569]">
-                                    {{ $point->address_description }}
-                                </td>
-                                <td class="py-3.5 pr-4">
-                                    @if ($point->is_active)
-                                        <span class="inline-flex rounded-full bg-[#dcfce7] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803d]">
-                                            Aktif
-                                        </span>
-                                    @else
-                                        <span class="inline-flex rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-[11px] font-semibold text-[#64748b]">
-                                            Nonaktif
-                                        </span>
-                                    @endif
-                                </td>
-                                <td class="py-3.5 text-right">
-                                    <div class="inline-flex items-center justify-end gap-2">
-                                        <button type="button"
-                                                data-id="{{ $point->meeting_point_id }}"
-                                                data-campus="{{ $point->campus }}"
-                                                data-name="{{ $point->point_name }}"
-                                                data-description="{{ $point->address_description }}"
-                                                data-active="{{ $point->is_active ? '1' : '0' }}"
-                                                onclick="openEditPointModal(this)"
-                                                class="min-h-11 rounded-[8px] border border-[#dce3e6] bg-white px-3 text-[14px] font-medium text-[#202b3d] hover:bg-[#f7f9fa]">
-                                            Edit
-                                        </button>
-
-                                        <form action="{{ route('admin.meeting-points.destroy', $point) }}" method="POST"
-                                              data-confirm="Hapus titik COD {{ $point->point_name }}?"
-                                              onsubmit="return confirm(this.dataset.confirm)">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                    class="min-h-11 rounded-[8px] bg-[#fee2e2] px-3 text-[14px] font-medium text-[#b91c1c] hover:bg-[#fecaca]">
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr id="emptyServerRow">
-                                <td colspan="5" class="py-6 text-center text-[13px] text-[#64748b]">
-                                    Belum ada titik COD kampus terdaftar.
-                                </td>
-                            </tr>
-                        @endforelse
-
-                        <tr id="emptyFilterRow" style="display: none;">
-                            <td colspan="5" class="py-6 text-center text-[13px] text-[#64748b]">
-                                Tidak ada titik COD yang cocok dengan kata kunci atau kampus yang dipilih.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        {{-- Moderasi Produk Penjual --}}
-        <section class="rounded-[16px] border border-[#e5eaed] bg-white p-6 shadow-xs">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 class="text-[18px] font-bold text-[#0f172a]">Moderasi Produk Penjual</h2>
-                    <p class="text-[13px] text-[#64748b]">
-                        Total {{ $stats['total_products'] ?? 0 }} produk ({{ $stats['available_products'] ?? 0 }} tersedia). Hapus produk yang melanggar aturan.
-                    </p>
-                </div>
-
-                <form action="{{ route('admin.dashboard') }}" method="GET" class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                    <input type="text" name="product_q" value="{{ $productSearch ?? '' }}"
-                           placeholder="Cari nama produk / penjual..."
-                           class="min-h-11 w-full min-w-0 rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none sm:w-auto">
-
-                    <select name="product_status"
-                            class="min-h-11 w-full rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] focus:border-[#084734] focus:outline-none sm:w-auto">
-                        <option value="">Semua Status</option>
-                        <option value="available" @selected(($productStatusFilter ?? '') === 'available')>Tersedia</option>
-                        <option value="sold" @selected(($productStatusFilter ?? '') === 'sold')>Terjual</option>
-                        <option value="archived" @selected(($productStatusFilter ?? '') === 'archived')>Diarsipkan</option>
-                    </select>
-
-                    <button type="submit"
-                            class="min-h-11 rounded-[10px] bg-[#084734] px-4 text-[14px] font-semibold text-white hover:bg-[#063829]">
-                        Cari
-                    </button>
-
-                    @if (($productSearch ?? '') !== '' || ($productStatusFilter ?? '') !== '')
-                        <a href="{{ route('admin.dashboard') }}"
-                           class="inline-flex min-h-11 items-center rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] font-medium text-[#475569] hover:bg-[#f7f9fa]">
-                            Reset
-                        </a>
-                    @endif
-                </form>
-            </div>
-
-            <div class="mt-5 overflow-x-auto">
-                <table class="w-full min-w-[760px] border-collapse text-left">
-                    <thead>
-                        <tr class="border-b border-[#e5eaed] text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
-                            <th class="py-3 pr-4">Produk</th>
-                            <th class="py-3 pr-4">Penjual</th>
-                            <th class="py-3 pr-4">Harga / Stok</th>
-                            <th class="py-3 pr-4">Status</th>
-                            <th class="py-3 text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[#eef2f5] text-[13px]">
-                        @forelse ($products ?? [] as $product)
-                            <tr class="hover:bg-[#fafbfc]">
-                                <td class="py-3.5 pr-4">
-                                    <p class="font-semibold text-[#0f172a]">{{ $product->product_name }}</p>
-                                    <p class="text-[12px] text-[#64748b]">
-                                        {{ $product->category->category_name ?? 'Tanpa Kategori' }} &middot; Kondisi: {{ $product->condition ?? '-' }}
-                                    </p>
-                                </td>
-                                <td class="py-3.5 pr-4">
-                                    <p class="font-medium text-[#202b3d]">{{ $product->seller->name ?? '-' }}</p>
-                                    <p class="text-[12px] text-[#64748b]">
-                                        {{ $product->seller->campus ?? '-' }} &middot; {{ $product->seller->email ?? '-' }}
-                                    </p>
-                                </td>
-                                <td class="py-3.5 pr-4">
-                                    <p class="font-semibold text-[#084734]">
-                                        Rp {{ number_format((float) $product->price, 0, ',', '.') }}
-                                    </p>
-                                    <p class="text-[12px] text-[#64748b]">Stok: {{ $product->stock }}</p>
-                                </td>
-                                <td class="py-3.5 pr-4">
-                                    @if ($product->status === 'available')
-                                        <span class="inline-flex rounded-full bg-[#dcfce7] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803d]">
-                                            Tersedia
-                                        </span>
-                                    @elseif ($product->status === 'sold')
-                                        <span class="inline-flex rounded-full bg-[#e0f2fe] px-2.5 py-0.5 text-[11px] font-semibold text-[#0369a1]">
-                                            Terjual
-                                        </span>
-                                    @else
-                                        <span class="inline-flex rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-[11px] font-semibold text-[#64748b]">
-                                            {{ ucfirst($product->status) }}
-                                        </span>
-                                    @endif
-                                </td>
-                                <td class="py-3.5 text-right">
-                                    <div class="inline-flex items-center justify-end gap-2">
-                                        <a href="{{ route('products.show', $product) }}" target="_blank"
-                                           class="inline-flex min-h-11 items-center rounded-[8px] border border-[#dce3e6] bg-white px-3 text-[14px] font-medium text-[#202b3d] hover:bg-[#f7f9fa]">
-                                            Lihat
-                                        </a>
-
-                                        <form action="{{ route('admin.products.destroy', $product) }}" method="POST"
-                                              data-confirm="Yakin ingin menghapus produk {{ $product->product_name }} milik {{ $product->seller->name ?? 'penjual' }}?"
-                                              onsubmit="return confirm(this.dataset.confirm)">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                    class="min-h-11 rounded-[8px] bg-[#fee2e2] px-3 text-[14px] font-medium text-[#b91c1c] hover:bg-[#fecaca]">
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="py-6 text-center text-[13px] text-[#64748b]">
-                                    Belum ada produk yang terdaftar.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            @if (isset($products) && method_exists($products, 'links'))
-                <div class="mt-4">
-                    {{ $products->links() }}
-                </div>
             @endif
-        </section>
 
-        {{-- Monitoring Transaksi COD --}}
-        <section id="section-transaksi-cod" class="rounded-[16px] border border-[#e5eaed] bg-white p-6 shadow-xs">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 class="text-[18px] font-bold text-[#0f172a]">Monitoring Transaksi COD</h2>
-                    <p class="text-[13px] text-[#64748b]">
-                        Pantau seluruh transaksi COD antar mahasiswa beserta titik temu dan statusnya.
-                    </p>
-                </div>
-
-                <form action="{{ route('admin.dashboard') }}#section-transaksi-cod" method="GET" class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                    <input type="text" name="tx_q" value="{{ $transactionSearch ?? '' }}"
-                           placeholder="Cari produk, pembeli, penjual..."
-                           class="min-h-11 w-full min-w-0 rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none sm:w-auto">
-
-                    <select name="tx_status"
-                            class="min-h-11 w-full rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] focus:border-[#084734] focus:outline-none sm:w-auto">
-                        <option value="">Semua Status</option>
-                        <option value="pending" @selected(($transactionStatusFilter ?? '') === 'pending')>Menunggu Konfirmasi</option>
-                        <option value="confirmed" @selected(($transactionStatusFilter ?? '') === 'confirmed')>Dijadwalkan COD</option>
-                        <option value="completed" @selected(($transactionStatusFilter ?? '') === 'completed')>Selesai</option>
-                        <option value="cancelled" @selected(($transactionStatusFilter ?? '') === 'cancelled')>Dibatalkan</option>
-                    </select>
-
-                    <button type="submit"
-                            class="min-h-11 rounded-[10px] bg-[#084734] px-4 text-[14px] font-semibold text-white hover:bg-[#063829]">
-                        Cari
-                    </button>
-
-                    @if (($transactionSearch ?? '') !== '' || ($transactionStatusFilter ?? '') !== '')
-                        <a href="{{ route('admin.dashboard') }}#section-transaksi-cod"
-                           class="inline-flex min-h-11 items-center rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] font-medium text-[#475569] hover:bg-[#f7f9fa]">
-                            Reset
-                        </a>
-                    @endif
-                </form>
+            {{-- Kotak angka --}}
+            <div class="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+                @foreach ($tiles as [$key, $name, $value, $sub])
+                    <a href="{{ $sectionUrl($key) }}" class="rounded-[22px] p-4 transition hover:-translate-y-0.5 {{ $key === 'transaksi' && $stats['pending_transactions'] > 0 ? 'bg-[#fff3d6]' : 'bg-white shadow-[inset_0_0_0_1px_#e1ece6]' }} {{ $bagian === $key ? 'ring-2 ring-[#00523f]' : '' }}">
+                        <p class="text-[13px] font-bold text-[#5b6770]">{{ $name }}</p>
+                        <p class="mt-1 text-[28px] leading-none font-extrabold text-[#00382a]">{{ $value }}</p>
+                        <p class="mt-1.5 text-[12px] text-[#5b6770]">{{ $sub }}</p>
+                    </a>
+                @endforeach
             </div>
 
-            <div class="mt-5 overflow-x-auto">
-                <table class="w-full min-w-[720px] border-collapse text-left">
-                    <thead>
-                        <tr class="border-b border-[#e5eaed] text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
-                            <th class="py-3 pr-4">Produk &amp; Total</th>
-                            <th class="py-3 pr-4">Pembeli &rarr; Penjual</th>
-                            <th class="py-3 pr-4">Titik COD &amp; Jadwal</th>
-                            <th class="py-3 pr-4">Status Transaksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[#eef2f5] text-[13px]">
-                        @forelse ($transactions ?? [] as $tx)
+            {{-- ===================== RINGKASAN ===================== --}}
+            @if ($bagian === 'ringkasan')
+                <section class="{{ $card }} mt-5" aria-labelledby="recent-tx-title">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h2 id="recent-tx-title" class="text-[19px] font-extrabold text-[#00382a]">Transaksi terbaru</h2>
+                        <a href="{{ $sectionUrl('transaksi') }}" class="{{ $btnSoft }}">Lihat semua transaksi</a>
+                    </div>
+                    <ul class="mt-3 divide-y divide-[#edf3ef]">
+                        @forelse ($transactions->take(5) as $tx)
                             @php
-                                $firstItem = $tx->items->first();
-                                $txProductName = $firstItem?->product?->product_name ?? ($tx->product?->product_name ?? 'Produk tidak tersedia');
-                                $txQty = $firstItem?->quantity ?? ($tx->quantity ?? 1);
-                                $rawStatus = $tx->transaction_status ?? $tx->cod_status ?? $tx->status ?? '';
-                                $txStatus = strtolower((string) $rawStatus);
+                                [$chipClass, $chipText] = $txChip($tx);
                             @endphp
-                            <tr class="hover:bg-[#fafbfc]">
-                                <td class="py-3.5 pr-4">
-                                    <p class="font-semibold text-[#0f172a]">
-                                        {{ $txProductName }}
-                                        <span class="text-[12px] font-normal text-[#64748b]">(x{{ $txQty }})</span>
-                                    </p>
-                                    <p class="text-[12px] font-semibold text-[#084734]">
-                                        Rp {{ number_format((float) ($tx->total_price ?? $tx->agreed_price ?? $firstItem?->subtotal ?? 0), 0, ',', '.') }}
-                                    </p>
-                                </td>
-                                <td class="py-3.5 pr-4">
-                                    <p class="text-[#202b3d]">
-                                        <span class="font-medium">{{ $tx->buyer->name ?? '-' }}</span>
-                                        <span class="text-[#94a3b8]">&rarr;</span>
-                                        <span class="font-medium">{{ $tx->seller->name ?? '-' }}</span>
-                                    </p>
-                                    <p class="text-[12px] text-[#64748b]">
-                                        {{ $tx->buyer->campus ?? '-' }} / {{ $tx->seller->campus ?? '-' }}
-                                    </p>
-                                </td>
-                                <td class="py-3.5 pr-4">
-                                    <p class="font-medium text-[#202b3d]">
-                                        {{ $tx->meetingPoint->point_name ?? ($tx->custom_meeting_point ?? 'Belum ditentukan') }}
-                                    </p>
-                                    <p class="text-[12px] text-[#64748b]">
-                                        {{ $tx->cod_schedule ? \Carbon\Carbon::parse($tx->cod_schedule)->format('d M Y, H:i') : ($tx->created_at?->format('d M Y, H:i') ?? '-') }}
-                                    </p>
-                                </td>
-                                <td class="py-3.5 pr-4">
-                                    @if (in_array($txStatus, ['completed', 'selesai', 'done']))
-                                        <span class="inline-flex rounded-full bg-[#dcfce7] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803d]">
-                                            Selesai
-                                        </span>
-                                    @elseif (in_array($txStatus, ['confirmed', 'scheduled', 'dijadwalkan', 'processing']))
-                                        <span class="inline-flex rounded-full bg-[#e0f2fe] px-2.5 py-0.5 text-[11px] font-semibold text-[#0369a1]">
-                                            Dijadwalkan COD
-                                        </span>
-                                    @elseif (in_array($txStatus, ['cancelled', 'canceled', 'dibatalkan', 'rejected']))
-                                        <span class="inline-flex rounded-full bg-[#fee2e2] px-2.5 py-0.5 text-[11px] font-semibold text-[#b91c1c]">
-                                            Dibatalkan
-                                        </span>
-                                    @else
-                                        <span class="inline-flex rounded-full bg-[#fef3c7] px-2.5 py-0.5 text-[11px] font-semibold text-[#b45309]">
-                                            {{ $rawStatus !== '' ? ucfirst($rawStatus) : 'Menunggu Konfirmasi' }}
-                                        </span>
-                                    @endif
-                                </td>
-                            </tr>
+                            <li class="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate text-[14px] font-bold">{{ $tx->items->first()?->product?->product_name ?? 'Produk tidak tersedia' }}</p>
+                                    <p class="text-[12px] text-[#5b6770]">{{ $tx->buyer->name ?? '-' }} → {{ $tx->seller->name ?? '-' }} · {{ $tx->meetingPoint->point_name ?? 'Titik belum ditentukan' }}</p>
+                                </div>
+                                <span class="text-[14px] font-extrabold text-[#00523f]">Rp {{ number_format((float) ($tx->total_price ?? 0), 0, ',', '.') }}</span>
+                                <span class="{{ $chipClass }}">{{ $chipText }}</span>
+                            </li>
                         @empty
-                            <tr>
-                                <td colspan="4" class="py-6 text-center text-[13px] text-[#64748b]">
-                                    Belum ada transaksi COD yang tercatat.
-                                </td>
-                            </tr>
+                            <li class="py-6 text-center text-[14px] text-[#5b6770]">Belum ada transaksi COD yang tercatat.</li>
                         @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            @if (isset($transactions) && method_exists($transactions, 'links'))
-                <div class="mt-4">
-                    {{ $transactions->links() }}
-                </div>
+                    </ul>
+                </section>
             @endif
-        </section>
 
-        {{-- Manajemen Akun & Role Pengguna --}}
-        <section class="rounded-[16px] border border-[#e5eaed] bg-white p-6 shadow-xs">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 class="text-[18px] font-bold text-[#0f172a]">Manajemen Akun &amp; Role Pengguna</h2>
-                    <p class="text-[13px] text-[#64748b]">Atur hak akses admin atau nonaktifkan akun bermasalah.</p>
-                </div>
+            {{-- ===================== TITIK COD ===================== --}}
+            @if ($bagian === 'titik-cod')
+                <section class="{{ $card }} mt-5" aria-labelledby="add-point-title">
+                    <h2 id="add-point-title" class="text-[17px] font-extrabold text-[#00382a]">Tambah titik COD</h2>
+                    <form action="{{ route('admin.meeting-points.store') }}" method="POST" class="mt-3 grid gap-3 md:grid-cols-12 md:items-end">
+                        @csrf
+                        <div class="md:col-span-2">
+                            <label for="new-campus" class="{{ $label }}">Kampus</label>
+                            <select id="new-campus" name="campus" required class="{{ $fieldSoft }} cursor-pointer">
+                                <option value="UNSIKA" @selected(old('campus') === 'UNSIKA')>UNSIKA</option>
+                                <option value="UBP" @selected(old('campus') === 'UBP')>UBP</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-3">
+                            <label for="new-point-name" class="{{ $label }}">Nama titik COD</label>
+                            <input id="new-point-name" type="text" name="point_name" value="{{ old('point_name') }}" required placeholder="Contoh: Depan Gedung Rektorat" class="{{ $fieldSoft }}">
+                        </div>
+                        <div class="md:col-span-4">
+                            <label for="new-point-desc" class="{{ $label }}">Deskripsi / patokan lokasi</label>
+                            <input id="new-point-desc" type="text" name="address_description" value="{{ old('address_description') }}" required placeholder="Contoh: Tangga lobi utama dekat pos satpam" class="{{ $fieldSoft }}">
+                        </div>
+                        <div class="flex items-center justify-between gap-3 md:col-span-3 md:justify-end">
+                            <label class="inline-flex cursor-pointer items-center gap-2 text-[14px] font-semibold">
+                                <input type="checkbox" name="is_active" value="1" checked class="size-4 rounded accent-[#00523f]">
+                                Aktif
+                            </label>
+                            <button type="submit" class="{{ $btnDark }}">+ Tambah titik</button>
+                        </div>
+                    </form>
+                </section>
 
-                <form action="{{ route('admin.dashboard') }}" method="GET" class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                    <input type="text" name="q" value="{{ $search }}"
-                           placeholder="Cari nama, email, atau NPM..."
-                           class="min-h-11 w-full min-w-0 rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] placeholder:text-[#94a3b8] focus:border-[#084734] focus:outline-none sm:w-auto">
+                <section class="{{ $card }} mt-4" aria-labelledby="points-title">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <h2 id="points-title" class="text-[17px] font-extrabold text-[#00382a]">Daftar titik COD</h2>
+                        <div class="flex flex-wrap gap-2">
+                            <input type="search" id="pointSearchInput" value="{{ $pointSearch ?? '' }}" oninput="filterMeetingPoints()" placeholder="Cari titik COD / patokan..." aria-label="Cari titik COD" class="{{ $field }} sm:w-[240px]">
+                            <select id="campusFilterSelect" onchange="filterMeetingPoints()" aria-label="Filter kampus" class="{{ $field }} cursor-pointer">
+                                <option value="" @selected(($campusFilter ?? '') === '')>Semua kampus</option>
+                                <option value="UNSIKA" @selected(($campusFilter ?? '') === 'UNSIKA')>UNSIKA</option>
+                                <option value="UBP" @selected(($campusFilter ?? '') === 'UBP')>UBP</option>
+                            </select>
+                        </div>
+                    </div>
 
-                    <select name="role"
-                            class="min-h-11 w-full rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] text-[#202b3d] focus:border-[#084734] focus:outline-none sm:w-auto">
-                        <option value="">Semua Role</option>
-                        <option value="user" @selected($roleFilter === 'user')>User</option>
-                        <option value="admin" @selected($roleFilter === 'admin')>Admin</option>
-                    </select>
+                    <div class="mt-3 overflow-x-auto">
+                        <table class="w-full min-w-[720px] border-collapse text-left">
+                            <thead><tr>
+                                <th class="{{ $th }}">Kampus</th><th class="{{ $th }}">Nama titik COD</th><th class="{{ $th }}">Deskripsi lokasi</th><th class="{{ $th }}">Status</th><th class="{{ $th }} text-right">Aksi</th>
+                            </tr></thead>
+                            <tbody id="meetingPointsTableBody" class="text-[14px]">
+                                @forelse ($meetingPoints as $point)
+                                    <tr class="meeting-point-row border-t border-[#edf3ef]" data-campus="{{ strtolower($point->campus) }}" data-search="{{ strtolower($point->campus . ' ' . $point->point_name . ' ' . $point->address_description) }}">
+                                        <td class="{{ $td }} font-extrabold text-[#00523f]">{{ $point->campus }}</td>
+                                        <td class="{{ $td }} font-bold">{{ $point->point_name }}</td>
+                                        <td class="{{ $td }} text-[13px] text-[#3f5249]">{{ $point->address_description }}</td>
+                                        <td class="{{ $td }}"><span class="{{ $point->is_active ? $chip('green') : $chip('grey') }}">{{ $point->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
+                                        <td class="{{ $td }} text-right">
+                                            <div class="inline-flex items-center gap-2">
+                                                <button type="button" data-id="{{ $point->meeting_point_id }}" data-campus="{{ $point->campus }}" data-name="{{ $point->point_name }}" data-description="{{ $point->address_description }}" data-active="{{ $point->is_active ? '1' : '0' }}" onclick="openEditPointModal(this)" class="{{ $btnSoft }}">Edit</button>
+                                                <form action="{{ route('admin.meeting-points.destroy', $point) }}" method="POST" data-confirm="Hapus titik COD {{ $point->point_name }}?" onsubmit="return confirm(this.dataset.confirm)">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="{{ $btnDanger }}">Hapus</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr id="emptyServerRow"><td colspan="5" class="py-8 text-center text-[14px] text-[#5b6770]">Belum ada titik COD kampus terdaftar.</td></tr>
+                                @endforelse
+                                <tr id="emptyFilterRow" style="display: none;"><td colspan="5" class="py-8 text-center text-[14px] text-[#5b6770]">Tidak ada titik COD yang cocok dengan kata kunci atau kampus yang dipilih.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            @endif
 
-                    <button type="submit"
-                            class="min-h-11 rounded-[10px] bg-[#084734] px-4 text-[14px] font-semibold text-white hover:bg-[#063829]">
-                        Cari
-                    </button>
+            {{-- ===================== PRODUK ===================== --}}
+            @if ($bagian === 'produk')
+                <section class="{{ $card }} mt-5" aria-labelledby="products-title">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 id="products-title" class="text-[17px] font-extrabold text-[#00382a]">Moderasi produk penjual</h2>
+                            <p class="text-[13px] text-[#5b6770]">{{ $stats['total_products'] ?? 0 }} produk, {{ $stats['available_products'] ?? 0 }} tersedia.</p>
+                        </div>
+                        <form action="{{ route('admin.dashboard') }}" method="GET" class="flex flex-wrap items-center gap-2">
+                            <input type="hidden" name="bagian" value="produk">
+                            <input type="search" name="product_q" value="{{ $productSearch ?? '' }}" placeholder="Cari nama produk / penjual..." aria-label="Cari produk" class="{{ $field }} sm:w-[230px]">
+                            <select name="product_status" aria-label="Filter status produk" class="{{ $field }} cursor-pointer">
+                                <option value="">Semua status</option>
+                                <option value="tersedia" @selected(($productStatusFilter ?? '') === 'tersedia')>Tersedia</option>
+                                <option value="terjual" @selected(($productStatusFilter ?? '') === 'terjual')>Terjual</option>
+                            </select>
+                            <button type="submit" class="{{ $btnDark }}">Cari</button>
+                            @if (($productSearch ?? '') !== '' || ($productStatusFilter ?? '') !== '')
+                                <a href="{{ $sectionUrl('produk') }}" class="{{ $btnSoft }} h-11">Reset</a>
+                            @endif
+                        </form>
+                    </div>
 
-                    @if ($search !== '' || $roleFilter !== '')
-                        <a href="{{ route('admin.dashboard') }}"
-                           class="inline-flex min-h-11 items-center rounded-[10px] border border-[#dce3e6] bg-white px-3.5 text-[14px] font-medium text-[#475569] hover:bg-[#f7f9fa]">
-                            Reset
-                        </a>
+                    <div class="mt-3 overflow-x-auto">
+                        <table class="w-full min-w-[760px] border-collapse text-left">
+                            <thead><tr>
+                                <th class="{{ $th }}">Produk</th><th class="{{ $th }}">Penjual</th><th class="{{ $th }}">Harga / stok</th><th class="{{ $th }}">Status</th><th class="{{ $th }} text-right">Aksi</th>
+                            </tr></thead>
+                            <tbody class="text-[14px]">
+                                @forelse ($products ?? [] as $product)
+                                    <tr class="border-t border-[#edf3ef]">
+                                        <td class="{{ $td }}">
+                                            <p class="font-bold">{{ $product->product_name }}</p>
+                                            <p class="text-[12px] text-[#5b6770]">{{ $product->category->category_name ?? 'Tanpa kategori' }} · {{ $product->condition ?? '-' }}</p>
+                                        </td>
+                                        <td class="{{ $td }}">
+                                            <p class="font-semibold">{{ $product->seller->name ?? '-' }}</p>
+                                            <p class="text-[12px] text-[#5b6770]">{{ $product->seller->campus ?? '-' }} · {{ $product->seller->email ?? '-' }}</p>
+                                        </td>
+                                        <td class="{{ $td }}">
+                                            <p class="font-extrabold text-[#00523f]">Rp {{ number_format((float) $product->price, 0, ',', '.') }}</p>
+                                            <p class="text-[12px] text-[#5b6770]">Stok: {{ $product->stock }}</p>
+                                        </td>
+                                        <td class="{{ $td }}">
+                                            @if (in_array($product->status, ['tersedia', 'available']))
+                                                <span class="{{ $chip('green') }}">Tersedia</span>
+                                            @elseif (in_array($product->status, ['terjual', 'sold']))
+                                                <span class="{{ $chip('blue') }}">Terjual</span>
+                                            @else
+                                                <span class="{{ $chip('grey') }}">{{ ucfirst($product->status) }}</span>
+                                            @endif
+                                        </td>
+                                        <td class="{{ $td }} text-right">
+                                            <div class="inline-flex items-center gap-2">
+                                                <a href="{{ route('products.show', $product) }}" target="_blank" class="{{ $btnSoft }}">Lihat</a>
+                                                <form action="{{ route('admin.products.destroy', $product) }}" method="POST" data-confirm="Yakin ingin menghapus produk {{ $product->product_name }} milik {{ $product->seller->name ?? 'penjual' }}?" onsubmit="return confirm(this.dataset.confirm)">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="{{ $btnDanger }}">Hapus</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="5" class="py-8 text-center text-[14px] text-[#5b6770]">Belum ada produk yang terdaftar.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (isset($products) && method_exists($products, 'links'))
+                        <div class="mt-4">{{ $products->links() }}</div>
                     @endif
-                </form>
-            </div>
+                </section>
+            @endif
 
-            <div class="mt-5 overflow-x-auto">
-                <table class="w-full min-w-[760px] border-collapse text-left">
-                    <thead>
-                        <tr class="border-b border-[#e5eaed] text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
-                            <th class="py-3 pr-4">Pengguna</th>
-                            <th class="py-3 pr-4">Kampus / NPM</th>
-                            <th class="py-3 pr-4">Role</th>
-                            <th class="py-3 pr-4">Status Akun</th>
-                            <th class="py-3 text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[#eef2f5] text-[13px]">
-                        @forelse ($users as $user)
-                            <tr class="hover:bg-[#fafbfc]">
-                                <td class="py-3.5 pr-4">
-                                    <p class="font-semibold text-[#0f172a]">{{ $user->name }}</p>
-                                    <p class="text-[12px] text-[#64748b]">{{ $user->email }}</p>
-                                </td>
-                                <td class="py-3.5 pr-4 text-[#475569]">
-                                    {{ $user->campus ?? '-' }} &middot; {{ $user->npm ?? '-' }}
-                                </td>
-                                <td class="py-3.5 pr-4">
-                                    <form action="{{ route('admin.users.role', $user) }}" method="POST" class="inline-flex items-center gap-1.5">
-                                        @csrf
-                                        @method('PATCH')
-                                        <select name="role" onchange="this.form.submit()"
-                                                @disabled($user->user_id === auth()->id())
-                                                class="min-h-11 rounded-[8px] border border-[#dce3e6] bg-white px-2.5 text-[14px] font-medium text-[#202b3d] disabled:bg-[#f1f5f9] disabled:text-[#94a3b8]">
-                                            <option value="user" @selected($user->role === 'user')>user</option>
-                                            <option value="admin" @selected($user->role === 'admin')>admin</option>
-                                        </select>
-                                    </form>
-                                </td>
-                                <td class="py-3.5 pr-4">
-                                    @if ($user->is_active)
-                                        <span class="inline-flex rounded-full bg-[#dcfce7] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803d]">
-                                            Aktif
-                                        </span>
-                                    @else
-                                        <span class="inline-flex rounded-full bg-[#fee2e2] px-2.5 py-0.5 text-[11px] font-semibold text-[#b91c1c]">
-                                            Nonaktif
-                                        </span>
-                                    @endif
-                                </td>
-                                <td class="py-3.5 text-right">
-                                    @if ($user->user_id === auth()->id())
-                                        <span class="text-[12px] italic text-[#94a3b8]">Akun saat ini</span>
-                                    @else
-                                        <div class="inline-flex items-center justify-end gap-2">
-                                            <form action="{{ route('admin.users.toggle-status', $user) }}" method="POST" class="inline">
+            {{-- ===================== TRANSAKSI ===================== --}}
+            @if ($bagian === 'transaksi')
+                <section id="section-transaksi-cod" class="{{ $card }} mt-5" aria-labelledby="tx-title">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 id="tx-title" class="text-[17px] font-extrabold text-[#00382a]">Monitoring transaksi COD</h2>
+                            <p class="text-[13px] text-[#5b6770]">{{ $stats['total_transactions'] }} transaksi.</p>
+                        </div>
+                        <form action="{{ route('admin.dashboard') }}" method="GET" class="flex flex-wrap items-center gap-2">
+                            <input type="hidden" name="bagian" value="transaksi">
+                            <input type="search" name="tx_q" value="{{ $transactionSearch ?? '' }}" placeholder="Cari produk, pembeli, penjual..." aria-label="Cari transaksi" class="{{ $field }} sm:w-[230px]">
+                            <select name="tx_status" aria-label="Filter status transaksi" class="{{ $field }} cursor-pointer">
+                                <option value="">Semua status</option>
+                                <option value="menunggu" @selected(($transactionStatusFilter ?? '') === 'menunggu')>Menunggu Konfirmasi</option>
+                                <option value="dijadwalkan" @selected(($transactionStatusFilter ?? '') === 'dijadwalkan')>Dijadwalkan COD</option>
+                                <option value="selesai" @selected(($transactionStatusFilter ?? '') === 'selesai')>Selesai</option>
+                                <option value="dibatalkan" @selected(($transactionStatusFilter ?? '') === 'dibatalkan')>Dibatalkan</option>
+                            </select>
+                            <button type="submit" class="{{ $btnDark }}">Cari</button>
+                            @if (($transactionSearch ?? '') !== '' || ($transactionStatusFilter ?? '') !== '')
+                                <a href="{{ $sectionUrl('transaksi') }}" class="{{ $btnSoft }} h-11">Reset</a>
+                            @endif
+                        </form>
+                    </div>
+
+                    <div class="mt-3 overflow-x-auto">
+                        <table class="w-full min-w-[720px] border-collapse text-left">
+                            <thead><tr>
+                                <th class="{{ $th }}">Produk &amp; total</th><th class="{{ $th }}">Pembeli → penjual</th><th class="{{ $th }}">Titik COD &amp; jadwal</th><th class="{{ $th }}">Status</th>
+                            </tr></thead>
+                            <tbody class="text-[14px]">
+                                @forelse ($transactions ?? [] as $tx)
+                                    @php
+                                        $firstItem = $tx->items->first();
+                                        [$chipClass, $chipText] = $txChip($tx);
+                                    @endphp
+                                    <tr class="border-t border-[#edf3ef]">
+                                        <td class="{{ $td }}">
+                                            <p class="font-bold">{{ $firstItem?->product?->product_name ?? 'Produk tidak tersedia' }} <span class="text-[12px] font-medium text-[#5b6770]">×{{ $firstItem?->quantity ?? 1 }}</span></p>
+                                            <p class="text-[13px] font-extrabold text-[#00523f]">Rp {{ number_format((float) ($tx->total_price ?? $tx->agreed_price ?? $firstItem?->subtotal ?? 0), 0, ',', '.') }}</p>
+                                        </td>
+                                        <td class="{{ $td }}">
+                                            <p class="font-semibold">{{ $tx->buyer->name ?? '-' }} <span class="text-[#8a979e]">→</span> {{ $tx->seller->name ?? '-' }}</p>
+                                            <p class="text-[12px] text-[#5b6770]">{{ $tx->buyer->campus ?? '-' }} / {{ $tx->seller->campus ?? '-' }}</p>
+                                        </td>
+                                        <td class="{{ $td }}">
+                                            <p class="font-semibold">{{ $tx->meetingPoint->point_name ?? ($tx->custom_meeting_point ?? 'Belum ditentukan') }}</p>
+                                            <p class="text-[12px] text-[#5b6770]">{{ $tx->cod_schedule ? \Carbon\Carbon::parse($tx->cod_schedule)->format('d M Y, H:i') : ($tx->created_at?->format('d M Y, H:i') ?? '-') }}</p>
+                                        </td>
+                                        <td class="{{ $td }}"><span class="{{ $chipClass }}">{{ $chipText }}</span></td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="4" class="py-8 text-center text-[14px] text-[#5b6770]">Belum ada transaksi COD yang tercatat.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (isset($transactions) && method_exists($transactions, 'links'))
+                        <div class="mt-4">{{ $transactions->links() }}</div>
+                    @endif
+                </section>
+            @endif
+
+            {{-- ===================== PENGGUNA ===================== --}}
+            @if ($bagian === 'pengguna')
+                <section class="{{ $card }} mt-5" aria-labelledby="users-title">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <h2 id="users-title" class="text-[17px] font-extrabold text-[#00382a]">Akun &amp; role pengguna</h2>
+                        <form action="{{ route('admin.dashboard') }}" method="GET" class="flex flex-wrap items-center gap-2">
+                            <input type="hidden" name="bagian" value="pengguna">
+                            <input type="search" name="q" value="{{ $search }}" placeholder="Cari nama, email, atau NPM..." aria-label="Cari pengguna" class="{{ $field }} sm:w-[230px]">
+                            <select name="role" aria-label="Filter role" class="{{ $field }} cursor-pointer">
+                                <option value="">Semua role</option>
+                                <option value="user" @selected($roleFilter === 'user')>User</option>
+                                <option value="admin" @selected($roleFilter === 'admin')>Admin</option>
+                            </select>
+                            <button type="submit" class="{{ $btnDark }}">Cari</button>
+                            @if ($search !== '' || $roleFilter !== '')
+                                <a href="{{ $sectionUrl('pengguna') }}" class="{{ $btnSoft }} h-11">Reset</a>
+                            @endif
+                        </form>
+                    </div>
+
+                    <div class="mt-3 overflow-x-auto">
+                        <table class="w-full min-w-[760px] border-collapse text-left">
+                            <thead><tr>
+                                <th class="{{ $th }}">Pengguna</th><th class="{{ $th }}">Kampus / NPM</th><th class="{{ $th }}">Role</th><th class="{{ $th }}">Status akun</th><th class="{{ $th }} text-right">Aksi</th>
+                            </tr></thead>
+                            <tbody class="text-[14px]">
+                                @forelse ($users as $user)
+                                    <tr class="border-t border-[#edf3ef]">
+                                        <td class="{{ $td }}">
+                                            <p class="font-bold">{{ $user->name }}</p>
+                                            <p class="text-[12px] text-[#5b6770]">{{ $user->email }}</p>
+                                        </td>
+                                        <td class="{{ $td }} text-[13px] text-[#3f5249]">{{ $user->campus ?? '-' }} · {{ $user->npm ?? '-' }}</td>
+                                        <td class="{{ $td }}">
+                                            <form action="{{ route('admin.users.role', $user) }}" method="POST">
                                                 @csrf
                                                 @method('PATCH')
-                                                <button type="submit"
-                                                        @disabled($user->is_active)
-                                                        class="min-h-11 rounded-[8px] px-3 text-[14px] font-medium {{ $user->is_active ? 'cursor-not-allowed bg-[#f1f5f9] text-[#94a3b8]' : 'bg-[#dcfce7] text-[#15803d] hover:bg-[#bbf7d0]' }}">
-                                                    Aktifkan
-                                                </button>
+                                                <select name="role" onchange="this.form.submit()" aria-label="Role {{ $user->name }}" @disabled($user->user_id === auth()->id()) class="h-10 cursor-pointer rounded-full border-2 border-transparent bg-[#e4eee9] px-3.5 text-[13px] font-bold text-[#1f2933] outline-none focus:border-[#00523f] disabled:cursor-not-allowed disabled:text-[#8a979e]">
+                                                    <option value="user" @selected($user->role === 'user')>user</option>
+                                                    <option value="admin" @selected($user->role === 'admin')>admin</option>
+                                                </select>
                                             </form>
-
-                                            <form action="{{ route('admin.users.toggle-status', $user) }}" method="POST" class="inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit"
-                                                        @disabled(! $user->is_active)
-                                                        class="min-h-11 rounded-[8px] px-3 text-[14px] font-medium {{ ! $user->is_active ? 'cursor-not-allowed bg-[#f1f5f9] text-[#94a3b8]' : 'bg-[#fee2e2] text-[#b91c1c] hover:bg-[#fecaca]' }}">
-                                                    Nonaktifkan
-                                                </button>
-                                            </form>
-                                        </div>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="py-6 text-center text-[13px] text-[#64748b]">
-                                    Pengguna tidak ditemukan.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="mt-4">
-                {{ $users->links() }}
-            </div>
-        </section>
-
+                                        </td>
+                                        <td class="{{ $td }}"><span class="{{ $user->is_active ? $chip('green') : $chip('red') }}">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
+                                        <td class="{{ $td }} text-right">
+                                            @if ($user->user_id === auth()->id())
+                                                <span class="text-[13px] text-[#5b6770]">Akun saat ini</span>
+                                            @else
+                                                <form action="{{ route('admin.users.toggle-status', $user) }}" method="POST" class="inline">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    @if ($user->is_active)
+                                                        <button type="submit" class="{{ $btnDanger }}">Nonaktifkan</button>
+                                                    @else
+                                                        <button type="submit" class="{{ $btnSoft }}">Aktifkan</button>
+                                                    @endif
+                                                </form>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="5" class="py-8 text-center text-[14px] text-[#5b6770]">Pengguna tidak ditemukan.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-4">{{ $users->links() }}</div>
+                </section>
+            @endif
+        </div>
     </main>
 
     {{-- Modal Edit Titik COD --}}
-    <div id="editPointModal" style="display: none;"
-         class="fixed inset-0 z-50 items-center justify-center overflow-y-auto bg-black/50 p-4">
-        <div class="max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-[16px] bg-white p-5 shadow-xl sm:p-6">
+    <div id="editPointModal" style="display: none;" class="fixed inset-0 z-50 items-end justify-center overflow-y-auto bg-[#002f23]/45 sm:items-center sm:p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="edit-point-title" class="max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[28px] bg-white p-5 shadow-[0_30px_70px_rgba(0,47,35,0.35)] sm:rounded-[28px] sm:p-6">
             <div class="flex items-center justify-between">
-                <h3 class="text-[16px] font-bold text-[#0f172a]">Edit Titik COD Kampus</h3>
-                <button type="button" onclick="closeEditPointModal()" aria-label="Tutup" class="grid size-11 place-items-center text-[24px] leading-none text-[#64748b] hover:text-[#0f172a]">&times;</button>
+                <h3 id="edit-point-title" class="text-[19px] font-extrabold text-[#00382a]">Edit titik COD</h3>
+                <button type="button" onclick="closeEditPointModal()" aria-label="Tutup" class="flex size-10 cursor-pointer items-center justify-center rounded-full bg-[#e4eee9] text-[20px] leading-none text-[#00523f]">&times;</button>
             </div>
-
             <form id="editPointForm" method="POST" class="mt-4 space-y-3.5">
                 @csrf
                 @method('PUT')
-
                 <div>
-                    <label class="mb-1 block text-[12px] font-semibold text-[#334155]">Kampus</label>
-                    <select id="editPointCampus" name="campus" required
-                            class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3 py-2 text-[13px] text-[#202b3d]">
+                    <label for="editPointCampus" class="{{ $label }}">Kampus</label>
+                    <select id="editPointCampus" name="campus" required class="{{ $fieldSoft }} cursor-pointer">
                         <option value="UNSIKA">UNSIKA</option>
                         <option value="UBP">UBP</option>
                     </select>
                 </div>
-
                 <div>
-                    <label class="mb-1 block text-[12px] font-semibold text-[#334155]">Nama Titik COD</label>
-                    <input type="text" id="editPointName" name="point_name" required
-                           class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3 py-2 text-[13px] text-[#202b3d]">
+                    <label for="editPointName" class="{{ $label }}">Nama titik COD</label>
+                    <input type="text" id="editPointName" name="point_name" required class="{{ $fieldSoft }}">
                 </div>
-
                 <div>
-                    <label class="mb-1 block text-[12px] font-semibold text-[#334155]">Deskripsi / Patokan Lokasi</label>
-                    <textarea id="editPointDescription" name="address_description" rows="3" required
-                              class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3 py-2 text-[13px] text-[#202b3d]"></textarea>
+                    <label for="editPointDescription" class="{{ $label }}">Deskripsi / patokan lokasi</label>
+                    <textarea id="editPointDescription" name="address_description" rows="3" required class="w-full rounded-[20px] border-2 border-transparent bg-[#e4eee9] px-4 py-3 text-[14px] outline-none focus:border-[#00523f] focus:bg-white"></textarea>
                 </div>
-
-                <div>
-                    <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#202b3d]">
-                        <input type="checkbox" id="editPointActive" name="is_active" value="1"
-                               class="h-4 w-4 rounded border-[#cbd5e1] text-[#084734]">
-                        Titik COD Aktif
-                    </label>
-                </div>
-
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeEditPointModal()"
-                            class="min-h-11 rounded-[10px] border border-[#dce3e6] bg-white px-4 text-[14px] font-medium text-[#475569] hover:bg-[#f7f9fa]">
-                        Batal
-                    </button>
-                    <button type="submit"
-                            class="min-h-11 rounded-[10px] bg-[#084734] px-4 text-[14px] font-semibold text-white hover:bg-[#063829]">
-                        Simpan Perubahan
-                    </button>
+                <label class="inline-flex cursor-pointer items-center gap-2 text-[14px] font-semibold">
+                    <input type="checkbox" id="editPointActive" name="is_active" value="1" class="size-4 rounded accent-[#00523f]">
+                    Titik COD aktif
+                </label>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeEditPointModal()" class="{{ $btnSoft }} h-11 px-5">Batal</button>
+                    <button type="submit" class="{{ $btnDark }}">Simpan perubahan</button>
                 </div>
             </form>
         </div>
@@ -724,6 +530,9 @@
             if (campusSelect) campusSelect.addEventListener('change', filterMeetingPoints);
 
             filterMeetingPoints();
+
+            // HP: geser menu supaya bagian yang aktif terlihat.
+            document.querySelector('nav[aria-label="Menu admin"] [aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
         });
     </script>
 </body>
