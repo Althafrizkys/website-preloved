@@ -32,6 +32,9 @@
             @if (session('error'))
                 <p class="mt-4 rounded-[18px] bg-[#fdecec] px-4 py-3 text-[14px] font-medium text-[#9b3434]" role="alert">{{ session('error') }}</p>
             @endif
+            @error('transaction')
+                <p class="mt-4 rounded-[18px] bg-[#fdecec] px-4 py-3 text-[14px] font-medium text-[#9b3434]" role="alert">{{ $message }}</p>
+            @enderror
 
             {{-- Tiket COD --}}
             <article class="mt-4 overflow-hidden rounded-[28px] bg-white shadow-[0_16px_40px_rgba(0,47,35,0.10)] sm:rounded-[32px]" aria-labelledby="ticket-title">
