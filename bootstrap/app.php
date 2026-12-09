@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
         ]);
+
+        // Sesi milik akun yang dinonaktifkan admin langsung diputus di setiap request.
+        $middleware->appendToGroup('web', EnsureUserIsActive::class);
 
         // Alur jual meminta pendaftaran; admin dan route auth lain tetap memakai redirect masing-masing.
         $middleware->redirectGuestsTo(fn (Request $request) => match (true) {

@@ -356,6 +356,47 @@ class TransactionCodTest extends TestCase
         $this->assertNotNull($transaction->fresh()->completed_at);
     }
 
+    public function test_transaksi_tidak_bisa_diselesaikan_sebelum_jadwal_dikonfirmasi(): void
+    {
+        foreach (['menunggu', 'dibatalkan'] as $status) {
+            [$transaction, $seller, $buyer] = $this->createTransactionWithStatus($status);
+
+            $this->actingAs($buyer)
+                ->from(route('transactions.show', $transaction))
+                ->post(route('transactions.complete', $transaction))
+                ->assertRedirect(route('transactions.show', $transaction))
+                ->assertSessionHasErrors('transaction');
+
+            $this->assertSame($status, $transaction->fresh()->transaction_status);
+            $this->assertNull($transaction->fresh()->completed_at);
+        }
+    }
+
+    public function test_jadwal_hanya_bisa_dikonfirmasi_saat_pesanan_menunggu(): void
+    {
+        foreach (['dibatalkan', 'selesai', 'dijadwalkan'] as $status) {
+            [$transaction, $seller] = $this->createTransactionWithStatus($status);
+
+            $this->actingAs($seller)
+                ->from(route('transactions.show', $transaction))
+                ->post(route('transactions.confirm', $transaction))
+                ->assertSessionHasErrors('transaction');
+
+            $this->assertSame($status, $transaction->fresh()->transaction_status);
+        }
+    }
+
+    public function test_rating_ditolak_untuk_transaksi_yang_belum_selesai(): void
+    {
+        [$transaction, $seller, $buyer] = $this->createTransactionWithStatus('menunggu');
+
+        $this->actingAs($buyer)->post(route('transactions.complete', $transaction));
+        $this->actingAs($buyer)->post(route('transactions.rating', $transaction), ['rating' => 1]);
+
+        $this->assertDatabaseCount('ratings', 0);
+        $this->assertDatabaseCount('reward_records', 0);
+    }
+
     public function test_pesanan_dapat_dibatalkan_dan_produk_kembali_tersedia(): void
     {
         $seller = $this->createUser('Penjual');
@@ -580,5 +621,34 @@ class TransactionCodTest extends TestCase
             'stock' => 5,
             'status' => 'tersedia',
         ], $attributes));
+    }
+
+    /**
+     * @return array{0: Transaction, 1: User, 2: User}
+     */
+    private function createTransactionWithStatus(string $status): array
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $meetingPoint = CampusMeetingPoint::firstOrCreate([
+            'campus' => 'UNSIKA',
+            'point_name' => 'Gerbang Utama',
+        ], [
+            'address_description' => 'Gerbang',
+            'is_active' => true,
+        ]);
+
+        $transaction = Transaction::create([
+            'buyer_id' => $buyer->user_id,
+            'seller_id' => $seller->user_id,
+            'meeting_point_id' => $meetingPoint->meeting_point_id,
+            'subtotal_price' => 50000,
+            'service_fee' => 0,
+            'total_price' => 50000,
+            'payment_method' => 'cod',
+            'transaction_status' => $status,
+        ]);
+
+        return [$transaction, $seller, $buyer];
     }
 }
