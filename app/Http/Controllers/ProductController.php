@@ -73,8 +73,10 @@ class ProductController extends Controller
         $product->load('activeBoost');
         $isFavorited = (bool) request()->user()?->favoriteProducts()->whereKey($product->product_id)->exists();
         $favoriteCount = $product->favoritedBy()->count();
+        $hasOpenReport = (bool) request()->user()?->user_id
+            && $product->reports()->where('reporter_id', request()->user()->user_id)->where('status', 'baru')->exists();
 
-        return view('products.show', compact('product', 'relatedProducts', 'isFavorited', 'favoriteCount'));
+        return view('products.show', compact('product', 'relatedProducts', 'isFavorited', 'favoriteCount', 'hasOpenReport'));
     }
 
     public function edit(Product $product): View

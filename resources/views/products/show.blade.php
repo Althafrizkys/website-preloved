@@ -53,10 +53,17 @@
                                 Foto belum tersedia
                             </div>
                         @endif
-                        <button type="button" disabled title="Fitur laporan segera hadir" class="absolute right-4 top-4 inline-flex h-10 cursor-not-allowed items-center gap-1.5 rounded-full bg-white/90 px-3.5 text-[13px] font-semibold text-[#5b6770]">
-                            <svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
-                            Laporkan
-                        </button>
+                        @guest
+                            <a href="{{ route('login') }}" title="Masuk untuk melaporkan barang" class="absolute right-4 top-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white/90 px-3.5 text-[13px] font-semibold text-[#5b6770] transition hover:text-[#a12b2b]"><svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg> Laporkan</a>
+                        @else
+                            @if ((int) auth()->id() !== (int) $product->seller_id)
+                                @if ($hasOpenReport)
+                                    <span class="absolute right-4 top-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white/90 px-3.5 text-[13px] font-semibold text-[#5b6770]" title="Admin sedang meninjau laporanmu"><svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg> Sudah dilaporkan</span>
+                                @else
+                                    <button type="button" data-report-open class="absolute right-4 top-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-white/90 px-3.5 text-[13px] font-semibold cursor-pointer text-[#5b6770] transition hover:text-[#a12b2b]"><svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg> Laporkan</button>
+                                @endif
+                            @endif
+                        @endguest
                     </div>
 
                     @if ($photos->count() > 1)
@@ -265,6 +272,10 @@
                     <p class="rounded-[24px] border-2 border-dashed border-[#cfe0d7] bg-white px-4 py-8 text-center text-[14px] text-[#5b6770]">Belum ada barang lain yang tersedia.</p>
                 @endif
             </section>
+
+            @if (auth()->check() && (int) auth()->id() !== (int) $product->seller_id && ! $hasOpenReport)
+                @include('products._report-modal')
+            @endif
 
             @if (auth()->check() && (int) auth()->id() === (int) $product->seller_id && $product->status === 'tersedia')
                 @include('products._boost-modal')

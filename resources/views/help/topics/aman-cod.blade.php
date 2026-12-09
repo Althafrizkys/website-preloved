@@ -8,6 +8,6 @@
 ]])
 
 <div class="mt-5 rounded-[18px] bg-[#fdecec] px-4 py-3.5 text-[14px] text-[#9b3434]">
-    <strong>Curiga penipuan?</strong> Batalkan pertemuan, jangan transfer uang, lalu hubungi kami di
+    <strong>Curiga penipuan?</strong> Batalkan pertemuan, jangan transfer uang, lalu tekan <strong>Laporkan</strong> di halaman barang. Kamu juga bisa menghubungi kami di
     <a href="mailto:seklov.app@gmail.com" class="font-bold underline">seklov.app@gmail.com</a> dengan menyertakan nama barang dan penjualnya.
 </div>
