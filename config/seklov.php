@@ -1,6 +1,15 @@
 <?php
 
 return [
+    // Paket boost (hari => harga Rupiah). Pembayaran masih simulasi.
+    'boost' => [
+        'packages' => [
+            3 => 2000,
+            5 => 4000,
+            7 => 5000,
+        ],
+    ],
+
     'products' => [
         'name_max' => 120,
         'price_min' => 1000,
