@@ -186,21 +186,6 @@
 
             <x-sell-button label="+ Jual barang" data-mobile-navigation-close class="flex h-12 w-full items-center justify-center rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-[15px] font-bold text-white shadow-[0_6px_16px_rgba(0,82,63,0.30)] transition hover:brightness-110" />
 
-            @if ($search === null)
-                <form method="GET" action="{{ route('home') }}" role="search">
-                    @foreach ($filters as $name => $value)
-                        <input type="hidden" name="{{ $name }}" value="{{ $value }}">
-                    @endforeach
-                    <label class="flex h-[46px] items-center gap-2.5 rounded-full border-2 border-transparent bg-[#e4eee9] px-4 transition focus-within:border-[#00523f] focus-within:bg-white">
-                        <svg class="size-5 shrink-0 text-[#00523f]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
-                            <path d="m16.5 16.5 4 4" stroke="currentColor" stroke-linecap="round" stroke-width="2"/>
-                        </svg>
-                        <span class="sr-only">Cari nama barang</span>
-                        <input type="search" name="q" value="{{ request('q', '') }}" placeholder="Cari barang..." class="min-w-0 flex-1 border-0 bg-transparent text-[16px] outline-none placeholder:text-[#6b7a82] focus:ring-0">
-                    </label>
-                </form>
-            @endif
 
             @auth
                 <nav aria-label="Menu" class="flex flex-col gap-0.5">
