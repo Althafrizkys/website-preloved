@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::view('/tentang-kami', 'about')->name('about');
 
 // Halaman untuk yang belum login. Yang sudah login dialihkan keluar dari sini.
 // Batas per IP untuk semua form tamu (login, daftar, OTP, lupa password): 20 kiriman per menit.

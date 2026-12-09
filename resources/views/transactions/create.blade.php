@@ -320,17 +320,6 @@
             </form>
         </main>
 
-        <footer class="bg-[#002f23] px-5 py-7 text-white sm:px-8">
-            <div class="mx-auto flex max-w-[1184px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-center gap-2.5">
-                    <img src="{{ asset('images/logo-seklov.png') }}" alt="" class="size-[34px] rounded-[10px]">
-                    <div>
-                        <p class="text-[17px] font-extrabold">Seklov</p>
-                        <p class="mt-0.5 text-[13px] text-white/72">Marketplace preloved mahasiswa Karawang.</p>
-                    </div>
-                </div>
-                <p class="text-[12px] text-white/72 sm:text-[13px]">© {{ date('Y') }} Seklov. Untuk mahasiswa UNSIKA &amp; UBP.</p>
-            </div>
-        </footer>
+        <x-site-footer />
     </body>
 </html>

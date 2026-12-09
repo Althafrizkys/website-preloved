@@ -199,18 +199,7 @@
             </section>
         </main>
 
-        <footer class="bg-[#002f23] px-5 py-7 text-white sm:px-8 sm:py-9">
-            <div class="mx-auto flex max-w-[1320px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-center gap-2.5">
-                    <img src="{{ asset('images/logo-seklov.png') }}" alt="" class="size-[34px] rounded-[10px]">
-                    <div>
-                        <p class="text-[17px] font-extrabold">Seklov</p>
-                        <p class="mt-0.5 text-[13px] text-white/72">Marketplace preloved mahasiswa Karawang.</p>
-                    </div>
-                </div>
-                <p class="text-[12px] text-white/72 sm:text-[13px]">© {{ date('Y') }} Seklov. Untuk mahasiswa UNSIKA &amp; UBP.</p>
-            </div>
-        </footer>
+        <x-site-footer />
         <a href="{{ auth()->check() ? route('chat.index') : route('login') }}" title="Pesan" aria-label="Buka pesan" class="fixed bottom-5 right-5 z-40 flex size-14 items-center justify-center rounded-full bg-linear-to-br from-[#00523f] to-[#0b8f6c] text-white shadow-[0_10px_24px_rgba(0,47,35,0.35)] ring-4 ring-[#f3f8f5] transition hover:brightness-110 sm:bottom-6 sm:right-6">
             <svg class="size-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
