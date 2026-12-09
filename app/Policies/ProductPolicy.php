@@ -27,6 +27,11 @@ class ProductPolicy
         return $user->isAdmin() || $this->isOwner($user, $product);
     }
 
+    public function boost(User $user, Product $product): bool
+    {
+        return $this->isOwner($user, $product) && $product->status === 'tersedia';
+    }
+
     private function isOwner(User $user, Product $product): bool
     {
         return (int) $product->seller_id === (int) $user->user_id;

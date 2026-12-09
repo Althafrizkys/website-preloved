@@ -10,6 +10,11 @@
         'wishlist' => ['Wishlist', $counts['wishlist'] ?? 0],
         'reviews' => ['Ulasan', $counts['reviews'] ?? 0],
     ];
+
+    // Favorit bersifat pribadi: hanya tampil di profil sendiri.
+    if ($isOwner) {
+        $tabs = array_slice($tabs, 0, 2, true) + ['favorit' => ['Favorit', $counts['favorit'] ?? 0]] + array_slice($tabs, 2, null, true);
+    }
 @endphp
 
 <nav class="mx-auto mt-7 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-[#e4eee9] p-1.5" aria-label="Tab profil">

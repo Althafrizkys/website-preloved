@@ -1,0 +1,152 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductBoost;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class FavoriteBoostTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_user_bisa_menyimpan_dan_menghapus_favorit(): void
+    {
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($this->createUser('Penjual'));
+
+        $this->actingAs($buyer)
+            ->postJson(route('products.favorite', $product))
+            ->assertOk()
+            ->assertJson(['favorited' => true, 'count' => 1]);
+        $this->assertDatabaseHas('product_favorites', ['user_id' => $buyer->user_id, 'product_id' => $product->product_id]);
+
+        $this->actingAs($buyer)
+            ->postJson(route('products.favorite', $product))
+            ->assertJson(['favorited' => false, 'count' => 0]);
+        $this->assertDatabaseMissing('product_favorites', ['user_id' => $buyer->user_id]);
+    }
+
+    public function test_tamu_harus_login_untuk_favorit(): void
+    {
+        $product = $this->createProduct($this->createUser('Penjual'));
+
+        $this->post(route('products.favorite', $product))->assertRedirect(route('login'));
+    }
+
+    public function test_tab_favorit_hanya_di_profil_sendiri(): void
+    {
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($this->createUser('Penjual'), ['product_name' => 'Jaket Favoritku']);
+        $buyer->favoriteProducts()->attach($product->product_id);
+
+        $this->actingAs($buyer)
+            ->get(route('profile.me', ['tab' => 'favorit']))
+            ->assertOk()
+            ->assertSee('Jaket Favoritku');
+
+        // Orang lain tidak melihat tab favorit; tab kembali ke barang dijual.
+        $this->actingAs($this->createUser('Tamu'))
+            ->get(route('store.show', ['user' => $buyer, 'tab' => 'favorit']))
+            ->assertOk()
+            ->assertDontSee('Jaket Favoritku');
+    }
+
+    public function test_pemilik_bisa_boost_dan_barang_tampil_paling_atas(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $old = $this->createProduct($seller, ['product_name' => 'Barang Lama Diboost']);
+        $old->forceFill(['created_at' => now()->subDays(10)])->save();
+        $this->createProduct($seller, ['product_name' => 'Barang Baru Biasa']);
+
+        $this->actingAs($seller)
+            ->post(route('products.boost.store', $old), ['days' => 5])
+            ->assertRedirect(route('products.show', $old));
+
+        $boost = ProductBoost::firstOrFail();
+        $this->assertSame(4000, $boost->price);
+        $this->assertSame('simulasi', $boost->payment_method);
+        $this->assertTrue($boost->ends_at->between(now()->addDays(5)->subMinute(), now()->addDays(5)->addMinute()));
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeInOrder(['Barang Lama Diboost', 'Barang Baru Biasa']);
+    }
+
+    public function test_boost_baru_menyambung_boost_yang_masih_aktif(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $product = $this->createProduct($seller);
+
+        $this->actingAs($seller)->post(route('products.boost.store', $product), ['days' => 3]);
+        $this->actingAs($seller)->post(route('products.boost.store', $product), ['days' => 7]);
+
+        $this->assertTrue($product->fresh()->activeBoost->ends_at->between(now()->addDays(10)->subMinute(), now()->addDays(10)->addMinute()));
+    }
+
+    public function test_boost_hanya_untuk_pemilik_dan_paket_yang_ada(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $product = $this->createProduct($seller);
+
+        $this->actingAs($this->createUser('Orang lain'))
+            ->post(route('products.boost.store', $product), ['days' => 3])
+            ->assertForbidden();
+
+        $this->actingAs($seller)
+            ->post(route('products.boost.store', $product), ['days' => 10])
+            ->assertSessionHasErrors('days');
+
+        $this->assertDatabaseCount('product_boosts', 0);
+    }
+
+    public function test_boost_kedaluwarsa_tidak_lagi_di_atas(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $old = $this->createProduct($seller, ['product_name' => 'Boost Sudah Habis']);
+        $old->forceFill(['created_at' => now()->subDays(10)])->save();
+        $this->createProduct($seller, ['product_name' => 'Barang Terbaru']);
+        ProductBoost::create([
+            'product_id' => $old->product_id,
+            'user_id' => $seller->user_id,
+            'days' => 3,
+            'price' => 2000,
+            'starts_at' => now()->subDays(4),
+            'ends_at' => now()->subDay(),
+        ]);
+
+        $this->get(route('home'))->assertSeeInOrder(['Barang Terbaru', 'Boost Sudah Habis']);
+    }
+
+    private function createUser(string $name): User
+    {
+        return User::forceCreate([
+            'name' => $name,
+            'email' => uniqid('user-').'@seklov.test',
+            'password' => bcrypt('password'),
+            'campus' => 'UNSIKA',
+            'cohort' => '2023',
+            'is_verified' => true,
+            'role' => 'user',
+        ]);
+    }
+
+    private function createProduct(User $seller, array $attributes = []): Product
+    {
+        $category = Category::firstOrCreate(['category_name' => 'Aksesoris']);
+
+        return Product::create(array_merge([
+            'seller_id' => $seller->user_id,
+            'category_id' => $category->category_id,
+            'product_name' => 'Barang Preloved',
+            'description' => 'Deskripsi barang preloved siap COD kampus.',
+            'price' => 50000,
+            'condition' => 'Bekas',
+            'stock' => 5,
+            'status' => 'tersedia',
+        ], $attributes));
+    }
+}

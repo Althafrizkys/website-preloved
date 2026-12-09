@@ -41,6 +41,8 @@ class HomeController extends Controller
             ->when($selectedNego !== '', fn ($query) => $query->where('is_negotiable', $selectedNego === 'ya'))
             ->when($minPrice !== '', fn ($query) => $query->where('price', '>=', (int) $minPrice))
             ->when($maxPrice !== '', fn ($query) => $query->where('price', '<=', (int) $maxPrice))
+            ->withBoostFlag()
+            ->boostedFirst()
             ->orderByDesc('created_at')
             ->paginate(12)
             ->withQueryString();

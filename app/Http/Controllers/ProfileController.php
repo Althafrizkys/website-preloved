@@ -66,7 +66,8 @@ class ProfileController extends Controller
     {
         $isOwner = $request->user()?->user_id === $user->user_id;
 
-        $tab = in_array($request->query('tab'), ['shop', 'wishlist', 'reviews'], true)
+        $allowedTabs = $isOwner ? ['shop', 'wishlist', 'favorit', 'reviews'] : ['shop', 'wishlist', 'reviews'];
+        $tab = in_array($request->query('tab'), $allowedTabs, true)
             ? $request->query('tab')
             : 'shop';
 
@@ -74,11 +75,13 @@ class ProfileController extends Controller
         $wishlistsQuery = fn () => $user->wishlistRequests()
             ->when(! $isOwner, fn ($q) => $q->where('status', 'aktif')->where('expired_at', '>', now()));
         $ratingsQuery = fn () => $user->receivedRatings();
+        $favoritesQuery = fn () => $user->favoriteProducts();
 
         $counts = [
             'shop' => $productsQuery()->count(),
             'wishlist' => $wishlistsQuery()->count(),
             'reviews' => $ratingsQuery()->count(),
+            'favorit' => $isOwner ? $favoritesQuery()->count() : 0,
             // Transaksi COD yang sudah selesai, sebagai pembeli maupun penjual.
             'cod_done' => \App\Models\Transaction::query()
                 ->where(fn ($q) => $q->where('buyer_id', $user->user_id)->orWhere('seller_id', $user->user_id))
@@ -93,7 +96,18 @@ class ProfileController extends Controller
                     'category',
                     'seller:user_id,name,campus',
                 ])
+                ->withBoostFlag()
                 ->latest('created_at')
+                ->paginate(12)
+                ->withQueryString(),
+            'favorit' => $favoritesQuery()
+                ->with([
+                    'media' => fn ($q) => $q->where('media_type', 'foto'),
+                    'category',
+                    'seller:user_id,name,campus',
+                ])
+                ->withBoostFlag()
+                ->orderByDesc('product_favorites.created_at')
                 ->paginate(12)
                 ->withQueryString(),
             'wishlist' => $wishlistsQuery()

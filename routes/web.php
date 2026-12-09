@@ -7,6 +7,8 @@ use App\Http\Controllers\Auth\OtpController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\BoostController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NegotiationController;
 use App\Http\Controllers\NotificationController;
@@ -98,6 +100,15 @@ Route::middleware('auth')->group(function () {
     Route::delete('/barang/{product}', [ProductController::class, 'destroy'])
         ->whereNumber('product')
         ->name('products.destroy');
+    Route::post('/barang/{product}/favorit', [FavoriteController::class, 'toggle'])
+        ->whereNumber('product')
+        ->name('products.favorite');
+    Route::get('/barang/{product}/boost', [BoostController::class, 'show'])
+        ->whereNumber('product')
+        ->name('products.boost');
+    Route::post('/barang/{product}/boost', [BoostController::class, 'store'])
+        ->whereNumber('product')
+        ->name('products.boost.store');
     Route::get('/barang/{product}/nego', [NegotiationController::class, 'show'])
         ->whereNumber('product')
         ->name('negotiations.show');
