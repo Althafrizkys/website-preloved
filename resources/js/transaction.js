@@ -29,11 +29,15 @@ document.addEventListener('DOMContentLoaded', () => {
             campusInput.value = campus;
         }
 
+        // Tombol boleh membawa class sendiri lewat data-active-class / data-inactive-class;
+        // kalau tidak ada, pakai gaya bawaan.
         campusButtons.forEach((btn) => {
-            if (btn.dataset.campusBtn === campus) {
-                btn.className = 'flex-1 rounded-[12px] py-2.5 text-center text-[14px] font-bold transition bg-[#00523f] text-white';
+            const isActive = btn.dataset.campusBtn === campus;
+            btn.setAttribute('aria-pressed', String(isActive));
+            if (isActive) {
+                btn.className = btn.dataset.activeClass || 'flex-1 rounded-[12px] py-2.5 text-center text-[14px] font-bold transition bg-[#00523f] text-white';
             } else {
-                btn.className = 'flex-1 rounded-[12px] py-2.5 text-center text-[14px] font-bold transition bg-white border border-[#e5e9ed] text-[#526170] hover:border-[#00523f]';
+                btn.className = btn.dataset.inactiveClass || 'flex-1 rounded-[12px] py-2.5 text-center text-[14px] font-bold transition bg-white border border-[#e5e9ed] text-[#526170] hover:border-[#00523f]';
             }
         });
 
