@@ -25,10 +25,9 @@ class HomePageTest extends TestCase
             ->assertSee('Dari Mahasiswa Untuk Mahasiswa!')
             ->assertSee('Transaksi aman bisa COD di Kampus.')
             ->assertSee('alt="Dua mahasiswa berbagi buku"', false)
-            ->assertSee('alt="Banner wishlist: minta barang yang belum tersedia"', false)
-            ->assertSee('loading="lazy"', false)
+            ->assertSee('Barang yang kamu cari belum ada?')
             ->assertSee(asset('images/karakter-mahasiswa.png'))
-            ->assertSee(asset('images/banner-wishlist.jpeg'))
+            ->assertDontSee(asset('images/banner-wishlist.jpeg'))
             ->assertDontSee('Marketplace mahasiswa Karawang')
             ->assertDontSee('Temukan barang preloved kampus dan jual barangmu')
             ->assertDontSee('Keranjang segera hadir')
@@ -37,14 +36,14 @@ class HomePageTest extends TestCase
             ->assertSee('href="'.route('register').'"', false);
     }
 
-    public function test_tautan_banner_wishlist_tidak_mencakup_section_barang_terbaru(): void
+    public function test_ajakan_wishlist_tampil_setelah_section_barang_terbaru(): void
     {
         $this->withoutVite();
         $html = $this->get('/')->assertOk()->getContent();
         $wishlistUrl = preg_quote(route('wishlist.index'), '~');
 
         $this->assertMatchesRegularExpression(
-            '~<a href="'.$wishlistUrl.'"[^>]*>\s*<img\b(?=[^>]*alt="Banner wishlist: minta barang yang belum tersedia")[^>]*>\s*</a>\s*</div>\s*<section class="mt-7 sm:mt-9">~s',
+            '~Barang terbaru.*?</section>\s*(?:\{\{--.*?--\}\}\s*)?<section[^>]*aria-labelledby="wishlist-cta-title".*?<a href="'.$wishlistUrl.'"[^>]*>Tulis wishlist</a>~s',
             $html,
         );
     }
