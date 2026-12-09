@@ -309,10 +309,11 @@ class TransactionService
             throw new AccessDeniedHttpException('Hanya penjual yang dapat mengonfirmasi jadwal COD.');
         }
 
-        $transaction->update([
+        // Status dicek di server, bukan hanya disembunyikan di tampilan.
+        $this->transitionStatus($transaction, 'menunggu', [
             'transaction_status' => 'dijadwalkan',
             'scheduled_at' => $scheduledAt ? now()->parse($scheduledAt) : now(),
-        ]);
+        ], 'Jadwal COD hanya dapat dikonfirmasi untuk pesanan yang masih menunggu.');
 
         $item = $transaction->items()->with('product')->first();
         $productName = $item?->item_name_snapshot ?? $item?->product?->product_name ?? 'Barang';
@@ -339,10 +340,11 @@ class TransactionService
             throw new AccessDeniedHttpException('Akses tidak diizinkan.');
         }
 
-        $transaction->update([
+        // Hanya pesanan yang jadwal COD-nya sudah dikonfirmasi yang boleh diselesaikan.
+        $this->transitionStatus($transaction, 'dijadwalkan', [
             'transaction_status' => 'selesai',
             'completed_at' => now(),
-        ]);
+        ], 'Transaksi hanya dapat diselesaikan setelah jadwal COD dikonfirmasi penjual.');
 
         $item = $transaction->items()->with('product')->first();
         $productName = $item?->item_name_snapshot ?? $item?->product?->product_name ?? 'Barang';
@@ -458,5 +460,29 @@ class TransactionService
 
             return $lockedTransaction;
         });
+    }
+
+    /**
+     * Mengubah status transaksi hanya bila status saat ini sesuai, dengan baris dikunci
+     * agar dua permintaan bersamaan tidak sama-sama lolos.
+     *
+     * @param  array<string, mixed>  $changes
+     */
+    private function transitionStatus(Transaction $transaction, string $expectedStatus, array $changes, string $message): void
+    {
+        DB::transaction(function () use ($transaction, $expectedStatus, $changes, $message): void {
+            $locked = Transaction::query()
+                ->where('transaction_id', $transaction->transaction_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($locked->transaction_status !== $expectedStatus) {
+                throw ValidationException::withMessages(['transaction' => $message]);
+            }
+
+            $locked->update($changes);
+        });
+
+        $transaction->refresh();
     }
 }
