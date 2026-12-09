@@ -1,4 +1,4 @@
-@props(['product'])
+@props(['product', 'modal' => false])
 
 @php
     $boost = $product->activeBoost;
@@ -20,5 +20,9 @@
             @endif
         </p>
     </div>
-    <a href="{{ route('products.boost', $product) }}" class="inline-flex h-10 shrink-0 items-center rounded-full px-4 text-[13px] font-bold transition {{ $boost ? 'bg-white text-[#4a3500] shadow-[inset_0_0_0_1.5px_#e8cf7a] hover:bg-[#fffaf0]' : 'bg-[#00523f] text-white hover:bg-[#006c52]' }}">{{ $boost ? 'Perpanjang' : 'Boost' }}</a>
+    @if ($modal)
+        <button type="button" data-boost-open class="inline-flex h-10 shrink-0 cursor-pointer items-center rounded-full px-4 text-[13px] font-bold transition {{ $boost ? 'bg-white text-[#4a3500] shadow-[inset_0_0_0_1.5px_#e8cf7a] hover:bg-[#fffaf0]' : 'bg-[#00523f] text-white hover:bg-[#006c52]' }}">{{ $boost ? 'Perpanjang' : 'Boost' }}</button>
+    @else
+        <a href="{{ route('products.show', ['product' => $product, 'boost' => 'open']) }}" class="inline-flex h-10 shrink-0 cursor-pointer items-center rounded-full px-4 text-[13px] font-bold transition {{ $boost ? 'bg-white text-[#4a3500] shadow-[inset_0_0_0_1.5px_#e8cf7a] hover:bg-[#fffaf0]' : 'bg-[#00523f] text-white hover:bg-[#006c52]' }}">{{ $boost ? 'Perpanjang' : 'Boost' }}</a>
+    @endif
 </div>

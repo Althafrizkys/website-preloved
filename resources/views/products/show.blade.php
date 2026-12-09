@@ -170,7 +170,7 @@
                     </div>
 
                     @if (auth()->check() && (int) auth()->id() === (int) $product->seller_id && $product->status === 'tersedia')
-                        <x-boost-row :product="$product" class="border border-[#e1ece6]" />
+                        <x-boost-row :product="$product" :modal="true" class="border border-[#e1ece6]" />
                     @endif
 
                     {{-- Kartu penjual --}}
@@ -264,6 +264,10 @@
                     <p class="rounded-[24px] border-2 border-dashed border-[#cfe0d7] bg-white px-4 py-8 text-center text-[14px] text-[#5b6770]">Belum ada barang lain yang tersedia.</p>
                 @endif
             </section>
+
+            @if (auth()->check() && (int) auth()->id() === (int) $product->seller_id && $product->status === 'tersedia')
+                @include('products._boost-modal')
+            @endif
 
             <dialog
                 data-nego-dialog

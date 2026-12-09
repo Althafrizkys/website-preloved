@@ -7,3 +7,4 @@ import './chat';
 import './mobile-navigation';
 import './cart';
 import './favorite';
+import './boost';
