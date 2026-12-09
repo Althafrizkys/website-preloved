@@ -124,6 +124,10 @@ class UserNotification extends Model
             return route('home');
         }
 
+        if ($this->notification_type === 'favorit') {
+            return route('products.show', $this->product_id);
+        }
+
         if ($this->notification_type === 'transaksi') {
             $transaction = Transaction::query()
                 ->where(fn (Builder $query) => $query

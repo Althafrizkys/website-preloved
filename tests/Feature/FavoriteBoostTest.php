@@ -30,6 +30,29 @@ class FavoriteBoostTest extends TestCase
         $this->assertDatabaseMissing('product_favorites', ['user_id' => $buyer->user_id]);
     }
 
+    public function test_penjual_dapat_notifikasi_favorit_tanpa_nama_penyuka_dan_digabung(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $product = $this->createProduct($seller, ['product_name' => 'Jaket Kampus']);
+        $first = $this->createUser('Rahasia Satu');
+        $second = $this->createUser('Rahasia Dua');
+
+        $this->actingAs($first)->postJson(route('products.favorite', $product));
+        $this->actingAs($second)->postJson(route('products.favorite', $product));
+
+        $notifications = \App\Models\UserNotification::where('user_id', $seller->user_id)->where('notification_type', 'favorit')->get();
+        $this->assertCount(1, $notifications);
+        $this->assertStringContainsString('2 orang', $notifications->first()->message);
+        $this->assertStringNotContainsString('Rahasia', $notifications->first()->message);
+
+        // Batal favorit tidak membuat notifikasi baru; pemilik menyimpan barang sendiri juga tidak.
+        $this->actingAs($first)->postJson(route('products.favorite', $product));
+        $this->actingAs($seller)->postJson(route('products.favorite', $product));
+        $this->assertSame(1, \App\Models\UserNotification::where('notification_type', 'favorit')->count());
+
+        $this->actingAs($seller)->get(route('notifications.index'))->assertOk()->assertSee('Barangmu difavoritkan')->assertSee('Lihat barang');
+    }
+
     public function test_tamu_harus_login_untuk_favorit(): void
     {
         $product = $this->createProduct($this->createUser('Penjual'));

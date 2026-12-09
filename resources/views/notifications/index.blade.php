@@ -42,9 +42,10 @@
                     <button type="button" data-notification-type-filter="semua" data-active-class="{{ $pillOn }}" data-inactive-class="{{ $pillOff }}" class="{{ $pillOn }}">Semua jenis</button>
                     <button type="button" data-notification-type-filter="negosiasi" data-active-class="{{ $pillOn }}" data-inactive-class="{{ $pillOff }}" class="{{ $pillOff }}">Tawaran</button>
                     <button type="button" data-notification-type-filter="transaksi" data-active-class="{{ $pillOn }}" data-inactive-class="{{ $pillOff }}" class="{{ $pillOff }}">Transaksi</button>
+                    <button type="button" data-notification-type-filter="favorit" data-active-class="{{ $pillOn }}" data-inactive-class="{{ $pillOff }}" class="{{ $pillOff }}">Favorit</button>
                 </div>
 
-                <fieldset class="flex w-fit gap-1 rounded-full bg-[#e4eee9] p-1">
+                <fieldset class="flex w-fit shrink-0 gap-1 rounded-full bg-[#e4eee9] p-1 whitespace-nowrap">
                     <legend class="sr-only">Tampilkan notifikasi sebagai</legend>
                     <label class="{{ $segment }}">
                         <input type="radio" name="page_notification_role" value="penjual" checked data-notification-role-radio class="sr-only">

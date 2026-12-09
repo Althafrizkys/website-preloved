@@ -1,13 +1,18 @@
 {{-- Kartu notifikasi untuk halaman /notifikasi (popup navbar memakai notifications._item). --}}
 @php
-    $isOffer = $notification->notification_type !== 'transaksi';
-    $kind = $isOffer ? 'negosiasi' : 'transaksi';
-    $actionLabel = $isOffer
-        ? ($notification->effective_role === 'penjual' ? 'Buka tawaran' : 'Lihat tawaran')
-        : 'Lihat pesanan';
-    $tone = $isOffer
-        ? ['bar' => 'shadow-[inset_5px_0_0_#f5b301]', 'icon' => 'bg-[#fff3d6] text-[#7a5600]']
-        : ['bar' => 'shadow-[inset_5px_0_0_#00523f]', 'icon' => 'bg-[#dcefe6] text-[#00523f]'];
+    $isFavorite = $notification->notification_type === 'favorit';
+    $isOffer = ! $isFavorite && $notification->notification_type !== 'transaksi';
+    $kind = $isFavorite ? 'favorit' : ($isOffer ? 'negosiasi' : 'transaksi');
+    $actionLabel = match ($kind) {
+        'favorit' => 'Lihat barang',
+        'negosiasi' => $notification->effective_role === 'penjual' ? 'Buka tawaran' : 'Lihat tawaran',
+        default => 'Lihat pesanan',
+    };
+    $tone = match ($kind) {
+        'favorit' => ['bar' => 'shadow-[inset_5px_0_0_#d6455d]', 'icon' => 'bg-[#fdecec] text-[#d6455d]'],
+        'negosiasi' => ['bar' => 'shadow-[inset_5px_0_0_#f5b301]', 'icon' => 'bg-[#fff3d6] text-[#7a5600]'],
+        default => ['bar' => 'shadow-[inset_5px_0_0_#00523f]', 'icon' => 'bg-[#dcefe6] text-[#00523f]'],
+    };
 @endphp
 
 <article
@@ -23,7 +28,9 @@
             <img src="{{ $notification->product_cover_url }}" alt="{{ $notification->product_name }}" class="size-12 rounded-full object-cover">
         @else
             <span class="flex size-12 items-center justify-center rounded-full {{ $tone['icon'] }}" aria-hidden="true">
-                @if ($isOffer)
+                @if ($isFavorite)
+                    <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.3 4.3 0 0 1 12 6.7a4.3 4.3 0 0 1 8.8 2.1Z"/></svg>
+                @elseif ($isOffer)
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
                 @else
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M9 12h6M9 16h6"/></svg>
