@@ -6,6 +6,11 @@
     $drawerItem = 'flex min-h-12 items-center gap-3 rounded-[16px] px-3 text-[15px] font-semibold text-[#1f2933] transition hover:bg-[#e4eee9]';
     $drawerIcon = 'flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e4eee9] text-[#00523f]';
     $menuItem = 'flex min-h-11 w-full items-center gap-2.5 rounded-[14px] px-3 text-left text-[14px] font-semibold text-[#1f2933] transition hover:bg-[#e4eee9]';
+    // Tautan "Lainnya" untuk menu akun (desktop) dan drawer (HP). Halaman bantuan ditambahkan di sini nanti.
+    $moreLinks = [
+        ['Tentang kami', route('about'), '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'],
+        ['Hubungi kami', 'mailto:seklov.app@gmail.com', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'],
+    ];
 @endphp
 
 {{-- Navbar desktop --}}
@@ -87,9 +92,17 @@
                         </div>
                     </div>
                     <a href="{{ route('profile.me') }}" class="{{ $menuItem }}">Profil saya</a>
+                    <a href="{{ route('profile.me', ['tab' => 'favorit']) }}" class="{{ $menuItem }}">Favorit saya</a>
+                    <a href="{{ route('profile.edit') }}" class="{{ $menuItem }}">Edit profil</a>
                     @if (auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="{{ $menuItem }}">Dashboard Admin</a>
                     @endif
+                    <div class="mt-1.5 border-t border-[#e1ece6] pt-1.5">
+                        <p class="px-3 pt-1 pb-1 text-[12px] font-bold text-[#5b6770]">Lainnya</p>
+                        @foreach ($moreLinks as [$label, $url])
+                            <a href="{{ $url }}" class="{{ $menuItem }}">{{ $label }}</a>
+                        @endforeach
+                    </div>
                     <form method="POST" action="{{ route('logout') }}" class="mt-1.5 border-t border-[#e1ece6] pt-1.5">
                         @csrf
                         <button type="submit" class="{{ $menuItem }} cursor-pointer text-[#a12b2b] hover:bg-red-50">Logout</button>
@@ -173,7 +186,7 @@
             </button>
         </div>
 
-        <div class="flex flex-1 flex-col gap-3.5 px-4 py-[18px]">
+        <div class="flex flex-1 flex-col gap-3.5 overflow-y-auto px-4 py-[18px]">
             @auth
                 <a href="{{ route('profile.me') }}" data-mobile-navigation-close class="flex items-center gap-3 rounded-[20px] border border-[#e1ece6] bg-white p-2.5 transition hover:border-[#00523f]/40">
                     <x-avatar :user="auth()->user()" size="size-11" text="text-base" />
@@ -223,12 +236,33 @@
                     @endif
                 </nav>
 
+                <nav aria-label="Lainnya" class="flex flex-col gap-0.5 border-t border-[#e1ece6] pt-3">
+                    <p class="px-3 pb-1 text-[12px] font-bold text-[#5b6770]">Lainnya</p>
+                    @foreach ($moreLinks as [$label, $url, $icon])
+                        <a href="{{ $url }}" data-mobile-navigation-close class="{{ $drawerItem }}">
+                            <span class="{{ $drawerIcon }}"><svg class="size-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $icon !!}</svg></span>
+                            <span class="flex-1">{{ $label }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+
                 <form method="POST" action="{{ route('logout') }}" class="mt-auto border-t border-[#e1ece6] pt-3">
                     @csrf
                     <button type="submit" class="flex min-h-12 w-full cursor-pointer items-center rounded-[16px] px-3 text-left text-[15px] font-bold text-[#a12b2b] transition hover:bg-red-50">Logout</button>
                 </form>
             @else
-                <div class="flex flex-col gap-2 border-t border-[#e1ece6] pt-3.5">
+
+                <nav aria-label="Lainnya" class="flex flex-col gap-0.5 ">
+                    <p class="px-3 pb-1 text-[12px] font-bold text-[#5b6770]">Lainnya</p>
+                    @foreach ($moreLinks as [$label, $url, $icon])
+                        <a href="{{ $url }}" data-mobile-navigation-close class="{{ $drawerItem }}">
+                            <span class="{{ $drawerIcon }}"><svg class="size-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $icon !!}</svg></span>
+                            <span class="flex-1">{{ $label }}</span>
+                        </a>
+                    @endforeach
+                </nav>
+
+                <div class="mt-auto flex flex-col gap-2 border-t border-[#e1ece6] pt-3.5">
                     <a href="{{ route('login') }}" data-mobile-navigation-close class="flex h-12 items-center justify-center rounded-full bg-[#00523f] text-[15px] font-bold text-white">Login</a>
                     <a href="{{ route('register') }}" data-mobile-navigation-close class="flex h-12 items-center justify-center rounded-full border-[1.5px] border-[#00523f] text-[15px] font-bold text-[#00523f]">Register</a>
                 </div>
