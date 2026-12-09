@@ -4,184 +4,151 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Detail Transaksi #{{ $transaction->transaction_id }} — Seklov</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+        <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-[#f7f9fa] font-['Inter'] text-[#202b3d] antialiased">
+    <body class="min-h-screen bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
         <header class="px-4 pt-4 sm:px-6 sm:pt-6">
             <x-navbar detail />
         </header>
 
-        <main class="mx-auto max-w-[960px] px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
-            <nav class="mb-5 text-[13px] text-[#718096]" aria-label="Breadcrumb">
-                <a href="{{ route('home') }}" class="hover:text-[#00523f]">Beranda</a>
-                <span class="px-2">›</span>
-                <a href="{{ route('transactions.index') }}" class="hover:text-[#00523f]">Daftar Transaksi</a>
-                <span class="px-2">›</span>
-                <span class="font-medium text-[#00523f]">Pesanan #{{ $transaction->transaction_id }}</span>
+        @php
+            $mp = $transaction->meetingPoint;
+            $party = fn ($user) => trim(($user?->campus ?? '').' · Angkatan '.($user?->cohort ?? '-'), ' ·');
+        @endphp
+
+        <main class="mx-auto max-w-[760px] px-4 pt-6 pb-16 sm:px-6">
+            <nav class="flex flex-wrap items-center gap-2 text-[13px] text-[#5b6770] sm:text-[14px]" aria-label="Breadcrumb">
+                <a href="{{ route('home') }}" class="font-medium text-[#00523f] hover:underline">Beranda</a>
+                <span aria-hidden="true">›</span>
+                <a href="{{ route('transactions.index') }}" class="font-medium text-[#00523f] hover:underline">Daftar Transaksi</a>
+                <span aria-hidden="true">›</span>
+                <span class="font-semibold text-[#1f2933]">Pesanan #{{ $transaction->transaction_id }}</span>
             </nav>
 
             @if (session('success'))
-                <div class="mb-6 rounded-[12px] bg-[#e6f7f1] p-4 text-[13px] font-medium text-[#00523f]">
-                    {{ session('success') }}
-                </div>
+                <p class="mt-4 rounded-[18px] bg-[#dcefe6] px-4 py-3 text-[14px] font-medium text-[#00523f]" role="status">{{ session('success') }}</p>
             @endif
-
             @if (session('error'))
-                <div class="mb-6 rounded-[12px] bg-[#fff3f3] p-4 text-[13px] font-medium text-[#a33c3c]">
-                    {{ session('error') }}
-                </div>
+                <p class="mt-4 rounded-[18px] bg-[#fdecec] px-4 py-3 text-[14px] font-medium text-[#9b3434]" role="alert">{{ session('error') }}</p>
             @endif
 
-            <div class="rounded-[20px] border border-[#e5e9ed] bg-white p-6 shadow-[0_4px_16px_rgba(22,34,48,0.04)] sm:p-8">
-                {{-- Header Transaksi --}}
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf0f2] pb-5">
-                    <div>
-                        <span class="text-[12px] font-medium text-[#718096]">ID Pesanan: #{{ $transaction->transaction_id }}</span>
-                        <h1 class="font-['Poppins'] text-[22px] font-bold text-[#202b3d]">
-                            Detail Pesanan COD
-                        </h1>
-                        <p class="mt-1 text-[12px] text-[#718096]">
-                            Dibuat pada {{ $transaction->created_at?->format('d M Y, H:i') }} WIB
-                        </p>
+            {{-- Tiket COD --}}
+            <article class="mt-4 overflow-hidden rounded-[28px] bg-white shadow-[0_16px_40px_rgba(0,47,35,0.10)] sm:rounded-[32px]" aria-labelledby="ticket-title">
+                <header class="relative px-5 py-6 text-white sm:px-7 sm:py-7"
+                    style="background: radial-gradient(circle at 90% 10%, rgba(159, 225, 203, 0.30), transparent 45%), linear-gradient(135deg, #002f23 0%, #00523f 55%, #0b8f6c 100%);">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-[13px] font-bold text-[#b7f0dc]">Tiket COD · Pesanan #{{ $transaction->transaction_id }}</p>
+                        <span class="rounded-full px-3 py-1 text-[12px] font-extrabold {{ $transaction->status_badge_class }}">{{ $transaction->status_label }}</span>
                     </div>
-                    <span class="rounded-full px-4 py-1.5 text-[12px] font-semibold {{ $transaction->status_badge_class }}">
-                        {{ $transaction->status_label }}
-                    </span>
-                </div>
+                    <h1 id="ticket-title" class="sr-only">Detail Pesanan COD</h1>
+                    <p class="mt-4 text-[14px] text-white/80">Ketemuan di</p>
+                    <p class="mt-0.5 text-[24px] leading-tight font-extrabold sm:text-[28px]">{{ $mp?->campus }}, {{ $mp?->point_name }}</p>
+                    @if ($mp?->address_description)
+                        <p class="mt-1.5 text-[14px] text-white/85">{{ $mp->address_description }}</p>
+                    @endif
+                    <p class="mt-3 text-[12px] text-white/70">Dibuat pada {{ $transaction->created_at?->format('d M Y, H:i') }} WIB</p>
+                </header>
 
-                {{-- Info COD Kampus --}}
-                <div class="mt-6 rounded-[14px] bg-[#f8faf9] p-4 sm:p-5">
-                    <h2 class="text-[14px] font-bold text-[#202b3d]">Lokasi COD Kampus 📍</h2>
-                    <p class="mt-1.5 text-[14px] font-semibold text-[#00523f]">
-                        {{ $transaction->meetingPoint?->campus }} — {{ $transaction->meetingPoint?->point_name }}
-                    </p>
-                    <p class="mt-1 text-[12px] text-[#718096]">
-                        {{ $transaction->meetingPoint?->address_description }}
-                    </p>
+                <div class="mx-5 border-t-2 border-dashed border-[#cfe0d7] sm:mx-6" aria-hidden="true"></div>
+
+                <div class="px-5 py-5 sm:px-7 sm:py-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="min-w-0">
+                            <p class="text-[12px] font-bold text-[#5b6770]">Pembeli</p>
+                            <p class="mt-0.5 truncate text-[15px] font-extrabold">
+                                <x-profile-link :user="$transaction->buyer" class="text-[#1f2933]">{{ $transaction->buyer?->name }}</x-profile-link>
+                            </p>
+                            <p class="text-[12px] text-[#5b6770]">{{ $party($transaction->buyer) }}</p>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[12px] font-bold text-[#5b6770]">Penjual</p>
+                            <p class="mt-0.5 truncate text-[15px] font-extrabold">
+                                <x-profile-link :user="$transaction->seller" class="text-[#1f2933]">{{ $transaction->seller?->name }}</x-profile-link>
+                            </p>
+                            <p class="text-[12px] text-[#5b6770]">{{ $party($transaction->seller) }}</p>
+                        </div>
+                    </div>
 
                     @if ($transaction->buyer_notes)
-                        <div class="mt-4 border-t border-[#e7ebee] pt-3">
-                            <span class="text-[12px] font-medium text-[#526170]">Catatan untuk Penjual:</span>
-                            <p class="mt-1 text-[13px] italic text-[#202b3d]">"{{ $transaction->buyer_notes }}"</p>
-                        </div>
+                        <p class="mt-4 rounded-[16px] bg-[#f3f8f5] px-4 py-3 text-[14px] text-[#3f5249]">
+                            <span class="font-bold text-[#1f2933]">Catatan untuk Penjual:</span> "{{ $transaction->buyer_notes }}"
+                        </p>
                     @endif
-                </div>
 
-                {{-- Pihak Transaksi --}}
-                <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div class="rounded-[12px] border border-[#e7ebee] p-4">
-                        <span class="text-[11px] font-medium text-[#718096]">Pembeli</span>
-                        <p class="mt-1 text-[14px] font-semibold text-[#202b3d]">{{ $transaction->buyer?->name }}</p>
-                        <p class="text-[12px] text-[#718096]">{{ $transaction->buyer?->campus }} (Angkatan {{ $transaction->buyer?->cohort ?? '-' }})</p>
-                    </div>
-                    <div class="rounded-[12px] border border-[#e7ebee] p-4">
-                        <span class="text-[11px] font-medium text-[#718096]">Penjual</span>
-                        <p class="mt-1 text-[14px] font-semibold text-[#202b3d]">{{ $transaction->seller?->name }}</p>
-                        <p class="text-[12px] text-[#718096]">{{ $transaction->seller?->campus }} (Angkatan {{ $transaction->seller?->cohort ?? '-' }})</p>
-                    </div>
-                </div>
-
-                {{-- Rincian Produk --}}
-                <div class="mt-6">
-                    <h2 class="text-[14px] font-bold text-[#202b3d]">Produk Dipesan</h2>
-                    <div class="mt-3 divide-y divide-[#edf0f2] rounded-[12px] border border-[#e7ebee]">
+                    <h2 class="mt-5 text-[15px] font-extrabold text-[#00382a]">Produk Dipesan</h2>
+                    <div class="mt-1">
                         @foreach ($transaction->items as $item)
                             @php($cover = $item->product?->media->firstWhere('media_type', 'foto'))
-                            <div class="flex items-center justify-between gap-3 p-4">
-                                <div class="flex min-w-0 flex-1 items-center gap-3">
-                                    <div class="size-14 shrink-0 overflow-hidden rounded-[8px] bg-[#f0f1ef]">
-                                        @if ($cover)
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover->media_url) }}" alt="" class="size-full object-cover">
-                                        @endif
-                                    </div>
-                                    <div>
-                                        <h3 class="break-words text-[14px] font-semibold text-[#202b3d]">{{ $item->item_name_snapshot ?? $item->product?->product_name ?? 'Produk' }}</h3>
-                                        <p class="text-[12px] text-[#718096]">
-                                            Rp{{ number_format((float) $item->agreed_price, 0, ',', '.') }} × {{ $item->quantity }}
-                                        </p>
-                                    </div>
+                            <div class="flex items-center gap-3.5 border-b border-[#eef4f1] py-3 last:border-b-0">
+                                <div class="size-14 shrink-0 overflow-hidden rounded-[16px] bg-[#e4eee9]">
+                                    @if ($cover)
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover->media_url) }}" alt="" class="size-full object-cover">
+                                    @endif
                                 </div>
-                                <span class="shrink-0 text-right font-bold text-[#00523f]">
-                                    Rp{{ number_format((float) $item->subtotal, 0, ',', '.') }}
-                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="text-[15px] font-bold break-words">{{ $item->item_name_snapshot ?? $item->product?->product_name ?? 'Produk' }}</h3>
+                                    <p class="text-[13px] text-[#5b6770]">Rp{{ number_format((float) $item->agreed_price, 0, ',', '.') }} × {{ $item->quantity }}</p>
+                                </div>
+                                <span class="shrink-0 text-[15px] font-extrabold text-[#00523f]">Rp{{ number_format((float) $item->subtotal, 0, ',', '.') }}</span>
                             </div>
                         @endforeach
                     </div>
-                </div>
 
-                {{-- Rincian Total --}}
-                <div class="mt-6 border-t border-[#edf0f2] pt-4">
-                    <div class="space-y-2 text-[13px] text-[#526170]">
-                        <div class="flex justify-between">
+                    <div class="mt-2 border-t-2 border-dashed border-[#cfe0d7] pt-4">
+                        <p class="flex justify-between text-[14px] text-[#5b6770]">
                             <span>Subtotal Produk</span>
-                            <span class="font-medium text-[#202b3d]">Rp{{ number_format((float) $transaction->subtotal_price, 0, ',', '.') }}</span>
-                        </div>
-                        
-                        <div class="flex items-center justify-between border-t border-[#edf0f2] pt-3 text-[16px] font-bold text-[#202b3d]">
-                            <span>Total Pembayaran (COD)</span>
-                            <span class="font-['Poppins'] text-[20px] text-[#00523f]">
-                                Rp{{ number_format((float) $transaction->total_price, 0, ',', '.') }}
-                            </span>
-                        </div>
+                            <span class="font-bold text-[#1f2933]">Rp{{ number_format((float) $transaction->subtotal_price, 0, ',', '.') }}</span>
+                        </p>
+                        <p class="mt-2 flex items-baseline justify-between gap-3">
+                            <span class="text-[15px] font-bold">Total Pembayaran (COD)</span>
+                            <span class="text-[26px] font-extrabold text-[#00523f] sm:text-[28px]">Rp{{ number_format((float) $transaction->total_price, 0, ',', '.') }}</span>
+                        </p>
+                        <p class="mt-1 text-right text-[12px] text-[#5b6770]">Bayar tunai saat ketemu di titik COD.</p>
                     </div>
                 </div>
+            </article>
 
-                {{-- Form Rating (Muncul setelah transaksi Selesai) --}}
-                @if (in_array($transaction->transaction_status, ['selesai', 'completed']))
-                    <div class="mt-6 rounded-[14px] border border-[#e7ebee] bg-[#f8faf9] p-5">
-                        <div>
-                            <h2 class="font-['Poppins'] text-[15px] font-bold text-[#202b3d]">
-                                {{ $isSeller ? 'Beri Rating untuk Pembeli' : 'Beri Rating untuk Penjual' }}
-                            </h2>
-                            <p class="mt-0.5 text-[12px] text-[#718096]">
-                                Bagikan pengalaman COD kamu dan dapatkan <span class="font-semibold text-[#00523f]">+25 Poin Reward</span> untuk penjual & pembeli!
-                            </p>
-                        </div>
+            {{-- Form Rating (muncul setelah transaksi selesai) --}}
+            @if (in_array($transaction->transaction_status, ['selesai', 'completed']))
+                <section class="mt-4 rounded-[28px] bg-[#dcefe6] p-5 sm:p-6" aria-labelledby="rating-title">
+                    <h2 id="rating-title" class="text-[19px] font-extrabold text-[#00382a]">
+                        {{ $isSeller ? 'Beri Rating untuk Pembeli' : 'Beri Rating untuk Penjual' }}
+                    </h2>
+                    <p class="mt-1 text-[14px] text-[#3f5249]">
+                        Bagikan pengalaman COD kamu dan dapatkan <span class="font-bold text-[#00523f]">+25 Poin Reward</span> untuk penjual &amp; pembeli!
+                    </p>
 
-                        @if ($hasRated)
-                            <div class="mt-4 rounded-[10px] bg-[#e6f7f1] p-3.5 text-[13px] font-medium text-[#00523f]">
-                                ✓ Terima kasih! Kamu sudah memberikan rating dan mengklaim poin reward untuk transaksi ini.
-                            </div>
-                        @else
-                            <form action="{{ route('transactions.rating', $transaction->transaction_id) }}" method="POST" class="mt-4 space-y-4">
-                                @csrf
-                                <input type="hidden" name="rating" id="ratingInput" value="5" required>
+                    @if ($hasRated)
+                        <p class="mt-4 rounded-[18px] bg-white px-4 py-3 text-[14px] font-semibold text-[#00523f]">
+                            ✓ Terima kasih! Kamu sudah memberikan rating dan mengklaim poin reward untuk transaksi ini.
+                        </p>
+                    @else
+                        <form action="{{ route('transactions.rating', $transaction->transaction_id) }}" method="POST" class="mt-4">
+                            @csrf
+                            <input type="hidden" name="rating" id="ratingInput" value="5" required>
 
-                                <div class="py-2 text-center">
-                                    <label class="mb-2 block text-[12px] font-semibold text-[#202b3d]">Penilaian Bintang</label>
-                                    <div class="flex items-center justify-center gap-2" id="starContainer">
-                                        @for ($i = 1; $i <= 5; $i++)
-                                            <button type="button"
-                                                data-star="{{ $i }}"
-                                                class="star-btn cursor-pointer text-[#fbbf24] transition-transform duration-150 hover:scale-110 focus:outline-none"
-                                                aria-label="Beri {{ $i }} bintang">
-                                                <svg class="size-9 fill-current" viewBox="0 0 24 24">
-                                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                                                </svg>
-                                            </button>
-                                        @endfor
-                                    </div>
-                                    <span id="ratingLabel" class="mt-1.5 inline-block text-[13px] font-semibold text-[#f59e0b]">
-                                        Sangat Baik & Ramah
-                                    </span>
-                                </div>
-
-                                <div>
-                                    <label for="review" class="mb-1.5 block text-[12px] font-semibold text-[#202b3d]">Ulasan Singkat (Opsional)</label>
-                                    <textarea id="review" name="review" rows="2" placeholder="Contoh: Barang sesuai deskripsi, COD tepat waktu di kampus!"
-                                        class="w-full rounded-[10px] border border-[#dce3e6] bg-white px-3.5 py-2.5 text-[13px] text-[#202b3d] focus:border-[#00523f] focus:outline-none"></textarea>
-                                </div>
-
-                                <div class="flex justify-end">
-                                    <button type="submit"
-                                        class="rounded-[10px] bg-[#00523f] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#003d2e]">
-                                        Kirim Rating & Klaim Poin
+                            <p class="text-[13px] font-bold">Penilaian Bintang</p>
+                            <div class="mt-1 flex flex-wrap items-center gap-1" id="starContainer">
+                                @for ($i = 1; $i <= 5; $i++)
+                                    <button type="button" data-star="{{ $i }}" aria-label="Beri {{ $i }} bintang"
+                                        class="star-btn flex size-11 cursor-pointer items-center justify-center text-[#fbbf24] transition-transform duration-150 hover:scale-110 focus-visible:outline-2 focus-visible:outline-[#00523f]">
+                                        <svg class="size-9 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                        </svg>
                                     </button>
-                                </div>
-                            </form>
+                                @endfor
+                                <span id="ratingLabel" class="ml-2 text-[14px] font-bold text-[#00523f]">Sangat Baik & Ramah</span>
+                            </div>
+
+                            <label for="review" class="mt-3 block text-[13px] font-bold">Ulasan Singkat (Opsional)</label>
+                            <textarea id="review" name="review" rows="2" placeholder="Contoh: Barang sesuai deskripsi, COD tepat waktu di kampus!"
+                                class="mt-1.5 w-full rounded-[20px] border-2 border-transparent bg-white px-4 py-3 text-[14px] outline-none focus:border-[#00523f]"></textarea>
+
+                            <button type="submit" class="mt-3 h-12 w-full cursor-pointer rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-[15px] font-extrabold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110">
+                                Kirim Rating & Klaim Poin
+                            </button>
+                        </form>
 
                             <script>
                                 document.addEventListener('DOMContentLoaded', function () {
@@ -233,72 +200,57 @@
                                     updateStars(selectedRating);
                                 });
                             </script>
-                        @endif
-                    </div>
+                    @endif
+                </section>
+            @endif
+
+            {{-- Tombol aksi sesuai status --}}
+            <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
+                @if ($isSeller && $transaction->transaction_status === 'menunggu')
+                    <form method="POST" action="{{ route('transactions.confirm', $transaction) }}" class="sm:col-span-2">
+                        @csrf
+                        <button type="submit" class="h-[52px] w-full cursor-pointer rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-[15px] font-extrabold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110">Konfirmasi Jadwal COD</button>
+                    </form>
                 @endif
 
-                {{-- Tombol Aksi Transaksi --}}
-                <div class="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-[#edf0f2] pt-5">
-                    @if ($isSeller && $transaction->transaction_status === 'menunggu')
-                        <form method="POST" action="{{ route('transactions.confirm', $transaction) }}">
-                            @csrf
-                            <button type="submit" class="rounded-[10px] bg-[#00523f] px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-[#003d2e]">
-                                Konfirmasi Jadwal COD
-                            </button>
-                        </form>
-                    @endif
+                @if ($transaction->transaction_status === 'dijadwalkan')
+                    <form method="POST" action="{{ route('transactions.complete', $transaction) }}" class="sm:col-span-2" onsubmit="return confirm('Apakah transaksi COD telah selesai dan barang sudah diterima/diserahkan?')">
+                        @csrf
+                        <button type="submit" class="h-[52px] w-full cursor-pointer rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-[15px] font-extrabold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110">Tandai COD Selesai</button>
+                    </form>
+                @endif
 
-                    @if ($transaction->transaction_status === 'dijadwalkan')
-                        <form method="POST" action="{{ route('transactions.complete', $transaction) }}" onsubmit="return confirm('Apakah transaksi COD telah selesai dan barang sudah diterima/diserahkan?')">
-                            @csrf
-                            <button type="submit" class="rounded-[10px] bg-[#00523f] px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-[#003d2e]">
-                                Tandai COD Selesai
-                            </button>
-                        </form>
-                    @endif
+                <a href="{{ route('transactions.chat', $transaction) }}" class="flex h-12 items-center justify-center rounded-full bg-[#e4eee9] text-[15px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">
+                    Hubungi {{ $isSeller ? 'Pembeli' : 'Penjual' }}
+                </a>
+                <a href="{{ route('transactions.index') }}" class="flex h-12 items-center justify-center rounded-full border-[1.5px] border-[#cfe0d7] bg-white text-[15px] font-bold text-[#3f5249] transition hover:bg-[#f3f8f5]">
+                    Kembali ke Daftar Transaksi
+                </a>
 
-                    @if ($transaction->transaction_status === 'menunggu')
-                        <form method="POST" action="{{ route('transactions.cancel', $transaction) }}" onsubmit="return confirm('Yakin ingin membatalkan pesanan COD ini?')">
-                            @csrf
-                            <button type="submit" class="rounded-[10px] border border-[#d6a0a0] px-5 py-2.5 text-[13px] font-semibold text-[#a33c3c] hover:bg-[#fff3f3]">
-                                Batalkan Pesanan
-                            </button>
-                        </form>
-                    @endif
-
-                    <a href="{{ route('transactions.index') }}" class="rounded-[10px] border border-[#dce3e6] px-5 py-2.5 text-[13px] font-semibold text-[#526170] hover:bg-[#f7f9fa]">
-                        Kembali ke Daftar Transaksi
-                    </a>
-                </div>
+                @if ($transaction->transaction_status === 'menunggu')
+                    <form method="POST" action="{{ route('transactions.cancel', $transaction) }}" class="sm:col-span-2" onsubmit="return confirm('Yakin ingin membatalkan pesanan COD ini?')">
+                        @csrf
+                        <button type="submit" class="h-12 w-full cursor-pointer rounded-full border-[1.5px] border-[#e8c9c9] bg-white text-[15px] font-bold text-[#a12b2b] transition hover:bg-[#fdf3f3]">Batalkan Pesanan</button>
+                    </form>
+                @endif
             </div>
         </main>
 
-        {{-- Pop-up Modal Dapat Poin Reward --}}
+        {{-- Pop-up poin reward --}}
         @if (session('reward_popup'))
-            <div id="rewardModal"
-                style="position: fixed; inset: 0; z-index: 9999; background-color: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px;">
-                <div class="max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain" style="background: #ffffff; border-radius: 20px; max-width: 420px; width: 100%; padding: 28px 24px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.2);">
-                    <div style="margin: 0 auto 16px; width: 64px; height: 64px; border-radius: 9999px; background-color: #e6f7f1; display: flex; align-items: center; justify-content: center; font-size: 32px;">
-                        🏆
+            <div id="rewardModal" class="fixed inset-0 z-[9999] flex items-center justify-center bg-[#001e16]/55 p-4" role="dialog" aria-modal="true" aria-labelledby="reward-title">
+                <div class="max-h-[calc(100vh-2rem)] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-[28px] bg-white px-6 py-7 text-center shadow-[0_20px_50px_rgba(0,30,22,0.3)]">
+                    <div class="mx-auto flex size-16 items-center justify-center rounded-full bg-[#dcefe6] text-[#00523f]">
+                        <svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h2a2 2 0 0 1 0 4h-2M7 5H5a2 2 0 0 0 0 4h2"/></svg>
                     </div>
-                    <h3 class="font-['Poppins']" style="font-size: 18px; font-weight: 700; color: #202b3d; margin: 0;">
-                        {{ session('reward_popup.title') }}
-                    </h3>
-                    <div class="font-['Poppins']" style="margin: 12px 0; display: inline-block; padding: 6px 18px; border-radius: 9999px; background-color: #e6f7f1; color: #00523f; font-weight: 700; font-size: 16px;">
-                        +{{ session('reward_popup.points') }} Poin Reward
-                    </div>
-                    <p style="font-size: 13px; line-height: 1.6; color: #526170; margin: 0 0 24px;">
-                        {{ session('reward_popup.message') }}
-                    </p>
-                    <div style="display: flex; gap: 12px; justify-content: center;">
+                    <h3 id="reward-title" class="mt-4 text-[19px] font-extrabold text-[#00382a]">{{ session('reward_popup.title') }}</h3>
+                    <p class="mt-3 inline-block rounded-full bg-[#dcefe6] px-5 py-1.5 text-[16px] font-extrabold text-[#00523f]">+{{ session('reward_popup.points') }} Poin Reward</p>
+                    <p class="mt-3 text-[14px] leading-relaxed text-[#5b6770]">{{ session('reward_popup.message') }}</p>
+                    <div class="mt-6 flex gap-2.5">
                         <a href="{{ \Illuminate\Support\Facades\Route::has('profile.index') ? route('profile.index') : route('rewards.index') }}"
-    style="flex: 1; padding: 10px 16px; border-radius: 10px; background-color: #00523f; color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: none;">
-    Lihat Poin Saya
-</a>
+                            class="flex h-12 flex-1 items-center justify-center rounded-full bg-[#00523f] text-[14px] font-bold text-white transition hover:bg-[#006c52]">Lihat Poin Saya</a>
                         <button type="button" onclick="document.getElementById('rewardModal').remove()"
-                            style="flex: 1; padding: 10px 16px; border-radius: 10px; border: 1px solid #dce3e6; background-color: #ffffff; color: #526170; font-size: 13px; font-weight: 600; cursor: pointer;">
-                            Tutup
-                        </button>
+                            class="h-12 flex-1 cursor-pointer rounded-full bg-[#e4eee9] text-[14px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">Tutup</button>
                     </div>
                 </div>
             </div>
