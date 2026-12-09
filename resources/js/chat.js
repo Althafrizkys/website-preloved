@@ -27,15 +27,18 @@ if (thread && form) {
         row.className = `flex ${mine ? 'justify-end' : 'justify-start'}`;
 
         const wrap = document.createElement('div');
-        wrap.className = 'max-w-[75%]';
+        wrap.className = 'w-fit max-w-[88%] sm:max-w-[75%]';
         wrap.dataset.messageId = message.message_id;
 
+        // Gaya balon sama dengan yang dirender server di chat/_thread.blade.php.
         const bubble = document.createElement('div');
-        bubble.className = 'rounded-[14px] border border-[#e1e6e9] bg-white px-4 py-3 text-[14px] text-[#202b3d] break-words whitespace-pre-line';
+        bubble.className = mine
+            ? 'rounded-[20px] rounded-br-[6px] bg-[#00523f] px-4 py-2.5 text-[14px] leading-6 text-white break-words whitespace-pre-line'
+            : 'rounded-[20px] rounded-bl-[6px] border border-[#e1ece6] bg-[#f3f8f5] px-4 py-2.5 text-[14px] leading-6 text-[#1f2933] break-words whitespace-pre-line';
         bubble.textContent = message.message_text;
 
         const time = document.createElement('p');
-        time.className = `mt-1 text-[10px] text-[#87929e] ${mine ? 'text-right' : ''}`;
+        time.className = `mt-1 text-[11px] text-[#6b7a82] ${mine ? 'text-right' : ''}`;
         time.textContent = formatTime(message.sent_at);
 
         wrap.append(bubble, time);

@@ -5,35 +5,33 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>Pesan — Seklov</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+        <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-white font-['Inter'] text-[#202b3d] antialiased">
+    <body class="min-h-screen bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
         <header class="px-4 pt-4 sm:px-6 sm:pt-6">
             <x-navbar />
         </header>
 
-        <main class="mx-auto max-w-[1320px] px-4 pb-10 pt-6 sm:px-6">
-            <a href="{{ $active?->wishlist_request_id ? route('wishlist.index') : ($active?->product ? route('products.show', $active->product) : route('home')) }}" class="mb-3 inline-flex min-h-11 items-center gap-2 text-[14px] text-[#263746] hover:text-[#00523f]">
+        <main class="mx-auto max-w-[1272px] px-4 pt-5 pb-10 sm:px-6">
+            <a href="{{ $active?->wishlist_request_id ? route('wishlist.index') : ($active?->product ? route('products.show', $active->product) : route('home')) }}" class="mb-3 inline-flex h-10 items-center gap-2 rounded-full bg-[#e4eee9] px-4 text-[14px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">
                 <span aria-hidden="true">←</span> {{ $active?->wishlist_request_id ? 'Kembali ke permintaan barang' : ($active ? 'Kembali ke produk' : 'Kembali ke beranda') }}
             </a>
 
-            <div class="flex h-[calc(100vh-220px)] min-h-[420px] overflow-hidden rounded-[8px] border border-[#e1e6e9] bg-white sm:min-h-[560px]">
-                <aside class="{{ $active ? 'hidden lg:flex' : 'flex' }} w-full shrink-0 flex-col border-r border-[#e7ebee] p-4 lg:w-[320px]">
+            <div class="flex h-[calc(100vh-200px)] min-h-[440px] gap-4 sm:min-h-[580px]">
+                <aside class="{{ $active ? 'hidden lg:flex' : 'flex' }} w-full shrink-0 flex-col rounded-[24px] border border-[#e1ece6] bg-white p-4 sm:rounded-[28px] lg:w-[360px]">
                     <div class="flex items-center justify-between">
-                        <h1 class="font-['Poppins'] text-[22px] font-semibold text-[#202b3d]">Pesan</h1>
-                        <span class="rounded-full bg-[#f0f2f1] px-2.5 py-1 text-[11px] text-[#718096]">{{ $conversations->count() }} chat</span>
+                        <h1 class="text-[24px] font-extrabold tracking-[-0.02em] text-[#00382a]">Pesan</h1>
+                        <span class="text-[13px] text-[#5b6770]">{{ $conversations->count() }} chat</span>
                     </div>
 
                     @php
                         $tabs = ['semua' => 'Semua', 'penjual' => 'Sebagai Penjual', 'pembeli' => 'Sebagai Pembeli', 'belum' => 'Belum Dibaca'];
                     @endphp
-                    <nav class="mt-4 grid grid-cols-2 gap-1 rounded-[12px] bg-[#f0f2f1] p-1 text-center text-[12px] font-medium text-[#5c6f68] sm:grid-cols-4 sm:text-[13px]" aria-label="Filter percakapan">
+                    <nav class="mt-3 flex flex-wrap gap-1.5" aria-label="Filter percakapan">
                         @foreach ($tabs as $key => $label)
                             <a href="{{ route('chat.index', array_filter(['filter' => $key !== 'semua' ? $key : null, 'q' => $search !== '' ? $search : null])) }}"
-                               class="flex min-h-11 items-center justify-center rounded-[10px] px-1 py-2 leading-tight {{ $filter === $key ? 'bg-[#00523f] font-semibold text-white' : 'hover:text-[#00523f]' }}">{{ $label }}</a>
+                               class="inline-flex h-9 items-center rounded-full px-3.5 text-[13px] font-bold transition {{ $filter === $key ? 'bg-[#00523f] text-white' : 'bg-[#e4eee9] text-[#1f2933] hover:bg-[#d6e6de]' }}">{{ $label }}</a>
                         @endforeach
                     </nav>
 
@@ -41,29 +39,33 @@
                         @if ($filter !== 'semua')
                             <input type="hidden" name="filter" value="{{ $filter }}">
                         @endif
-                        <input type="search" name="q" value="{{ $search }}" placeholder="Cari nama atau pesan..." class="min-h-11 w-full rounded-[10px] border-0 bg-[#f0f2f1] px-4 text-[14px] placeholder:text-[#9aa5ae] focus:outline-none focus:ring-2 focus:ring-[#8fd0bb]">
+                        <label class="flex h-11 items-center gap-2 rounded-full border-2 border-transparent bg-[#e4eee9] px-4 transition focus-within:border-[#00523f] focus-within:bg-white">
+                            <svg class="size-[18px] shrink-0 text-[#00523f]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
+                            <span class="sr-only">Cari percakapan</span>
+                            <input type="search" name="q" value="{{ $search }}" placeholder="Cari nama atau pesan..." class="min-w-0 flex-1 border-0 bg-transparent text-[14px] outline-none placeholder:text-[#6b7a82] focus:ring-0">
+                        </label>
                     </form>
 
-                    <div class="mt-3 min-h-0 flex-1 space-y-1 overflow-y-auto">
+                    <div class="mt-3 min-h-0 flex-1 space-y-0.5 overflow-y-auto">
                         @forelse ($conversations as $conversation)
                             @include('chat._item', ['conversation' => $conversation])
                         @empty
-                            <p class="rounded-[10px] bg-[#f7f9fa] px-4 py-6 text-center text-[12px] text-[#718096]">
+                            <p class="rounded-[18px] bg-[#f3f8f5] px-4 py-6 text-center text-[13px] text-[#5b6770]">
                                 {{ $search !== '' || $filter !== 'semua' ? 'Tidak ada percakapan yang cocok.' : 'Belum ada percakapan.' }}
                             </p>
                         @endforelse
                     </div>
 
-                    <div class="mt-3 rounded-[12px] bg-[#f5f7f7] p-4">
-                        <p class="text-[12px] font-semibold text-[#00523f]">Tetap aman di Seklov</p>
-                        <p class="mt-1 text-[11px] leading-relaxed text-[#718096]">Jangan bagikan kode OTP atau informasi pribadi melalui chat.</p>
+                    <div class="mt-3 rounded-[18px] bg-[#fff3e6] px-4 py-3">
+                        <p class="text-[12px] font-bold text-[#6b3a0b]">Tetap aman di Seklov</p>
+                        <p class="mt-0.5 text-[12px] leading-relaxed text-[#6b3a0b]">Jangan bagikan kode OTP atau informasi pribadi melalui chat.</p>
                     </div>
                 </aside>
 
                 @if ($active)
                     @include('chat._thread')
                 @else
-                    <section class="hidden flex-1 items-center justify-center bg-[#f7f9fa] text-[13px] text-[#718096] lg:flex">
+                    <section class="hidden flex-1 items-center justify-center rounded-[28px] border-2 border-dashed border-[#cfe0d7] bg-white text-[14px] text-[#5b6770] lg:flex">
                         Pilih percakapan untuk mulai membaca pesan.
                     </section>
                 @endif
