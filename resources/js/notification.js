@@ -39,15 +39,17 @@ document.addEventListener('DOMContentLoaded', () => {
     // (Bisa di dalam modal dialog atau halaman /notifikasi)
     const contexts = [
         ...dialogs,
-        document.querySelector('main .rounded-\\[24px\\]')
+        document.querySelector('[data-notification-page]')
     ].filter(Boolean);
 
     contexts.forEach((context) => {
         let currentTab = 'semua';
         let currentRole = 'penjual';
+        let currentType = 'semua';
 
         const tabButtons = context.querySelectorAll('[data-notification-tab]');
         const roleRadios = context.querySelectorAll('[data-notification-role-radio]');
+        const typeButtons = context.querySelectorAll('[data-notification-type-filter]');
         const items = context.querySelectorAll('[data-notification-item]');
         const emptyState = context.querySelector('[data-notification-empty]');
         const emptyInitial = context.querySelector('[data-notification-empty-initial]');
@@ -61,8 +63,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const matchesRole = itemRole === currentRole;
                 const matchesTab = currentTab === 'semua' || (!isRead && currentTab === 'belum_dibaca');
+                const matchesType = currentType === 'semua' || item.dataset.type === currentType;
 
-                if (matchesRole && matchesTab) {
+                if (matchesRole && matchesTab && matchesType) {
                     item.classList.remove('hidden');
                     visibleCount++;
                 } else {
@@ -89,11 +92,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 currentTab = tabBtn.dataset.notificationTab;
 
                 tabButtons.forEach((btn) => {
-                    if (btn.dataset.notificationTab === currentTab) {
-                        btn.className = 'flex-1 rounded-full py-1.5 text-center font-semibold bg-white text-[#00523f] shadow-sm transition';
+                    const isActive = btn.dataset.notificationTab === currentTab;
+                    btn.setAttribute('aria-pressed', String(isActive));
+                    // Tombol boleh membawa class sendiri; kalau tidak ada, pakai gaya popup.
+                    if (isActive) {
+                        btn.className = btn.dataset.activeClass || 'flex-1 rounded-full py-1.5 text-center font-semibold bg-white text-[#00523f] shadow-sm transition';
                     } else {
-                        btn.className = 'flex-1 rounded-full py-1.5 text-center font-medium text-[#5c6f68] hover:text-[#00523f] transition';
+                        btn.className = btn.dataset.inactiveClass || 'flex-1 rounded-full py-1.5 text-center font-medium text-[#5c6f68] hover:text-[#00523f] transition';
                     }
+                });
+
+                applyFilter();
+            });
+        });
+
+        // Filter jenis (Tawaran / Transaksi), hanya ada di halaman notifikasi
+        typeButtons.forEach((typeBtn) => {
+            typeBtn.addEventListener('click', () => {
+                currentType = typeBtn.dataset.notificationTypeFilter;
+
+                typeButtons.forEach((btn) => {
+                    const isActive = btn.dataset.notificationTypeFilter === currentType;
+                    btn.setAttribute('aria-pressed', String(isActive));
+                    btn.className = isActive ? btn.dataset.activeClass : btn.dataset.inactiveClass;
                 });
 
                 applyFilter();
