@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 button.type = 'button';
                 button.setAttribute('aria-label', `Tampilkan foto ${index + 1} dari ${photos.length}`);
                 button.setAttribute('aria-pressed', String(photo.key === activePhoto.key));
-                button.className = `size-12 shrink-0 overflow-hidden rounded-[7px] border-2 bg-white transition ${photo.key === activePhoto.key ? 'border-[#00523f] ring-2 ring-[#00523f]/20' : 'border-transparent opacity-70 hover:opacity-100'}`;
+                button.className = `size-12 shrink-0 cursor-pointer overflow-hidden rounded-[14px] border-2 bg-white transition ${photo.key === activePhoto.key ? 'border-[#00523f] ring-2 ring-[#00523f]/20' : 'border-transparent opacity-70 hover:opacity-100'}`;
                 const image = document.createElement('img');
                 image.src = photo.source;
                 image.alt = photo.alt;
@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 photoUrls.push(url);
 
                 const item = document.createElement('div');
-                item.className = 'relative size-[76px] overflow-hidden rounded-[8px] border border-[#dce3e6] bg-white';
+                item.className = 'relative size-[84px] overflow-hidden rounded-[18px] bg-[#e4eee9]';
                 const image = document.createElement('img');
                 image.src = url;
                 image.alt = `Pratinjau foto ${index + 1}`;
@@ -287,7 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 remove.type = 'button';
                 remove.textContent = '×';
                 remove.setAttribute('aria-label', `Hapus foto ${index + 1}`);
-                remove.className = 'absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-white/95 text-[14px] leading-none text-[#8b3030] shadow';
+                remove.className = 'absolute top-1.5 right-1.5 flex size-6 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[15px] leading-none text-[#a12b2b] shadow';
                 remove.addEventListener('click', () => {
                     selectedPhotos = files.filter((_, fileIndex) => fileIndex !== index);
                     syncPhotoInput();
@@ -305,7 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 addMore.textContent = '+';
                 addMore.setAttribute('aria-label', 'Tambah foto produk');
                 addMore.title = 'Tambah foto produk';
-                addMore.className = 'flex size-[76px] items-center justify-center rounded-[8px] border border-dashed border-[#b8c9c4] bg-white text-[30px] font-light leading-none text-[#00523f] transition hover:border-[#00523f] hover:bg-[#f2faf7]';
+                addMore.className = 'flex size-[84px] cursor-pointer items-center justify-center rounded-[18px] border-2 border-dashed border-[#9cc4b3] bg-[#f3f8f5] text-[30px] font-light leading-none text-[#00523f] transition hover:border-[#00523f]';
                 addMore.addEventListener('click', () => photosInput?.click());
                 photoPreview?.append(addMore);
             }
@@ -333,11 +333,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const video = document.createElement('video');
                 video.src = videoUrl;
                 video.controls = true;
-                video.className = 'max-h-40 w-full rounded-[8px] bg-black';
+                video.className = 'max-h-40 w-full rounded-[18px] bg-black';
                 const remove = document.createElement('button');
                 remove.type = 'button';
                 remove.textContent = 'Hapus video';
-                remove.className = 'mt-2 rounded-[7px] border border-[#d6a0a0] px-3 py-1.5 text-[11px] font-semibold text-[#a33c3c]';
+                remove.className = 'mt-2 h-9 cursor-pointer rounded-full border-[1.5px] border-[#e8c9c9] bg-white px-4 text-[13px] font-bold text-[#a12b2b]';
                 remove.addEventListener('click', () => {
                     videoInput.value = '';
                     renderVideoPreview();
