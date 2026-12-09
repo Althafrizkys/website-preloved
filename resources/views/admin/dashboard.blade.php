@@ -251,6 +251,7 @@
                                 <option value="">Semua status</option>
                                 <option value="tersedia" @selected(($productStatusFilter ?? '') === 'tersedia')>Tersedia</option>
                                 <option value="terjual" @selected(($productStatusFilter ?? '') === 'terjual')>Terjual</option>
+                                <option value="diarsipkan" @selected(($productStatusFilter ?? '') === 'diarsipkan')>Diarsipkan</option>
                             </select>
                             <button type="submit" class="{{ $btnDark }}">Cari</button>
                             @if (($productSearch ?? '') !== '' || ($productStatusFilter ?? '') !== '')
@@ -285,7 +286,7 @@
                                             @elseif (in_array($product->status, ['terjual', 'sold']))
                                                 <span class="{{ $chip('blue') }}">Terjual</span>
                                             @else
-                                                <span class="{{ $chip('grey') }}">{{ ucfirst($product->status) }}</span>
+                                                <span class="{{ $chip('grey') }}">{{ $product->status === 'diarsipkan' ? 'Diarsipkan' : ucfirst($product->status) }}</span>
                                             @endif
                                         </td>
                                         <td class="{{ $td }} text-right">

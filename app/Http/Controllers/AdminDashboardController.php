@@ -64,7 +64,7 @@ class AdminDashboardController extends Controller
                         });
                 });
             })
-            ->when(in_array($productStatusFilter, ['tersedia', 'terjual'], true), fn ($q) => $q->where('status',$productStatusFilter))
+            ->when(in_array($productStatusFilter, ['tersedia', 'terjual', 'diarsipkan'], true), fn ($q) => $q->where('status',$productStatusFilter))
             ->orderByDesc('product_id')
             ->paginate(10, ['*'], 'products_page')
             ->withQueryString();
@@ -207,7 +207,7 @@ class AdminDashboardController extends Controller
         $productName =$product->product_name;
 
         if ($product->transactionItems()->exists()) {$product->update([
-                'status' => 'archived',
+                'status' => 'diarsipkan',
                 'stock' => 0,
             ]);
 
