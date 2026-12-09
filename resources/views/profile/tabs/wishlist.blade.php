@@ -1,12 +1,12 @@
 <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
     <div>
-        <h2 class="font-['Poppins'] text-[21px] font-semibold tracking-[-0.025em] sm:text-[26px]">Permintaan Barang</h2>
-        <p class="mt-1 text-[13px] text-[#718096]">{{ $isOwner ? 'Daftar barang yang sedang kamu cari' : 'Daftar barang yang sedang dicari oleh '.$user->name }}</p>
+        <h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-[#00382a] sm:text-[22px]">Permintaan Barang</h2>
+        <p class="mt-1 text-[13px] text-[#5b6770]">{{ $isOwner ? 'Daftar barang yang sedang kamu cari' : 'Daftar barang yang sedang dicari oleh '.$user->name }}</p>
     </div>
     <div class="flex flex-wrap items-center gap-3">
-        <p class="text-[13px] text-[#718096]">{{ $items->total() }} Barang Dicari</p>
+        <p class="text-[13px] text-[#5b6770]">{{ $items->total() }} Barang Dicari</p>
         @if ($isOwner)
-            <a href="{{ route('wishlist.create') }}" class="inline-flex min-h-11 items-center rounded-[10px] bg-[#00523f] px-5 text-[14px] font-semibold text-white transition hover:bg-[#006c52]">+ Tambah Wishlist</a>
+            <a href="{{ route('wishlist.create') }}" class="inline-flex h-11 items-center rounded-full bg-[#00523f] px-5 text-[14px] font-bold text-white transition hover:bg-[#006c52]">+ Tambah Wishlist</a>
         @endif
     </div>
 </div>
@@ -21,7 +21,7 @@
         <div class="mt-8">{{ $items->links() }}</div>
     @endif
 @else
-    <div class="rounded-[16px] border border-dashed border-[#d6dee2] bg-white px-5 py-12 text-center">
-        <h3 class="font-['Poppins'] text-[18px] font-semibold text-[#263746]">Belum ada permintaan barang</h3>
+    <div class="rounded-[28px] border-2 border-dashed border-[#cfe0d7] bg-white px-5 py-12 text-center">
+        <h3 class="text-[18px] font-extrabold text-[#00382a]">Belum ada permintaan barang</h3>
     </div>
 @endif
