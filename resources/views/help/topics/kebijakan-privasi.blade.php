@@ -1,0 +1,24 @@
+@include('help._legal', ['updated' => '10 Desember 2026', 'sections' => [
+    ['Data yang kami kumpulkan', [
+        'Data akun: nama, email kampus, kampus, angkatan, NPM, jenis kelamin, dan foto profil (jika diisi).',
+        'Data aktivitas: barang yang kamu jual beserta foto dan videonya, tawaran nego, isi chat, transaksi COD, rating, permintaan barang, favorit, dan boost.',
+        'Data teknis: cookie sesi untuk menjaga kamu tetap login, serta catatan percobaan login dan kode OTP untuk keamanan akun.',
+    ]],
+    ['Untuk apa data dipakai', [
+        'Menjalankan fitur Seklov: verifikasi mahasiswa, menampilkan barang, chat, nego, transaksi, notifikasi, dan rating.',
+        'Menjaga keamanan: mencegah penyalahgunaan akun dan menindak laporan penipuan.',
+        'Kami tidak menjual data pribadimu dan tidak memakainya untuk iklan pihak ketiga.',
+    ]],
+    ['Siapa yang bisa melihat datamu', [
+        'Pengguna lain dapat melihat nama, foto profil, kampus, angkatan, barang yang kamu jual, permintaan barang yang aktif, dan rating yang kamu terima.',
+        'Email, NPM, favorit, isi chat, dan riwayat transaksimu tidak ditampilkan ke publik. Chat hanya terlihat oleh pihak dalam percakapan tersebut.',
+        'Admin Seklov dapat melihat data yang diperlukan untuk moderasi dan penanganan laporan.',
+    ]],
+    ['Penyimpanan dan keamanan', [
+        'Password disimpan dalam bentuk terenkripsi (hash). Data disimpan selama akunmu aktif atau selama dibutuhkan untuk catatan transaksi.',
+    ]],
+    ['Hak kamu', [
+        'Kamu dapat mengubah data profil kapan saja di halaman Edit profil.',
+        'Untuk meminta salinan atau penghapusan akun dan data, kirim email ke seklov.app@gmail.com dari email kampus yang terdaftar.',
+    ]],
+]])

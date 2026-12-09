@@ -7,7 +7,7 @@
         ['Permintaan barang', route('wishlist.index')],
         ['Tentang kami', route('about')],
     ];
-    $help = ['Cara jual & beli', 'Panduan aman COD', 'Titik COD kampus', 'Syarat & ketentuan', 'Kebijakan privasi'];
+    $help = collect(\App\Http\Controllers\HelpController::TOPICS)->map(fn ($topic, $slug) => [$topic[0], route('help.show', $slug)]);
 @endphp
 <footer class="bg-[#002f23] px-5 pt-10 pb-6 text-white sm:px-8">
     <div class="mx-auto grid max-w-[1272px] gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -30,11 +30,10 @@
         </nav>
 
         <div>
-            <p class="{{ $heading }}">Pusat bantuan</p>
-            {{-- Halaman bantuan menyusul; sementara ditampilkan tanpa tautan. --}}
+            <a href="{{ route('help.index') }}" class="{{ $heading }} block hover:underline">Pusat bantuan</a>
             <ul class="space-y-2.5">
-                @foreach ($help as $label)
-                    <li class="text-[14px] text-white/55">{{ $label }}</li>
+                @foreach ($help as [$label, $url])
+                    <li><a href="{{ $url }}" class="{{ $link }}">{{ $label }}</a></li>
                 @endforeach
             </ul>
         </div>
@@ -50,6 +49,9 @@
 
     <div class="mx-auto mt-8 flex max-w-[1272px] flex-col gap-1 border-t border-white/12 pt-4 text-[12px] text-white/60 sm:flex-row sm:justify-between">
         <p>© {{ date('Y') }} Seklov. Dibuat oleh mahasiswa Informatika UNSIKA.</p>
-        <p>Untuk mahasiswa UNSIKA &amp; UBP</p>
+        <p class="flex gap-4">
+            <a href="{{ route('help.show', 'syarat-ketentuan') }}" class="hover:text-white">Syarat</a>
+            <a href="{{ route('help.show', 'kebijakan-privasi') }}" class="hover:text-white">Privasi</a>
+        </p>
     </div>
 </footer>

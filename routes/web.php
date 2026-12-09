@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\BoostController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\HelpController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NegotiationController;
 use App\Http\Controllers\NotificationController;
@@ -23,6 +24,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::view('/tentang-kami', 'about')->name('about');
+Route::get('/bantuan', [HelpController::class, 'index'])->name('help.index');
+Route::get('/bantuan/{topic}', [HelpController::class, 'show'])->name('help.show');
 
 // Halaman untuk yang belum login. Yang sudah login dialihkan keluar dari sini.
 // Batas per IP untuk semua form tamu (login, daftar, OTP, lupa password): 20 kiriman per menit.

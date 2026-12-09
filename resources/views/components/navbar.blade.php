@@ -8,6 +8,9 @@
     $menuItem = 'flex min-h-11 w-full items-center gap-2.5 rounded-[14px] px-3 text-left text-[14px] font-semibold text-[#1f2933] transition hover:bg-[#e4eee9]';
     // Tautan "Lainnya" untuk menu akun (desktop) dan drawer (HP). Halaman bantuan ditambahkan di sini nanti.
     $moreLinks = [
+        ['Pusat bantuan', route('help.index'), '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>'],
+        ['Syarat & ketentuan', route('help.show', 'syarat-ketentuan'), '<path d="M6 3.5h9l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M9 12h6M9 16h6"/>'],
+        ['Kebijakan privasi', route('help.show', 'kebijakan-privasi'), '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'],
         ['Tentang kami', route('about'), '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'],
         ['Hubungi kami', 'mailto:seklov.app@gmail.com', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'],
     ];
