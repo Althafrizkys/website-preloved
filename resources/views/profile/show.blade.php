@@ -1,18 +1,18 @@
 <x-layouts.app :title="$user->name">
-    <nav class="mb-5 flex items-center gap-2 text-[12px] text-[#718096]" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}" class="hover:text-[#00523f]">Beranda</a>
-        <svg class="size-3" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-        <span class="font-semibold text-[#202b3d]">{{ $isOwner ? 'Profil Saya' : 'Profil Penjual' }}</span>
+    <nav class="mb-5 flex items-center gap-2 text-[13px] text-[#5b6770] sm:text-[14px]" aria-label="Breadcrumb">
+        <a href="{{ route('home') }}" class="font-medium text-[#00523f] hover:underline">Beranda</a>
+        <span aria-hidden="true">›</span>
+        <span class="font-semibold text-[#1f2933]">{{ $isOwner ? 'Profil Saya' : 'Profil Penjual' }}</span>
     </nav>
 
     @if (session('success'))
-        <div role="status" class="mb-4 rounded-[12px] border border-[#bfe6d9] bg-[#edf7f4] px-4 py-3 text-[13px] font-medium text-[#00523f]">{{ session('success') }}</div>
+        <div role="status" class="mb-4 rounded-[18px] bg-[#dcefe6] px-4 py-3 text-[14px] font-medium text-[#00523f]">{{ session('success') }}</div>
     @endif
 
-    <x-profile-header :user="$user" :is-owner="$isOwner" :rating-avg="$ratingAvg" :rating-total="$counts['reviews']" />
+    <x-profile-header :user="$user" :is-owner="$isOwner" :rating-avg="$ratingAvg" :rating-total="$counts['reviews']" :counts="$counts" />
     <x-profile-tabs :user="$user" :tab="$tab" :is-owner="$isOwner" :counts="$counts" />
 
-    <section class="mt-6 sm:mt-8">
+    <section class="mx-auto mt-6 max-w-[1184px] sm:mt-8">
         @include('profile.tabs.'.$tab)
     </section>
 </x-layouts.app>

@@ -6,17 +6,18 @@
         : route('store.show', ['user' => $user, 'tab' => $key]);
 
     $tabs = [
-        'shop' => 'Shop ('.($counts['shop'] ?? 0).')',
-        'wishlist' => 'Wishlist / Permintaan Barang ('.($counts['wishlist'] ?? 0).')',
-        'reviews' => 'Reviews / Ulasan ('.($counts['reviews'] ?? 0).')',
+        'shop' => ['Barang dijual', $counts['shop'] ?? 0],
+        'wishlist' => ['Wishlist', $counts['wishlist'] ?? 0],
+        'reviews' => ['Ulasan', $counts['reviews'] ?? 0],
     ];
 @endphp
 
-<nav class="mt-6 flex gap-4 overflow-x-auto border-b border-[#e1e6e9] sm:mt-8 sm:gap-8" aria-label="Tab profil">
-    @foreach ($tabs as $key => $label)
+<nav class="mx-auto mt-7 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-[#e4eee9] p-1.5" aria-label="Tab profil">
+    @foreach ($tabs as $key => [$label, $count])
         <a href="{{ $url($key) }}" @if ($tab === $key) aria-current="page" @endif
-           class="-mb-px flex min-h-11 shrink-0 items-center whitespace-nowrap border-b-2 py-3 text-[14px] sm:text-[16px] {{ $tab === $key ? 'border-[#00523f] font-medium text-[#00523f]' : 'border-transparent text-[#718096] hover:text-[#00523f]' }}">
+           class="flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold whitespace-nowrap transition sm:gap-2 sm:px-5 sm:text-[14px] {{ $tab === $key ? 'bg-[#00523f] text-white' : 'text-[#1f2933] hover:bg-white/60' }}">
             {{ $label }}
+            <span class="rounded-full px-1.5 py-0.5 text-[11px] sm:px-2 sm:text-[12px] {{ $tab === $key ? 'bg-white/20' : 'bg-white' }}">{{ $count }}</span>
         </a>
     @endforeach
 </nav>

@@ -79,6 +79,11 @@ class ProfileController extends Controller
             'shop' => $productsQuery()->count(),
             'wishlist' => $wishlistsQuery()->count(),
             'reviews' => $ratingsQuery()->count(),
+            // Transaksi COD yang sudah selesai, sebagai pembeli maupun penjual.
+            'cod_done' => \App\Models\Transaction::query()
+                ->where(fn ($q) => $q->where('buyer_id', $user->user_id)->orWhere('seller_id', $user->user_id))
+                ->whereIn('transaction_status', ['selesai', 'completed'])
+                ->count(),
         ];
 
         $items = match ($tab) {
