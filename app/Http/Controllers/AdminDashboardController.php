@@ -35,7 +35,8 @@ class AdminDashboardController extends Controller
             'total_meeting_points' => CampusMeetingPoint::count(),
             'active_meeting_points' => CampusMeetingPoint::where('is_active', true)->count(),
             'total_products' => Product::count(),
-            'available_products' => Product::where('status', 'available')->count(),
+            'available_products' => Product::where('status', 'tersedia')->count(),
+            'pending_transactions' => Transaction::where('transaction_status', 'menunggu')->count(),
             'total_transactions' => Transaction::count(),
         ];
 
@@ -62,7 +63,7 @@ class AdminDashboardController extends Controller
                         });
                 });
             })
-            ->when(in_array($productStatusFilter, ['available', 'sold', 'archived'], true), fn ($q) => $q->where('status',$productStatusFilter))
+            ->when(in_array($productStatusFilter, ['tersedia', 'terjual'], true), fn ($q) => $q->where('status',$productStatusFilter))
             ->orderByDesc('product_id')
             ->paginate(10, ['*'], 'products_page')
             ->withQueryString();
@@ -140,7 +141,7 @@ class AdminDashboardController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.dashboard')
+            ->route('admin.dashboard', ['bagian' => 'titik-cod'])
             ->with('success', 'Titik COD kampus berhasil ditambahkan.');
     }
 
@@ -168,7 +169,7 @@ class AdminDashboardController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.dashboard')
+            ->route('admin.dashboard', ['bagian' => 'titik-cod'])
             ->with('success', 'Titik COD kampus berhasil diperbarui.');
     }
 
@@ -177,14 +178,14 @@ class AdminDashboardController extends Controller
         if ($meetingPoint->transactions()->exists()) {$meetingPoint->update(['is_active' => false]);
 
             return redirect()
-                ->route('admin.dashboard')
+                ->route('admin.dashboard', ['bagian' => 'titik-cod'])
                 ->with('success', 'Titik COD sudah pernah dipakai transaksi sehingga dinonaktifkan (tidak dihapus permanen).');
         }
 
         $meetingPoint->delete();
 
         return redirect()
-            ->route('admin.dashboard')
+            ->route('admin.dashboard', ['bagian' => 'titik-cod'])
             ->with('success', 'Titik COD kampus berhasil dihapus.');
     }
 
@@ -198,7 +199,7 @@ class AdminDashboardController extends Controller
             ]);
 
             return redirect()
-                ->route('admin.dashboard')
+                ->route('admin.dashboard', ['bagian' => 'produk'])
                 ->with('success', "Produk \"{$productName}\" sudah memiliki riwayat transaksi sehingga diarsipkan dan disembunyikan dari katalog.");
         }
 
@@ -211,7 +212,7 @@ class AdminDashboardController extends Controller
         $product->media()->delete();$product->delete();
 
         return redirect()
-            ->route('admin.dashboard')
+            ->route('admin.dashboard', ['bagian' => 'produk'])
             ->with('success', "Produk \"{$productName}\" berhasil dihapus dari marketplace.");
     }
 
@@ -219,7 +220,7 @@ class AdminDashboardController extends Controller
     {
         if ($user->user_id === Auth::id()) {
             return redirect()
-                ->route('admin.dashboard')
+                ->route('admin.dashboard', ['bagian' => 'pengguna'])
                 ->with('error', 'Kamu tidak dapat menonaktifkan akunmu sendiri.');
         }
 
@@ -229,7 +230,7 @@ class AdminDashboardController extends Controller
         $statusText =$user->is_active ? 'diaktifkan kembali' : 'dinonaktifkan';
 
         return redirect()
-            ->route('admin.dashboard')
+            ->route('admin.dashboard', ['bagian' => 'pengguna'])
             ->with('success', "Akun {$user->name} berhasil {$statusText}.");
     }
 
@@ -241,14 +242,14 @@ class AdminDashboardController extends Controller
 
         if ($user->user_id === Auth::id() &&$validated['role'] !== 'admin') {
             return redirect()
-                ->route('admin.dashboard')
+                ->route('admin.dashboard', ['bagian' => 'pengguna'])
                 ->with('error', 'Kamu tidak dapat mengubah role akunmu sendiri menjadi user.');
         }
 
         $user->role = $validated['role'];$user->save();
 
         return redirect()
-            ->route('admin.dashboard')
+            ->route('admin.dashboard', ['bagian' => 'pengguna'])
             ->with('success', "Role {$user->name} berhasil diubah menjadi {$validated['role']}.");
     }
 }
