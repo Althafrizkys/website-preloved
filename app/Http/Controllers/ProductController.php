@@ -42,6 +42,8 @@ class ProductController extends Controller
 
     public function show(Product $product): View
     {
+        abort_unless(Gate::allows('view', $product), 404);
+
         if (request()->query('nego') === 'open') {
             Session::keep(['errors', '_old_input', 'success']);
         }

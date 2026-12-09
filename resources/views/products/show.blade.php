@@ -31,6 +31,9 @@
                 <span class="min-w-0 truncate font-semibold text-[#1f2933]">{{ $product->product_name }}</span>
             </nav>
 
+            @if ($product->status === 'diarsipkan')
+                <p role="status" class="mt-4 rounded-[18px] bg-[#fff3d6] px-4 py-3 text-[14px] font-medium text-[#7a5600]">Barang ini diarsipkan admin dan tidak tampil untuk pengguna lain. Riwayat transaksinya tetap tersimpan.</p>
+            @endif
             @if (session('success'))
                 <p class="mt-4 rounded-[18px] bg-[#dcefe6] px-4 py-3 text-[14px] font-medium text-[#00523f]">{{ session('success') }}</p>
             @endif
@@ -101,7 +104,7 @@
                             <span class="rounded-full bg-[#dcefe6] px-3 py-1.5 text-[#00523f]">{{ $product->condition }}</span>
                             <span class="rounded-full bg-[#e4eee9] px-3 py-1.5 text-[#1f2933]">{{ $product->category->category_name }}</span>
                             @if ($product->status !== 'tersedia')
-                                <span class="rounded-full bg-[#fdecec] px-3 py-1.5 text-[#9b3434]">{{ ucfirst($product->status) }}</span>
+                                <span class="rounded-full bg-[#fdecec] px-3 py-1.5 text-[#9b3434]">{{ $product->status === 'diarsipkan' ? 'Diarsipkan' : ucfirst($product->status) }}</span>
                             @endif
                             @auth
                                 <form method="POST" action="{{ route('products.favorite', $product) }}" class="ml-auto" data-favorite-form>
@@ -215,7 +218,7 @@
                             Chat Sekarang
                         </button>
                     </form>
-                    @if (auth()->check() && (int) auth()->id() === (int) $product->seller_id)
+                    @if (auth()->check() && (int) auth()->id() === (int) $product->seller_id && $product->status !== 'diarsipkan')
                         <a href="{{ route('products.edit', $product) }}" class="inline-flex h-[46px] items-center justify-center rounded-full bg-[#e4eee9] px-4 text-[14px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">Kelola barang</a>
                     @elseif ($product->seller)
                         <a href="{{ route('store.show', $product->seller) }}" title="Lihat profil penjual" class="inline-flex h-[46px] items-center justify-center gap-2 rounded-full bg-[#e4eee9] px-4 text-[14px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">

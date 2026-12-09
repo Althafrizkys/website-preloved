@@ -82,6 +82,28 @@ class ProductReportTest extends TestCase
         $this->assertSame(0, ProductReport::count());
     }
 
+    public function test_admin_hapus_barang_bertransaksi_menjadi_diarsipkan_dan_tersembunyi(): void
+    {
+        $admin = $this->createUser('Admin', 'admin');
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($seller, ['product_name' => 'Barang Bermasalah']);
+        $point = \App\Models\CampusMeetingPoint::create(['campus' => 'UNSIKA', 'point_name' => 'Perpus', 'address_description' => 'Lobi', 'is_active' => true]);
+        $transaction = \App\Models\Transaction::create([
+            'buyer_id' => $buyer->user_id, 'seller_id' => $seller->user_id, 'meeting_point_id' => $point->meeting_point_id,
+            'subtotal_price' => 50000, 'service_fee' => 0, 'total_price' => 50000, 'payment_method' => 'cod', 'transaction_status' => 'selesai',
+        ]);
+        $transaction->items()->create(['product_id' => $product->product_id, 'quantity' => 1, 'agreed_price' => 50000, 'subtotal' => 50000]);
+
+        $this->actingAs($admin)->delete(route('admin.products.destroy', $product))->assertRedirect();
+
+        $this->assertSame('diarsipkan', $product->fresh()->status);
+        $this->get(route('home'))->assertDontSee('Barang Bermasalah');
+        $this->actingAs($buyer)->get(route('products.show', $product))->assertNotFound();
+        $this->actingAs($seller)->get(route('products.show', $product))->assertOk()->assertSee('diarsipkan admin');
+        $this->actingAs($seller)->get(route('products.edit', $product))->assertForbidden();
+    }
+
     private function createUser(string $name, string $role = 'user'): User
     {
         return User::forceCreate([
