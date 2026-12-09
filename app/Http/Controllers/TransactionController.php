@@ -38,6 +38,13 @@ class TransactionController extends Controller
             ? $user->sellerTransactions()->createdBetween($start, $end)
             : $user->buyerTransactions();
 
+        // Jumlah pesanan per status untuk ringkasan di atas daftar.
+        $statusCounts = (clone $query)
+            ->reorder()
+            ->selectRaw('transaction_status, count(*) as total')
+            ->groupBy('transaction_status')
+            ->pluck('total', 'transaction_status');
+
         $transactions = $query
             ->with([
                 'meetingPoint',
@@ -53,6 +60,7 @@ class TransactionController extends Controller
         return view('transactions.index', [
             'transactions' => $transactions,
             'currentTab' => $tab,
+            'statusCounts' => $statusCounts,
             'startDate' => $start?->format('Y-m-d'),
             'endDate' => $end?->format('Y-m-d'),
         ]);
