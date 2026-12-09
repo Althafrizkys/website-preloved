@@ -11,12 +11,12 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <style>@view-transition { navigation: auto; }</style>
     </head>
-    <body class="m-0 bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
+    <body class="m-0 flex min-h-screen flex-col bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
         <header class="px-4 pt-4 sm:px-6 sm:pt-6">
             <x-navbar :search="$search" :filters="$activeFilters" />
         </header>
 
-        <main class="mx-auto max-w-[1320px] px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
+        <main class="mx-auto w-full flex-1 max-w-[1320px] px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
             {{-- Hero: gradasi dan pola titik sama dengan halaman login --}}
             <section class="relative overflow-hidden rounded-[26px] text-white shadow-[0_12px_32px_rgba(0,47,35,0.16)] sm:rounded-[32px]"
                 style="background:

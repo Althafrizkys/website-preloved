@@ -8,12 +8,12 @@
         <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="m-0 min-h-screen bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
+    <body class="m-0 flex min-h-screen flex-col bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
         <header class="px-4 pt-4 sm:px-6 sm:pt-6">
             <x-navbar />
         </header>
 
-        <main class="mx-auto max-w-[1320px] px-4 pb-16 pt-6 sm:px-6">
+        <main class="mx-auto w-full max-w-[1320px] flex-1 px-4 pb-16 pt-6 sm:px-6">
             {{ $slot }}
         </main>
 
