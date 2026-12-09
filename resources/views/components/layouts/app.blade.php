@@ -5,9 +5,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ $title }} | Seklov</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+        <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="m-0 min-h-screen bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
@@ -15,8 +13,21 @@
             <x-navbar />
         </header>
 
-        <main class="mx-auto max-w-[1320px] px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
+        <main class="mx-auto max-w-[1320px] px-4 pb-16 pt-6 sm:px-6">
             {{ $slot }}
         </main>
+
+        <footer class="bg-[#002f23] px-5 py-7 text-white sm:px-8">
+            <div class="mx-auto flex max-w-[1272px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-2.5">
+                    <img src="{{ asset('images/logo-seklov.png') }}" alt="" class="size-[34px] rounded-[10px]">
+                    <div>
+                        <p class="text-[17px] font-extrabold">Seklov</p>
+                        <p class="mt-0.5 text-[13px] text-white/72">Marketplace preloved mahasiswa Karawang.</p>
+                    </div>
+                </div>
+                <p class="text-[12px] text-white/72 sm:text-[13px]">© {{ date('Y') }} Seklov. Untuk mahasiswa UNSIKA &amp; UBP.</p>
+            </div>
+        </footer>
     </body>
 </html>
