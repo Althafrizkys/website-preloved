@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\UserNotification;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -22,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Semua ->links() memakai tampilan pagination bergaya Seklov.
+        Paginator::defaultView('pagination::seklov');
+
         View::composer(['components.navbar', 'notifications._modal', 'notifications.index'], function ($view) {
             if (Auth::check()) {
                 $user = Auth::user();
