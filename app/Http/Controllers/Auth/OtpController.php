@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\Concerns\ThrottlesAttempts;
 use App\Http\Controllers\Controller;
 use App\Mail\OtpMail;
 use App\Models\User;
@@ -13,6 +14,13 @@ use Illuminate\View\View;
 
 class OtpController extends Controller
 {
+    use ThrottlesAttempts;
+
+    // Batas total kode salah per akun, tidak ikut ter-reset saat kode dikirim ulang.
+    private const MAX_WRONG_CODES = 15;
+
+    private const LOCK_SECONDS = 3600;
+
     public function __construct(private OtpService $otp) {}
 
     public function show(Request $request): View|RedirectResponse
@@ -45,12 +53,20 @@ class OtpController extends Controller
             ]
         );
 
+        $throttleKey = 'otp-verify:'.$user->user_id;
+        $this->ensureNotThrottled($throttleKey, self::MAX_WRONG_CODES, 'code');
+
         $result = $this->otp->verify($user, (string) $request->input('code'));
 
         if ($result === OtpService::OK) {
+            $this->clearAttempts($throttleKey);
             $request->session()->forget('otp_user_id');
 
             return redirect()->route('login')->with('status', 'Email berhasil diverifikasi. Silakan login.');
+        }
+
+        if (in_array($result, [OtpService::INVALID, OtpService::LOCKED], true)) {
+            $this->recordFailedAttempt($throttleKey, self::LOCK_SECONDS);
         }
 
         $pesan = match ($result) {

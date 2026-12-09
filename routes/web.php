@@ -22,7 +22,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Halaman untuk yang belum login. Yang sudah login dialihkan keluar dari sini.
-Route::middleware('guest')->group(function () {
+// Batas per IP untuk semua form tamu (login, daftar, OTP, lupa password): 20 kiriman per menit.
+// Batas per akun yang lebih ketat ada di masing-masing controller.
+Route::middleware(['guest', 'throttle:20,1'])->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
     Route::post('/register', [RegisterController::class, 'store']);
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\Concerns\ThrottlesAttempts;
 use App\Http\Controllers\Controller;
 use App\Mail\PasswordResetMail;
 use App\Models\User;
@@ -13,6 +14,8 @@ use Illuminate\View\View;
 
 class PasswordResetController extends Controller
 {
+    use ThrottlesAttempts;
+
     // Email yang sedang menunggu kode (tersimpan di session, tanpa membuka apakah email terdaftar).
     private const SESSION_EMAIL = 'password_reset_email';
 
@@ -21,6 +24,11 @@ class PasswordResetController extends Controller
 
     // Batas waktu mengisi password baru setelah kode benar.
     private const VERIFIED_WINDOW_MINUTES = 10;
+
+    // Batas total kode salah per email, tidak ikut ter-reset saat kode dikirim ulang.
+    private const MAX_WRONG_CODES = 15;
+
+    private const LOCK_SECONDS = 3600;
 
     public function __construct(private PasswordResetService $resets) {}
 
@@ -90,6 +98,9 @@ class PasswordResetController extends Controller
             ]
         );
 
+        $throttleKey = 'password-reset-verify:'.$email;
+        $this->ensureNotThrottled($throttleKey, self::MAX_WRONG_CODES, 'code');
+
         $user = $this->userForEmail($email);
 
         // Email yang tidak terdaftar selalu dijawab "kode salah".
@@ -98,6 +109,7 @@ class PasswordResetController extends Controller
             : $this->resets->verify($user, (string) $request->input('code'));
 
         if ($result === PasswordResetService::OK) {
+            $this->clearAttempts($throttleKey);
             $request->session()->forget(self::SESSION_EMAIL);
             $request->session()->put(self::SESSION_VERIFIED, [
                 'user_id' => $user->user_id,
@@ -105,6 +117,10 @@ class PasswordResetController extends Controller
             ]);
 
             return redirect()->route('password.reset');
+        }
+
+        if (in_array($result, [PasswordResetService::INVALID, PasswordResetService::LOCKED], true)) {
+            $this->recordFailedAttempt($throttleKey, self::LOCK_SECONDS);
         }
 
         $pesan = match ($result) {
