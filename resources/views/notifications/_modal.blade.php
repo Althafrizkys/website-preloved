@@ -5,14 +5,14 @@
     $unread = $notifications->where('is_read', false)->count();
 @endphp
 
-{{-- Popup notifikasi navbar. Desktop: dropdown di bawah lonceng (diposisikan notification.js). HP: lembar dari bawah. --}}
+{{-- Popup notifikasi navbar. Layar lebar (lg): dropdown di bawah lonceng (diposisikan notification.js). HP/tablet: lembar dari bawah. --}}
 <dialog
     data-notification-dialog
     aria-label="Pusat Notifikasi"
-    class="m-0 mt-auto max-h-[85vh] w-full max-w-none overflow-hidden rounded-t-[28px] border-0 bg-white p-0 text-[#1f2933] shadow-[0_-12px_40px_rgba(0,47,35,0.25)] backdrop:bg-[#002f23]/45 sm:mt-0 sm:max-h-[min(640px,calc(100vh-110px))] sm:w-[400px] sm:rounded-[26px] sm:border sm:border-[#e1ece6] sm:shadow-[0_24px_60px_rgba(0,47,35,0.3)] sm:backdrop:bg-[#002f23]/15"
+    class="m-0 mt-auto max-h-[85vh] w-full max-w-none md:mx-auto md:max-w-[600px] overflow-hidden rounded-t-[28px] border-0 bg-white p-0 text-[#1f2933] shadow-[0_-12px_40px_rgba(0,47,35,0.25)] backdrop:bg-[#002f23]/45 lg:m-0 lg:max-h-[min(640px,calc(100vh-110px))] lg:w-[400px] lg:rounded-[26px] lg:border lg:border-[#e1ece6] lg:shadow-[0_24px_60px_rgba(0,47,35,0.3)] lg:backdrop:bg-[#002f23]/15"
 >
     <div class="flex max-h-[inherit] flex-col p-4">
-        <div class="mx-auto mb-3 h-[5px] w-11 rounded-full bg-[#cfe0d7] sm:hidden" aria-hidden="true"></div>
+        <div class="mx-auto mb-3 h-[5px] w-11 rounded-full bg-[#cfe0d7] lg:hidden" aria-hidden="true"></div>
 
         <div class="flex items-center justify-between gap-3">
             <h2 class="flex items-center gap-2 text-[18px] font-extrabold text-[#00382a]">

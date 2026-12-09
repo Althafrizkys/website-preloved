@@ -8,12 +8,12 @@ document.addEventListener('DOMContentLoaded', () => {
         dialogs[0].showModal();
     }
 
-    // Desktop: popup diletakkan tepat di bawah tombol lonceng. HP: lembar dari bawah (diatur CSS).
+    // Layar lebar (≥1024px, saat lonceng tampil di navbar): popup di bawah lonceng. HP/tablet: lembar dari bawah (diatur CSS).
     const placeDialog = (dialog, trigger) => {
         const rect = trigger?.getBoundingClientRect();
         const visible = rect && rect.width > 0 && rect.height > 0;
 
-        if (window.innerWidth < 640 || !visible) {
+        if (window.innerWidth < 1024 || !visible) {
             dialog.style.removeProperty('top');
             dialog.style.removeProperty('left');
             dialog.style.removeProperty('bottom');
