@@ -40,7 +40,7 @@
 
             <div class="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-6">
                 {{-- Galeri foto --}}
-                <section class="min-w-0" aria-label="Foto barang">
+                <section class="min-w-0 lg:col-start-1 lg:row-start-1" aria-label="Foto barang">
                     <div class="relative overflow-hidden rounded-[24px] bg-[#dcefe6] sm:rounded-[28px]">
                         @if ($cover)
                             <img data-gallery-main src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover->media_url) }}" alt="{{ $product->product_name }}" class="aspect-square max-h-[560px] w-full object-contain">
@@ -83,7 +83,7 @@
                     @endforeach
                 </section>
 
-                <aside class="flex min-w-0 flex-col gap-4" aria-labelledby="product-title">
+                <aside class="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-labelledby="product-title">
                     {{-- Kartu beli --}}
                     <div class="rounded-[24px] border border-[#e1ece6] bg-white p-5 shadow-[0_10px_28px_rgba(0,47,35,0.06)] sm:rounded-[28px] sm:p-6">
                         <h1 id="product-title" class="text-[22px] leading-tight font-extrabold tracking-[-0.02em] sm:text-[26px]">{{ $product->product_name }}</h1>
@@ -222,30 +222,31 @@
                         </div>
                     </section>
                 </aside>
-            </div>
 
-            {{-- Deskripsi dan detail kondisi --}}
-            <div class="mt-6 grid gap-4 lg:gap-6 {{ $product->usage_period || $product->defects ? 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]' : '' }}">
-                <section class="rounded-[24px] border border-[#e1ece6] bg-white p-5 sm:rounded-[28px] sm:p-6" aria-labelledby="description-title">
-                    <h2 id="description-title" class="text-[19px] font-extrabold text-[#00382a] sm:text-[20px]">Deskripsi Produk</h2>
-                    <p class="mt-2.5 max-w-[760px] whitespace-pre-line text-[15px] leading-[1.75] text-[#3f5249]">{{ $product->description }}</p>
-                </section>
-                @if ($product->usage_period || $product->defects)
-                    <div class="flex flex-col gap-2.5">
-                        @if ($product->usage_period)
-                            <div class="rounded-[22px] bg-[#dcefe6] px-5 py-4">
-                                <p class="text-[13px] font-bold text-[#00523f]">Lama pemakaian</p>
-                                <p class="mt-1 text-[15px] font-semibold">{{ $product->usage_period }}</p>
-                            </div>
-                        @endif
-                        @if ($product->defects)
-                            <div class="rounded-[22px] bg-[#fff3e6] px-5 py-4">
-                                <p class="text-[13px] font-bold text-[#8a4b0f]">Kekurangan</p>
-                                <p class="mt-1 text-[15px] font-semibold">{{ $product->defects }}</p>
-                            </div>
-                        @endif
-                    </div>
-                @endif
+                {{-- Deskripsi dan detail kondisi: di bawah foto (desktop), setelah kartu beli (HP) --}}
+                @php
+                    $details = array_filter([
+                        ['Ukuran', $product->size, 'bg-[#dcefe6]', 'text-[#00523f]'],
+                        ['Lama pemakaian', $product->usage_period, 'bg-[#dcefe6]', 'text-[#00523f]'],
+                        ['Kekurangan', $product->defects, 'bg-[#fff3e6]', 'text-[#8a4b0f]'],
+                    ], fn ($row) => filled($row[1]));
+                @endphp
+                <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-2">
+                    <section class="rounded-[24px] border border-[#e1ece6] bg-white p-5 sm:rounded-[28px] sm:p-6" aria-labelledby="description-title">
+                        <h2 id="description-title" class="text-[19px] font-extrabold text-[#00382a] sm:text-[20px]">Deskripsi Produk</h2>
+                        <p class="mt-2.5 whitespace-pre-line text-[15px] leading-[1.75] text-[#3f5249]">{{ $product->description }}</p>
+                    </section>
+                    @if ($details)
+                        <dl class="grid gap-2.5 {{ match (count($details)) { 3 => 'sm:grid-cols-3', 2 => 'sm:grid-cols-2', default => '' } }}">
+                            @foreach ($details as [$label, $value, $bg, $fg])
+                                <div class="rounded-[22px] {{ $bg }} px-5 py-4">
+                                    <dt class="text-[13px] font-bold {{ $fg }}">{{ $label }}</dt>
+                                    <dd class="mt-1 text-[15px] font-semibold break-words">{{ $value }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    @endif
+                </div>
             </div>
 
             {{-- Barang lain di kategori yang sama --}}

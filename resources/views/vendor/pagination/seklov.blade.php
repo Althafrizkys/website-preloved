@@ -7,13 +7,7 @@
         $page = 'inline-flex size-11 items-center justify-center rounded-full text-[15px] font-bold transition';
     @endphp
 
-    <nav role="navigation" aria-label="Navigasi halaman" class="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-        <p class="text-[14px] text-[#5b6770]">
-            Menampilkan
-            <span class="font-bold text-[#1f2933]">{{ $paginator->firstItem() }}–{{ $paginator->lastItem() }}</span>
-            dari
-            <span class="font-bold text-[#1f2933]">{{ $paginator->total() }}</span>
-        </p>
+    <nav role="navigation" aria-label="Navigasi halaman" class="flex flex-col items-center gap-3">
 
         <div class="flex items-center gap-1.5 rounded-full bg-[#e4eee9] p-1.5">
             {{-- Sebelumnya --}}
@@ -62,5 +56,11 @@
                 </span>
             @endif
         </div>
+        <p class="text-[13px] text-[#5b6770]">
+            Menampilkan
+            <span class="font-bold text-[#1f2933]">{{ $paginator->firstItem() }}–{{ $paginator->lastItem() }}</span>
+            dari
+            <span class="font-bold text-[#1f2933]">{{ $paginator->total() }}</span>
+        </p>
     </nav>
 @endif
