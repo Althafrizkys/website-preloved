@@ -5,16 +5,18 @@
     $isActive = $active && (int) $active->conversation_id === (int) $conversation->conversation_id;
 @endphp
 <a href="{{ route('chat.show', array_filter(['conversation' => $conversation, 'filter' => $filter !== 'semua' ? $filter : null, 'q' => $search !== '' ? $search : null])) }}"
-   class="block rounded-[12px] border p-3 transition {{ $isActive ? 'border-[#bcdcd2] bg-[#eef7f4]' : 'border-transparent hover:bg-[#f7f9fa]' }}">
-    <div class="flex items-center gap-3">
-        @include('chat._avatar', ['user' => $other, 'size' => 'size-10'])
-        <div class="min-w-0 flex-1">
-            <p class="truncate text-[13px] font-semibold text-[#263746]">{{ $other?->name ?? 'Pengguna' }}</p>
-            <p class="truncate text-[11px] font-medium text-[#236a5a]">{{ $conversation->product?->product_name ?? $conversation->wishlistRequest?->item_name ?? 'Percakapan' }}</p>
+   class="flex gap-3 rounded-[20px] p-3 transition {{ $isActive ? 'bg-[#dcefe6]' : 'hover:bg-[#f3f8f5]' }}">
+    @include('chat._avatar', ['user' => $other, 'size' => 'size-11'])
+    <div class="min-w-0 flex-1">
+        <div class="flex items-baseline justify-between gap-2">
+            <p class="truncate text-[14px] font-bold text-[#1f2933]">{{ $other?->name ?? 'Pengguna' }}</p>
+            @if ($last)
+                <p class="shrink-0 text-[12px] text-[#6b7a82]">{{ $last->sent_at?->format('H.i') }}</p>
+            @endif
         </div>
-    </div>
-    <div class="mt-2 flex items-end justify-between gap-2">
-        <p class="truncate text-[11px] text-[#718096]">
+        <p class="truncate text-[12px] font-semibold text-[#00523f]">{{ $conversation->product?->product_name ?? $conversation->wishlistRequest?->item_name ?? 'Percakapan' }}</p>
+        <div class="mt-0.5 flex items-center justify-between gap-2">
+        <p class="truncate text-[13px] text-[#5b6770]">
             @if ($last)
                 {{ (int) $last->sender_id === (int) $me->user_id ? 'Anda: ' : '' }}{{ $last->message_text }}
             @else
@@ -22,10 +24,8 @@
             @endif
         </p>
         @if (($conversation->unread_count ?? 0) > 0 && ! $isActive)
-            <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#00523f] text-[10px] font-bold text-white">{{ $conversation->unread_count > 9 ? '9+' : $conversation->unread_count }}</span>
+            <span class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#00523f] px-1.5 text-[11px] font-extrabold text-white">{{ $conversation->unread_count > 9 ? '9+' : $conversation->unread_count }}</span>
         @endif
+        </div>
     </div>
-    @if ($last)
-        <p class="mt-1 text-[10px] text-[#87929e]">{{ $last->sent_at?->format('H.i') }}</p>
-    @endif
 </a>
