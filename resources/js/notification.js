@@ -8,13 +8,45 @@ document.addEventListener('DOMContentLoaded', () => {
         dialogs[0].showModal();
     }
 
+    // Desktop: popup diletakkan tepat di bawah tombol lonceng. HP: lembar dari bawah (diatur CSS).
+    const placeDialog = (dialog, trigger) => {
+        const rect = trigger?.getBoundingClientRect();
+        const visible = rect && rect.width > 0 && rect.height > 0;
+
+        if (window.innerWidth < 640 || !visible) {
+            dialog.style.removeProperty('top');
+            dialog.style.removeProperty('left');
+            dialog.style.removeProperty('bottom');
+            return;
+        }
+
+        const width = dialog.offsetWidth || 400;
+        const left = Math.min(
+            Math.max(16, rect.left + rect.width / 2 - width + 72),
+            window.innerWidth - width - 16,
+        );
+        dialog.style.top = `${Math.round(rect.bottom + 12)}px`;
+        dialog.style.left = `${Math.round(left)}px`;
+        dialog.style.bottom = 'auto';
+    };
+
     triggers.forEach((trigger) => {
         trigger.addEventListener('click', () => {
             dialogs.forEach((dialog) => {
                 if (!dialog.open) {
                     dialog.showModal();
                 }
+                placeDialog(dialog, trigger);
             });
+        });
+    });
+
+    window.addEventListener('resize', () => {
+        dialogs.forEach((dialog) => {
+            if (dialog.open) {
+                const trigger = [...triggers].find((t) => t.getBoundingClientRect().width > 0);
+                placeDialog(dialog, trigger);
+            }
         });
     });
 

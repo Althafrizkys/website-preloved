@@ -1,101 +1,59 @@
+@php
+    $tabActive = 'flex h-9 flex-1 cursor-pointer items-center justify-center rounded-full bg-white text-[13px] font-bold text-[#00523f] shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition';
+    $tabInactive = 'flex h-9 flex-1 cursor-pointer items-center justify-center rounded-full text-[13px] font-bold text-[#3f5249] transition hover:text-[#00523f]';
+    $roleChip = 'flex h-8 cursor-pointer items-center rounded-full bg-[#e4eee9] px-3.5 text-[12px] font-bold text-[#1f2933] transition peer-checked:bg-[#00523f] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#00523f]/40';
+    $unread = $notifications->where('is_read', false)->count();
+@endphp
+
+{{-- Popup notifikasi navbar. Desktop: dropdown di bawah lonceng (diposisikan notification.js). HP: lembar dari bawah. --}}
 <dialog
     data-notification-dialog
     aria-label="Pusat Notifikasi"
-    class="fixed inset-0 m-auto max-h-[92vh] w-[94vw] max-w-[480px] overflow-hidden rounded-[24px] bg-white p-0 text-[#202b3d] shadow-[0_25px_70px_rgba(25,40,52,0.25)] backdrop:bg-[#202b3d]/45 border-0"
+    class="m-0 mt-auto max-h-[85vh] w-full max-w-none overflow-hidden rounded-t-[28px] border-0 bg-white p-0 text-[#1f2933] shadow-[0_-12px_40px_rgba(0,47,35,0.25)] backdrop:bg-[#002f23]/45 sm:mt-0 sm:max-h-[min(640px,calc(100vh-110px))] sm:w-[400px] sm:rounded-[26px] sm:border sm:border-[#e1ece6] sm:shadow-[0_24px_60px_rgba(0,47,35,0.3)] sm:backdrop:bg-[#002f23]/15"
 >
-    <div class="max-h-[92vh] overflow-y-auto overscroll-contain p-5 sm:p-6">
-        {{-- Header: Judul & Tombol Tutup X --}}
-        <div class="flex items-center justify-between">
-            <h2 class="font-['Poppins'] text-[20px] font-semibold tracking-[-0.02em] text-[#00523f]">Pusat Notifikasi</h2>
-            <button
-                type="button"
-                data-notification-close
-                aria-label="Tutup notifikasi"
-                class="flex size-11 shrink-0 items-center justify-center rounded-full text-[#00523f] transition hover:bg-[#edf7f4]"
-            >
-                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 6 6 18M6 6l12 12"/>
-                </svg>
-            </button>
-        </div>
+    <div class="flex max-h-[inherit] flex-col p-4">
+        <div class="mx-auto mb-3 h-[5px] w-11 rounded-full bg-[#cfe0d7] sm:hidden" aria-hidden="true"></div>
 
-        {{-- Filter Tabs (Semua / Belum dibaca) --}}
-        <div class="mt-4 flex rounded-full bg-[#f0f2f1] p-1 text-[14px] font-medium text-[#5c6f68]">
-            <button
-                type="button"
-                data-notification-tab="semua"
-                class="min-h-11 flex-1 rounded-full py-1.5 text-center font-semibold bg-white text-[#00523f] shadow-sm transition"
-            >
-                Semua
-            </button>
-            <button
-                type="button"
-                data-notification-tab="belum_dibaca"
-                class="min-h-11 flex-1 rounded-full py-1.5 text-center font-medium text-[#5c6f68] hover:text-[#00523f] transition"
-            >
-                Belum dibaca
-            </button>
-        </div>
-
-        {{-- Filter Role (Radio Penjual & Pembeli) --}}
-        <div class="mt-3.5 flex flex-wrap items-center gap-3 text-[14px] sm:gap-5">
-            <label class="flex min-h-11 cursor-pointer items-center gap-2 select-none">
-                <input
-                    type="radio"
-                    name="modal_notification_role"
-                    value="penjual"
-                    checked
-                    data-notification-role-radio
-                    class="sr-only peer"
-                >
-                <span class="flex size-4 items-center justify-center rounded-full border-2 border-[#00523f] peer-checked:border-[#00523f] transition">
-                    <span data-radio-dot="penjual" class="size-2 rounded-full bg-[#00523f] transition"></span>
-                </span>
-                <span data-radio-label="penjual" class="font-semibold text-[#00523f] transition">Penjual</span>
-            </label>
-
-            <label class="flex min-h-11 cursor-pointer items-center gap-2 select-none">
-                <input
-                    type="radio"
-                    name="modal_notification_role"
-                    value="pembeli"
-                    data-notification-role-radio
-                    class="sr-only peer"
-                >
-                <span class="flex size-4 items-center justify-center rounded-full border-2 border-[#cbd5e1] peer-checked:border-[#00523f] transition">
-                    <span data-radio-dot="pembeli" class="size-2 rounded-full bg-transparent transition"></span>
-                </span>
-                <span data-radio-label="pembeli" class="text-[#526170] transition">Pembeli</span>
-            </label>
-        </div>
-
-        {{-- Daftar Notifikasi --}}
-        <div data-notification-list class="mt-4 max-h-[50vh] space-y-2.5 overflow-y-auto pr-0.5">
-            @forelse ($notifications as $notification)
-                @include('notifications._item', ['notification' => $notification])
-            @empty
-                <div data-notification-empty-initial class="rounded-[12px] bg-[#f8faf9] py-10 text-center text-[13px] text-[#718096]">
-                    Belum ada notifikasi saat ini.
-                </div>
-            @endforelse
-
-            <div data-notification-empty class="hidden rounded-[12px] bg-[#f8faf9] py-10 text-center text-[13px] text-[#718096]">
-                Tidak ada notifikasi yang sesuai.
+        <div class="flex items-center justify-between gap-3">
+            <h2 class="flex items-center gap-2 text-[18px] font-extrabold text-[#00382a]">
+                Notifikasi
+                <span data-notification-badge class="{{ $unread > 0 ? '' : 'hidden ' }}rounded-full bg-[#dcefe6] px-2 py-0.5 text-[12px] font-extrabold text-[#00523f]">{{ $unread > 9 ? '9+' : $unread }}</span>
+            </h2>
+            <div class="flex items-center gap-1">
+                <button type="button" data-mark-all-read class="h-9 cursor-pointer rounded-full px-3 text-[13px] font-bold text-[#00523f] transition hover:bg-[#e4eee9]">Tandai dibaca</button>
+                <button type="button" data-notification-close aria-label="Tutup notifikasi" class="flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#e4eee9] text-[#00523f] transition hover:bg-[#d6e6de]">
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
             </div>
         </div>
 
-        {{-- Opsi Tandai Semua Dibaca --}}
-        <div class="mt-3 flex items-center justify-between border-t border-[#edf0ee] pt-3 text-[11px] text-[#718096]">
-            <a href="{{ route('notifications.index') }}" class="inline-flex min-h-11 items-center font-medium text-[#00523f] hover:underline">
-                Buka Halaman Penuh →
-            </a>
-            <button
-                type="button"
-                data-mark-all-read
-                class="min-h-11 font-medium text-[#00523f] hover:underline"
-            >
-                Tandai semua dibaca
-            </button>
+        <div class="mt-3 flex rounded-full bg-[#e4eee9] p-1" role="tablist" aria-label="Status notifikasi">
+            <button type="button" data-notification-tab="semua" data-active-class="{{ $tabActive }}" data-inactive-class="{{ $tabInactive }}" class="{{ $tabActive }}">Semua</button>
+            <button type="button" data-notification-tab="belum_dibaca" data-active-class="{{ $tabActive }}" data-inactive-class="{{ $tabInactive }}" class="{{ $tabInactive }}">Belum dibaca</button>
         </div>
+
+        <fieldset class="mt-2.5 flex gap-1.5">
+            <legend class="sr-only">Tampilkan notifikasi sebagai</legend>
+            <label class="cursor-pointer">
+                <input type="radio" name="modal_notification_role" value="penjual" checked data-notification-role-radio class="peer sr-only">
+                <span class="{{ $roleChip }}">Sebagai penjual</span>
+            </label>
+            <label class="cursor-pointer">
+                <input type="radio" name="modal_notification_role" value="pembeli" data-notification-role-radio class="peer sr-only">
+                <span class="{{ $roleChip }}">Sebagai pembeli</span>
+            </label>
+        </fieldset>
+
+        <div data-notification-list class="-mx-1 mt-3 min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain px-1">
+            @forelse ($notifications as $notification)
+                @include('notifications._item', ['notification' => $notification])
+            @empty
+                <p data-notification-empty-initial class="rounded-[18px] bg-[#f3f8f5] py-9 text-center text-[14px] text-[#5b6770]">Belum ada notifikasi.</p>
+            @endforelse
+
+            <p data-notification-empty class="hidden rounded-[18px] bg-[#f3f8f5] py-9 text-center text-[14px] text-[#5b6770]">Tidak ada notifikasi yang sesuai.</p>
+        </div>
+
+        <a href="{{ route('notifications.index') }}" class="mt-3 flex h-11 shrink-0 items-center justify-center rounded-full bg-[#e4eee9] text-[14px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">Lihat semua notifikasi</a>
     </div>
 </dialog>

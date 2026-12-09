@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const openDialog = async (url) => {
-        content.innerHTML = '<div class="rounded-[24px] bg-white p-8 text-center text-[14px] text-[#718096]">Memuat formulir nego...</div>';
+        content.innerHTML = '<div class="bg-white p-8 text-center text-[14px] text-[#5b6770]">Memuat formulir nego...</div>';
         if (!dialog.open) {
             dialog.showModal();
         }
@@ -22,11 +22,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? 'Kamu tidak memiliki akses untuk menawar barang ini.'
                 : 'Formulir nego gagal dimuat. Silakan coba lagi.';
             content.innerHTML = `
-                <div class="rounded-[24px] bg-white p-8 text-center">
-                    <p class="text-[14px] text-[#a33c3c]">${message}</p>
+                <div class="bg-white p-8 text-center">
+                    <p class="text-[14px] font-medium text-[#a12b2b]">${message}</p>
                     <div class="mt-5 flex justify-center gap-2">
-                        <button type="button" data-nego-retry class="rounded-[8px] bg-[#00523f] px-4 py-2 text-[12px] font-semibold text-white">Coba lagi</button>
-                        <button type="button" data-nego-close class="rounded-[8px] border border-[#dce3e6] px-4 py-2 text-[12px] font-semibold text-[#526170]">Tutup</button>
+                        <button type="button" data-nego-retry class="h-10 cursor-pointer rounded-full bg-[#00523f] px-5 text-[14px] font-bold text-white">Coba lagi</button>
+                        <button type="button" data-nego-close class="h-10 cursor-pointer rounded-full bg-[#e4eee9] px-5 text-[14px] font-bold text-[#00523f]">Tutup</button>
                     </div>
                 </div>
             `;
@@ -83,6 +83,16 @@ document.addEventListener('DOMContentLoaded', () => {
             Math.round(basePrice * (100 - discount) / 100),
         ));
         priceInput.dispatchEvent(new Event('input', { bubbles: true }));
+        dialog.querySelectorAll('[data-offer-discount]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button === discountButton));
+        });
+    });
+
+    // Ketik manual: lepas tanda tombol potongan yang aktif.
+    dialog.addEventListener('input', (event) => {
+        if (event.isTrusted && event.target instanceof Element && event.target.matches('[data-offer-price]')) {
+            dialog.querySelectorAll('[data-offer-discount]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
+        }
     });
 
     if (dialog.dataset.negoAutoOpen === 'true') {
