@@ -7,7 +7,7 @@
         <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
+    <body class="flex min-h-screen flex-col bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
         <header class="px-4 pt-4 sm:px-6 sm:pt-6">
             <x-navbar />
         </header>
@@ -19,7 +19,7 @@
             $segment = 'flex h-9 cursor-pointer items-center rounded-full px-4 text-[13px] font-bold text-[#3f5249] transition has-[:checked]:bg-white has-[:checked]:text-[#00382a] has-[:checked]:shadow-[0_2px_6px_rgba(0,47,35,0.12)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#00523f]';
         @endphp
 
-        <main class="mx-auto max-w-[900px] px-4 pt-6 pb-16 sm:px-6" data-notification-page>
+        <main class="mx-auto w-full flex-1 max-w-[900px] px-4 pt-6 pb-16 sm:px-6" data-notification-page>
             <nav class="flex items-center gap-2 text-[13px] text-[#5b6770] sm:text-[14px]" aria-label="Breadcrumb">
                 <a href="{{ route('home') }}" class="font-medium text-[#00523f] hover:underline">Beranda</a>
                 <span aria-hidden="true">›</span>
