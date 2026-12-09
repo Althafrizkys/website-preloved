@@ -11,6 +11,8 @@ return [
     ],
 
     'products' => [
+        // Satuan untuk kolom "Lama pemakaian" di form jual barang.
+        'usage_units' => ['hari', 'minggu', 'bulan', 'tahun'],
         'name_max' => 120,
         'price_min' => 1000,
         'price_max' => 99999999,

@@ -17,6 +17,15 @@ class StoreProductRequest extends FormRequest
             $data['price'] = str_replace(['.', ' '], '', trim($price));
         }
 
+        // Lama pemakaian diisi dari angka + satuan, lalu disimpan sebagai "6 bulan".
+        if (array_key_exists('usage_period_amount', $data) || array_key_exists('usage_period_unit', $data)) {
+            $amount = trim((string) ($data['usage_period_amount'] ?? ''));
+            $unit = trim((string) ($data['usage_period_unit'] ?? ''));
+            $data['usage_period'] = $amount !== '' && in_array($unit, config('seklov.products.usage_units'), true)
+                ? ((int) $amount).' '.$unit
+                : null;
+        }
+
         return $data;
     }
 
@@ -41,6 +50,8 @@ class StoreProductRequest extends FormRequest
             'is_negotiable' => ['required', 'boolean'],
             'size' => ['nullable', 'string', 'max:100'],
             'usage_period' => ['nullable', 'string', 'max:100'],
+            'usage_period_amount' => ['nullable', 'integer', 'min:1', 'max:99'],
+            'usage_period_unit' => ['nullable', 'required_with:usage_period_amount', Rule::in(config('seklov.products.usage_units'))],
             'defects' => ['nullable', 'string', 'max:2000'],
             'description' => [
                 'required',
@@ -85,6 +96,11 @@ class StoreProductRequest extends FormRequest
             'is_negotiable.boolean' => 'Pilihan nego tidak valid.',
             'size.max' => 'Ukuran maksimal :max karakter.',
             'usage_period.max' => 'Lama pemakaian maksimal :max karakter.',
+            'usage_period_amount.integer' => 'Lama pemakaian harus berupa angka.',
+            'usage_period_amount.min' => 'Lama pemakaian minimal 1.',
+            'usage_period_amount.max' => 'Lama pemakaian maksimal 99.',
+            'usage_period_unit.required_with' => 'Pilih satuan: hari, minggu, bulan, atau tahun.',
+            'usage_period_unit.in' => 'Satuan lama pemakaian tidak valid.',
             'defects.required_if' => 'Jelaskan kekurangan barang ini.',
             'defects.max' => 'Keterangan kekurangan maksimal :max karakter.',
             'description.required' => 'Deskripsi barang wajib diisi.',

@@ -173,9 +173,32 @@
             @enderror
         </div>
         <div>
-            <label for="usage_period" class="text-[14px] font-bold text-[#1f2933]">Lama pemakaian <span class="font-semibold text-[#6b7a82]">(opsional)</span></label>
-            <input id="usage_period" name="usage_period" type="text" value="{{ old('usage_period', $product?->usage_period) }}" placeholder="Contoh: 6 bulan" class="mt-2 block h-12 w-full rounded-full border-2 bg-[#e4eee9] {{ $errors->has('usage_period') ? $invalidFieldClass : $validFieldClass }} px-5 text-[15px] outline-none focus:bg-white focus:ring-0" @if ($errors->has('usage_period')) aria-invalid="true" @endif>
-            <p class="mt-1 text-[12px] text-[#5b6770]">Ceritakan berapa lama barang telah digunakan.</p>
+            @php
+                $usageRaw = (string) ($product?->usage_period ?? '');
+                preg_match('/^\s*(\d+)\s*(hari|minggu|bulan|tahun)?\s*$/iu', $usageRaw, $usageMatch);
+                $usageAmount = old('usage_period_amount', $usageMatch[1] ?? '');
+                $usageUnit = old('usage_period_unit', isset($usageMatch[2]) && $usageMatch[2] !== '' ? strtolower($usageMatch[2]) : 'bulan');
+                $usageError = $errors->has('usage_period') || $errors->has('usage_period_amount') || $errors->has('usage_period_unit');
+            @endphp
+            <label for="usage_period_amount" class="text-[14px] font-bold text-[#1f2933]">Lama pemakaian <span class="font-semibold text-[#6b7a82]">(opsional)</span></label>
+            <div class="mt-2 flex h-12 items-center rounded-full border-2 bg-[#e4eee9] transition focus-within:bg-white {{ $usageError ? 'border-[#dc2626]' : 'border-transparent focus-within:border-[#00523f]' }}">
+                <input id="usage_period_amount" name="usage_period_amount" type="number" inputmode="numeric" min="1" max="99" step="1" value="{{ $usageAmount }}" placeholder="Contoh: 6" class="h-full min-w-0 flex-1 rounded-l-full border-0 bg-transparent pl-5 text-[15px] outline-none focus:ring-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" @if ($usageError) aria-invalid="true" @endif>
+                <label for="usage_period_unit" class="sr-only">Satuan lama pemakaian</label>
+                <select id="usage_period_unit" name="usage_period_unit" class="h-9 shrink-0 cursor-pointer rounded-full border-0 bg-white py-0 pr-8 pl-3.5 text-[14px] font-bold text-[#00523f] shadow-[0_0_0_1px_#cfe0d7] outline-none focus:ring-2 focus:ring-[#00523f]/30 mr-1.5">
+                    @foreach (config('seklov.products.usage_units') as $unit)
+                        <option value="{{ $unit }}" @selected($usageUnit === $unit)>{{ ucfirst($unit) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @if ($usageRaw !== '' && empty($usageMatch))
+                <p class="mt-1 text-[12px] font-semibold text-[#7a5600]">Sebelumnya tertulis "{{ $usageRaw }}". Isi ulang dengan angka dan satuan.</p>
+            @endif
+            <p class="mt-1 text-[12px] text-[#5b6770]">Isi angka lalu pilih hari, minggu, bulan, atau tahun.</p>
+            @foreach (['usage_period_amount', 'usage_period_unit'] as $usageField)
+                @error($usageField)
+                    <p class="mt-1 text-[12px] text-[#a12b2b]">{{ $message }}</p>
+                @enderror
+            @endforeach
             @error('usage_period')
                 <p class="mt-1 text-[12px] text-[#a12b2b]">{{ $message }}</p>
             @enderror
