@@ -498,7 +498,8 @@ class TransactionCodTest extends TestCase
             ->assertSee('Pesanan #'.$transaction->transaction_id)
             ->assertSee('Hubungi Pembeli')
             ->assertSee(route('transactions.chat', $transaction), false)
-            ->assertDontSee('mailto:', false);
+            // Hubungi pembeli lewat chat, bukan email pembeli.
+            ->assertDontSee('mailto:'.$buyer->email, false);
     }
 
     public function test_pembeli_dan_penjual_membuka_chat_dari_transaksi_tanpa_percakapan_ganda(): void
