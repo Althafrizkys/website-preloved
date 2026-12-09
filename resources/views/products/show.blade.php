@@ -210,10 +210,10 @@
             </div>
 
             {{-- Deskripsi dan detail kondisi --}}
-            <div class="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-6">
+            <div class="mt-6 grid gap-4 lg:gap-6 {{ $product->usage_period || $product->defects ? 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]' : '' }}">
                 <section class="rounded-[24px] border border-[#e1ece6] bg-white p-5 sm:rounded-[28px] sm:p-6" aria-labelledby="description-title">
                     <h2 id="description-title" class="text-[19px] font-extrabold text-[#00382a] sm:text-[20px]">Deskripsi Produk</h2>
-                    <p class="mt-2.5 max-w-[680px] whitespace-pre-line text-[15px] leading-[1.75] text-[#3f5249]">{{ $product->description }}</p>
+                    <p class="mt-2.5 max-w-[760px] whitespace-pre-line text-[15px] leading-[1.75] text-[#3f5249]">{{ $product->description }}</p>
                 </section>
                 @if ($product->usage_period || $product->defects)
                     <div class="flex flex-col gap-2.5">
