@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Product extends Model
 {
@@ -60,5 +63,39 @@ class Product extends Model
     public function transactionItems(): HasMany
     {
         return $this->hasMany(TransactionItem::class, 'product_id', 'product_id');
+    }
+
+    public function boosts(): HasMany
+    {
+        return $this->hasMany(ProductBoost::class, 'product_id', 'product_id');
+    }
+
+    /** Boost yang masih berjalan (paling lama berakhir). */
+    public function activeBoost(): HasOne
+    {
+        return $this->hasOne(ProductBoost::class, 'product_id', 'product_id')
+            ->where('ends_at', '>', now())
+            ->orderByDesc('ends_at');
+    }
+
+    public function favoritedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'product_favorites', 'product_id', 'user_id')
+            ->withTimestamps();
+    }
+
+    /** Tandai barang yang sedang di-boost (atribut is_boosted). */
+    public function scopeWithBoostFlag(Builder $query): Builder
+    {
+        return $query->withExists(['boosts as is_boosted' => fn ($q) => $q->where('ends_at', '>', now())]);
+    }
+
+    /** Barang yang sedang di-boost tampil paling atas. */
+    public function scopeBoostedFirst(Builder $query): Builder
+    {
+        return $query->orderByRaw(
+            'exists (select 1 from product_boosts where product_boosts.product_id = products.product_id and product_boosts.ends_at > ?) desc',
+            [now()]
+        );
     }
 }

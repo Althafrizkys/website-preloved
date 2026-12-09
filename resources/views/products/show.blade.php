@@ -96,9 +96,20 @@
                             @if ($product->status !== 'tersedia')
                                 <span class="rounded-full bg-[#fdecec] px-3 py-1.5 text-[#9b3434]">{{ ucfirst($product->status) }}</span>
                             @endif
-                            <button type="button" disabled aria-label="Favorit segera hadir" title="Favorit segera hadir" class="ml-auto flex size-10 cursor-not-allowed items-center justify-center rounded-full bg-[#f3f8f5] text-[#6b7a82]">
-                                <svg class="size-[19px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.3 4.3 0 0 1 12 6.7a4.3 4.3 0 0 1 8.8 2.1Z" stroke="currentColor" stroke-width="1.7"/></svg>
-                            </button>
+                            @auth
+                                <form method="POST" action="{{ route('products.favorite', $product) }}" class="ml-auto" data-favorite-form>
+                                    @csrf
+                                    <button type="submit" aria-pressed="{{ $isFavorited ? 'true' : 'false' }}" aria-label="{{ $isFavorited ? 'Hapus dari favorit' : 'Simpan ke favorit' }}" title="{{ $isFavorited ? 'Hapus dari favorit' : 'Simpan ke favorit' }}" class="group/fav flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 transition aria-pressed:bg-[#fdecec] aria-pressed:text-[#d6455d] {{ $isFavorited ? '' : 'bg-[#f3f8f5] text-[#5b6770] hover:text-[#d6455d]' }}">
+                                        <svg class="size-[19px] group-aria-pressed/fav:fill-current" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.3 4.3 0 0 1 12 6.7a4.3 4.3 0 0 1 8.8 2.1Z" stroke="currentColor" stroke-width="1.7"/></svg>
+                                        <span data-favorite-count class="text-[13px] font-bold">{{ $favoriteCount }}</span>
+                                    </button>
+                                </form>
+                            @else
+                                <a href="{{ route('login') }}" aria-label="Masuk untuk menyimpan ke favorit" title="Masuk untuk menyimpan ke favorit" class="ml-auto flex h-10 items-center gap-1.5 rounded-full bg-[#f3f8f5] px-3 text-[#5b6770] transition hover:text-[#d6455d]">
+                                    <svg class="size-[19px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.3 4.3 0 0 1 12 6.7a4.3 4.3 0 0 1 8.8 2.1Z" stroke="currentColor" stroke-width="1.7"/></svg>
+                                    <span class="text-[13px] font-bold">{{ $favoriteCount }}</span>
+                                </a>
+                            @endauth
                         </div>
 
                         <div class="mt-5 border-t border-[#e1ece6] pt-5">
@@ -157,6 +168,10 @@
                             @endguest
                         </div>
                     </div>
+
+                    @if (auth()->check() && (int) auth()->id() === (int) $product->seller_id && $product->status === 'tersedia')
+                        <x-boost-row :product="$product" class="border border-[#e1ece6]" />
+                    @endif
 
                     {{-- Kartu penjual --}}
                     <section class="rounded-[24px] border border-[#e1ece6] bg-white p-5 sm:rounded-[28px]" aria-label="Informasi penjual">

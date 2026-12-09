@@ -1,6 +1,6 @@
 @props(['product'])
 
-<a href="{{ route('products.show', $product) }}" class="group flex h-full flex-col rounded-[24px] border border-[#e1ece6] bg-white p-2 font-jakarta text-[#1f2933] shadow-[0_6px_18px_rgba(0,47,35,0.05)] transition hover:border-[#00523f]/30 hover:shadow-[0_12px_28px_rgba(0,47,35,0.10)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#0b8f6c] sm:p-2.5">
+<a href="{{ route('products.show', $product) }}" class="group flex h-full flex-col rounded-[24px] border {{ ($product->is_boosted ?? false) ? 'border-[#f0d98a] ring-1 ring-[#f5c842]/40' : 'border-[#e1ece6]' }} bg-white p-2 font-jakarta text-[#1f2933] shadow-[0_6px_18px_rgba(0,47,35,0.05)] transition hover:border-[#00523f]/30 hover:shadow-[0_12px_28px_rgba(0,47,35,0.10)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#0b8f6c] sm:p-2.5">
     <div class="relative aspect-[4/3] overflow-hidden rounded-[16px] bg-[#e4eee9] sm:rounded-[18px]">
         @if ($product->media->isNotEmpty())
             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->media->first()->media_url) }}" alt="{{ $product->product_name }}" loading="lazy" class="size-full object-cover transition duration-300 group-hover:scale-[1.03]">
@@ -12,6 +12,12 @@
                     <path d="m10 33 9-9 6 6 4-4 9 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>
                 </svg>
             </div>
+        @endif
+        @if ($product->is_boosted ?? false)
+            <span class="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-[#f5c842] px-2.5 py-1 text-[11px] font-extrabold text-[#4a3500] shadow-[0_4px_10px_rgba(74,53,0,0.18)] sm:top-2.5 sm:right-2.5 sm:text-[12px]">
+                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+                Boost
+            </span>
         @endif
         @if ($product->condition)
             <span class="absolute left-2 top-2 rounded-full bg-white/92 px-2.5 py-1 text-[11px] font-bold text-[#00382a] sm:left-2.5 sm:top-2.5 sm:text-[12px]">{{ $product->condition }}</span>

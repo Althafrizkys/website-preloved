@@ -64,11 +64,17 @@ class ProductController extends Controller
                 'category',
                 'seller:user_id,name,campus',
             ])
+            ->withBoostFlag()
+            ->boostedFirst()
             ->latest('created_at')
             ->limit(4)
             ->get();
 
-        return view('products.show', compact('product', 'relatedProducts'));
+        $product->load('activeBoost');
+        $isFavorited = (bool) request()->user()?->favoriteProducts()->whereKey($product->product_id)->exists();
+        $favoriteCount = $product->favoritedBy()->count();
+
+        return view('products.show', compact('product', 'relatedProducts', 'isFavorited', 'favoriteCount'));
     }
 
     public function edit(Product $product): View

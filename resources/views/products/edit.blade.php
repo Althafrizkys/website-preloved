@@ -26,6 +26,9 @@
             <section class="rounded-[24px] border border-[#e1ece6] bg-white p-5 sm:rounded-[28px] sm:p-6" aria-labelledby="manage-post-title">
                 <h3 id="manage-post-title" class="text-[18px] font-extrabold text-[#00382a]">Kelola postingan</h3>
                 <p class="mt-1 text-[13px] text-[#5b6770]">Tandai terjual bila barang sudah laku di luar Seklov, atau hapus postingan ini.</p>
+                @if ($product->status === 'tersedia')
+                    <x-boost-row :product="$product" class="mt-4" />
+                @endif
                 <div class="mt-4 flex flex-wrap gap-3">
                     @if ($product->status === 'tersedia')
                         <form method="POST" action="{{ route('products.status', $product) }}">
