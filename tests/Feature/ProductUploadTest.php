@@ -68,6 +68,7 @@ class ProductUploadTest extends TestCase
         $this->assertSame('tersedia', $product->status);
         $this->assertSame('1500000.00', $product->price);
         $this->assertSame(3, $product->stock);
+        $this->assertSame('6 bulan', $product->usage_period);
         $this->assertFalse($product->is_negotiable);
         $this->assertCount(3, $product->media);
         $this->assertSame(['foto', 'foto', 'video'], $product->media->pluck('media_type')->all());
@@ -346,6 +347,31 @@ class ProductUploadTest extends TestCase
         ]);
     }
 
+    public function test_lama_pemakaian_wajib_pakai_satuan_dan_kosong_boleh(): void
+    {
+        $seller = $this->createUser();
+        $category = Category::create(['category_name' => 'Fashion']);
+
+        $this->actingAs($seller)
+            ->from(route('products.create'))
+            ->post(route('products.store'), array_merge($this->validProductData($category), [
+                'usage_period_amount' => '3',
+                'usage_period_unit' => 'abad',
+                'photos' => [$this->fakeImage('foto.jpg')],
+            ]))
+            ->assertSessionHasErrors('usage_period_unit');
+
+        $this->actingAs($seller)
+            ->post(route('products.store'), array_merge($this->validProductData($category), [
+                'usage_period_amount' => '',
+                'usage_period_unit' => 'bulan',
+                'photos' => [$this->fakeImage('foto.jpg')],
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull(Product::firstOrFail()->usage_period);
+    }
+
     private function fakeImage(string $filename, int $paddingBytes = 0): UploadedFile
     {
         $content = file_get_contents(base_path('docs/figma/home.jpeg'));
@@ -373,7 +399,8 @@ class ProductUploadTest extends TestCase
             'stock_original' => '1',
             'is_negotiable' => '0',
             'size' => 'M',
-            'usage_period' => '6 bulan',
+            'usage_period_amount' => '6',
+            'usage_period_unit' => 'bulan',
             'defects' => '',
             'description' => 'Jaket kampus masih dalam kondisi baik dan layak digunakan.',
         ];

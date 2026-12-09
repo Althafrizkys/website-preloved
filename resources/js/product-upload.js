@@ -424,7 +424,19 @@ document.addEventListener('DOMContentLoaded', () => {
         bindPreview('[name="condition"]', '[data-live-condition]', 'change');
         bindPreview('[name="description"]', '[data-live-description]', 'input');
         bindPreview('[name="size"]', '[data-live-size]', 'input');
-        bindPreview('[name="usage_period"]', '[data-live-usage_period]', 'input');
+        // Lama pemakaian: angka + satuan (mis. "6 bulan").
+        const usageAmount = form.querySelector('[name="usage_period_amount"]');
+        const usageUnit = form.querySelector('[name="usage_period_unit"]');
+        const usageOutput = document.querySelector('[data-live-usage_period]');
+        if (usageAmount && usageUnit && usageOutput) {
+            const updateUsage = () => {
+                const amount = usageAmount.value.trim();
+                usageOutput.textContent = amount ? `${amount} ${usageUnit.value}` : usageOutput.dataset.emptyText || '';
+            };
+            usageAmount.addEventListener('input', updateUsage);
+            usageUnit.addEventListener('change', updateUsage);
+            updateUsage();
+        }
         bindPreview('[name="defects"]', '[data-live-defects]', 'input');
         bindPreview('[name="stock"]', '[data-live-stock]', 'input', (value) => `Stok tersedia: ${new Intl.NumberFormat('id-ID').format(Number(value))} unit`);
         bindPreview('[name="is_negotiable"]', '[data-live-negotiable]', 'change', (value) => value === '1' ? 'Bisa nego' : 'Harga pas');
