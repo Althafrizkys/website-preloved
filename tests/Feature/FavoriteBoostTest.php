@@ -121,6 +121,26 @@ class FavoriteBoostTest extends TestCase
         $this->get(route('home'))->assertSeeInOrder(['Barang Terbaru', 'Boost Sudah Habis']);
     }
 
+    public function test_modal_boost_hanya_tampil_untuk_pemilik(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $product = $this->createProduct($seller);
+
+        $this->actingAs($seller)
+            ->get(route('products.show', $product))
+            ->assertOk()
+            ->assertSee('data-boost-dialog', false)
+            ->assertSee('Paling laku');
+
+        $this->actingAs($this->createUser('Pembeli'))
+            ->get(route('products.show', $product))
+            ->assertDontSee('data-boost-dialog', false);
+
+        $this->actingAs($seller)
+            ->get(route('products.boost', $product))
+            ->assertRedirect(route('products.show', ['product' => $product, 'boost' => 'open']));
+    }
+
     private function createUser(string $name): User
     {
         return User::forceCreate([

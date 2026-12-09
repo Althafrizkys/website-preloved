@@ -8,20 +8,15 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 
 class BoostController extends Controller
 {
-    public function show(Product $product): View
+    /** Boost sekarang berupa modal di halaman produk; alamat lama diarahkan ke sana. */
+    public function show(Product $product): RedirectResponse
     {
         Gate::authorize('boost', $product);
 
-        $product->load(['activeBoost', 'media' => fn ($q) => $q->where('media_type', 'foto')->orderBy('display_order')->limit(1)]);
-
-        return view('products.boost', [
-            'product' => $product,
-            'packages' => config('seklov.boost.packages'),
-        ]);
+        return redirect()->route('products.show', ['product' => $product, 'boost' => 'open']);
     }
 
     public function store(Request $request, Product $product): RedirectResponse

@@ -1,6 +1,6 @@
 @props(['product'])
 
-<a href="{{ route('products.show', $product) }}" class="group flex h-full flex-col rounded-[24px] border {{ ($product->is_boosted ?? false) ? 'border-[#f0d98a] ring-1 ring-[#f5c842]/40' : 'border-[#e1ece6]' }} bg-white p-2 font-jakarta text-[#1f2933] shadow-[0_6px_18px_rgba(0,47,35,0.05)] transition hover:border-[#00523f]/30 hover:shadow-[0_12px_28px_rgba(0,47,35,0.10)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#0b8f6c] sm:p-2.5">
+<a href="{{ route('products.show', $product) }}" class="group flex h-full flex-col rounded-[24px] {{ ($product->is_boosted ?? false) ? 'border-2 border-transparent [background:linear-gradient(#fff,#fff)_padding-box,linear-gradient(135deg,#f5c842,#0b8f6c)_border-box]' : 'border border-[#e1ece6] bg-white hover:border-[#00523f]/30' }} p-2 font-jakarta text-[#1f2933] shadow-[0_6px_18px_rgba(0,47,35,0.05)] transition hover:shadow-[0_12px_28px_rgba(0,47,35,0.10)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#0b8f6c] sm:p-2.5">
     <div class="relative aspect-[4/3] overflow-hidden rounded-[16px] bg-[#e4eee9] sm:rounded-[18px]">
         @if ($product->media->isNotEmpty())
             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->media->first()->media_url) }}" alt="{{ $product->product_name }}" loading="lazy" class="size-full object-cover transition duration-300 group-hover:scale-[1.03]">
