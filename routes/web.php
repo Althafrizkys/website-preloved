@@ -14,6 +14,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NegotiationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductReportController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\TransactionController;
@@ -65,6 +66,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('/meeting-points/{meetingPoint}', [AdminDashboardController::class, 'destroyMeetingPoint'])
         ->whereNumber('meetingPoint')
         ->name('meeting-points.destroy');
+    Route::patch('/laporan/{product}/selesai', [ProductReportController::class, 'resolve'])
+        ->whereNumber('product')
+        ->name('reports.resolve');
     Route::delete('/products/{product}', [AdminDashboardController::class, 'destroyProduct'])
     ->name('products.destroy');
 
@@ -104,6 +108,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/barang/{product}', [ProductController::class, 'destroy'])
         ->whereNumber('product')
         ->name('products.destroy');
+    Route::post('/barang/{product}/laporkan', [ProductReportController::class, 'store'])
+        ->whereNumber('product')
+        ->middleware('throttle:10,1')
+        ->name('products.report');
     Route::post('/barang/{product}/favorit', [FavoriteController::class, 'toggle'])
         ->whereNumber('product')
         ->name('products.favorite');

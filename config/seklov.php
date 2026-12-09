@@ -10,6 +10,15 @@ return [
         ],
     ],
 
+    // Alasan laporan barang: kunci => [label, penjelasan].
+    'report_reasons' => [
+        'penipuan' => ['Penipuan', 'Penjual minta transfer di luar COD atau barangnya tidak ada.'],
+        'terlarang' => ['Barang terlarang', 'Barang ilegal, berbahaya, palsu, atau jasa joki tugas.'],
+        'info_palsu' => ['Foto atau info palsu', 'Foto bukan milik penjual atau kondisinya tidak sesuai.'],
+        'harga' => ['Harga tidak wajar', 'Harga jauh dari wajar atau menyesatkan.'],
+        'lainnya' => ['Lainnya', 'Jelaskan di catatan.'],
+    ],
+
     'products' => [
         // Satuan untuk kolom "Lama pemakaian" di form jual barang.
         'usage_units' => ['hari', 'minggu', 'bulan', 'tahun'],

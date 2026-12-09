@@ -98,4 +98,9 @@ class Product extends Model
             [now()]
         );
     }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(ProductReport::class, 'product_id', 'product_id');
+    }
 }

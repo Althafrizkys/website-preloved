@@ -37,6 +37,7 @@ class AdminDashboardController extends Controller
             'total_products' => Product::count(),
             'available_products' => Product::where('status', 'tersedia')->count(),
             'pending_transactions' => Transaction::where('transaction_status', 'menunggu')->count(),
+            'pending_reports' => \App\Models\ProductReport::where('status', 'baru')->count(),
             'total_transactions' => Transaction::count(),
         ];
 
@@ -99,8 +100,20 @@ class AdminDashboardController extends Controller
             ->paginate(10, ['*'], 'users_page')
             ->withQueryString();
 
+        // Laporan barang dikelompokkan per barang, yang terbanyak di atas.
+        $reportStatus = $request->query('laporan') === 'selesai' ? 'selesai' : 'baru';
+        $reportGroups = \App\Models\ProductReport::query()
+            ->with(['product.seller', 'product.media' => fn ($q) => $q->where('media_type', 'foto')->orderBy('display_order'), 'reporter'])
+            ->where('status', $reportStatus)
+            ->latest()
+            ->get()
+            ->groupBy('product_id')
+            ->sortByDesc(fn ($reports) => $reports->count());
+
         return view('admin.dashboard', [
             'stats' => $stats,
+            'reportGroups' => $reportGroups,
+            'reportStatus' => $reportStatus,
             'meetingPoints' => $meetingPoints,
             'products' => $products,
             'transactions' => $transactions,
