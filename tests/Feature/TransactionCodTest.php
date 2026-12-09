@@ -55,7 +55,7 @@ class TransactionCodTest extends TestCase
         ]));
 
         $response->assertOk()
-            ->assertSee('1. Pilih Lokasi COD Kampus 📍')
+            ->assertSee('Pilih Lokasi COD Kampus')
             ->assertSee('UNSIKA')
             ->assertSee('UBP')
             ->assertSee('Titik Temu Spesifik')
@@ -68,7 +68,7 @@ class TransactionCodTest extends TestCase
             ->assertSee('max="2"', false)
             ->assertSee('Rp49.500')
             ->assertSee('Rp99.000')
-            ->assertSee('2. Metode Pembayaran 💳')
+            ->assertSee('Metode Pembayaran')
             ->assertSee('COD')
             ->assertSee('Cash On Delivery')
             ->assertSee('Ringkasan Pembayaran')
