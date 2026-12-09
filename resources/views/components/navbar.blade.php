@@ -223,17 +223,13 @@
                         <span class="{{ $drawerIcon }}"><svg class="size-[19px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg></span>
                         <span class="flex-1">Pesan</span>
                     </a>
-                    <button type="button" data-notification-trigger data-mobile-navigation-close aria-label="Buka Pusat Notifikasi" class="{{ $drawerItem }} w-full cursor-pointer text-left">
+                    <button type="button" data-notification-trigger data-mobile-navigation-close aria-label="Buka notifikasi" class="{{ $drawerItem }} w-full cursor-pointer text-left">
                         <span class="{{ $drawerIcon }}"><svg class="size-[19px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg></span>
-                        <span class="flex-1">Pusat Notifikasi</span>
+                        <span class="flex-1">Notifikasi</span>
                         <span data-notification-badge class="{{ ($unreadNotificationCount ?? 0) > 0 ? '' : 'hidden ' }}flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#00523f] px-1.5 text-[11px] font-extrabold text-white">
                             {{ ($unreadNotificationCount ?? 0) > 9 ? '9+' : ($unreadNotificationCount ?? 0) }}
                         </span>
                     </button>
-                    <a href="{{ route('notifications.index') }}" data-mobile-navigation-close class="{{ $drawerItem }}">
-                        <span class="{{ $drawerIcon }}"><svg class="size-[19px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9" stroke="currentColor" stroke-linecap="round" stroke-width="1.9"/></svg></span>
-                        <span class="flex-1">Halaman Notifikasi</span>
-                    </a>
                     @if (auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" data-mobile-navigation-close class="{{ $drawerItem }}">
                             <span class="{{ $drawerIcon }}"><svg class="size-[19px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.9"/></svg></span>
