@@ -255,7 +255,7 @@
                 data-nego-url="{{ route('negotiations.show', $product) }}"
                 data-nego-auto-open="{{ request()->query('nego') === 'open' ? 'true' : 'false' }}"
                 aria-label="Nego harga produk"
-                class="m-auto max-h-[88vh] w-[90vw] max-w-[960px] overflow-y-auto rounded-[24px] bg-transparent p-0 text-[#202b3d] shadow-[0_20px_70px_rgba(25,40,52,0.22)] backdrop:bg-[#202b3d]/35"
+                class="m-0 mt-auto max-h-[90vh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[28px] border-0 bg-white p-0 text-[#1f2933] shadow-[0_-12px_40px_rgba(0,47,35,0.25)] backdrop:bg-[#002f23]/45 sm:m-auto sm:max-h-[88vh] sm:w-[92vw] sm:max-w-[480px] sm:rounded-[30px] sm:shadow-[0_30px_70px_rgba(0,47,35,0.35)]"
             >
                 <div data-nego-dialog-content></div>
             </dialog>
