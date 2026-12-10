@@ -5,7 +5,7 @@
         'produk' => ['Produk', 'Moderasi produk penjual. Hapus produk yang melanggar aturan.'],
         'transaksi' => ['Transaksi', 'Pantau transaksi COD antar mahasiswa beserta titik temu dan statusnya.'],
         'pengguna' => ['Pengguna', 'Atur hak akses admin atau nonaktifkan akun bermasalah.'],
-        'laporan' => ['Laporan', 'Barang yang dilaporkan pengguna, dikelompokkan per barang.'],
+        'laporan' => ['Laporan', 'Laporan barang dan pengguna dari mahasiswa, dikelompokkan supaya mudah ditinjau.'],
     ];
     $bagian = array_key_exists(request('bagian'), $sections) ? request('bagian') : 'ringkasan';
     $sectionUrl = fn (string $key) => route('admin.dashboard', ['bagian' => $key]);
@@ -35,7 +35,11 @@
             default => [$chip('yellow'), 'Menunggu Konfirmasi'],
         };
     };
-    $stats += ['pending_transactions' => 0, 'pending_reports' => 0];
+    $stats += ['pending_transactions' => 0, 'pending_product_reports' => 0, 'pending_user_reports' => 0];
+    $stats['pending_reports'] = $stats['pending_product_reports'] + $stats['pending_user_reports'];
+    $reportKind ??= 'barang';
+    $userReportGroups ??= collect();
+    $reportConversations ??= collect();
     $reportGroups ??= collect();
     $reportStatus ??= 'baru';
     $tiles = [
@@ -449,18 +453,28 @@
             @if ($bagian === 'laporan')
                 <section class="mt-5" aria-labelledby="reports-title">
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <h2 id="reports-title" class="text-[17px] font-extrabold text-[#00382a]">Laporan barang</h2>
-                        <div class="flex gap-1.5 rounded-full bg-[#e4eee9] p-1">
-                            @foreach (['baru' => 'Baru', 'selesai' => 'Selesai'] as $statusKey => $statusLabel)
-                                <a href="{{ route('admin.dashboard', ['bagian' => 'laporan', 'laporan' => $statusKey]) }}" @if ($reportStatus === $statusKey) aria-current="page" @endif
-                                   class="rounded-full px-4 py-2 text-[13px] font-bold transition {{ $reportStatus === $statusKey ? 'bg-[#00523f] text-white' : 'text-[#1f2933] hover:bg-white/60' }}">
-                                    {{ $statusLabel }}@if ($statusKey === 'baru') ({{ $stats['pending_reports'] }})@endif
+                        <div class="flex gap-1.5 rounded-full bg-[#e4eee9] p-1" role="tablist" aria-label="Jenis laporan">
+                            @foreach (['barang' => ['Barang', $stats['pending_product_reports']], 'pengguna' => ['Pengguna', $stats['pending_user_reports']]] as $kindKey => [$kindLabel, $kindCount])
+                                <a href="{{ route('admin.dashboard', ['bagian' => 'laporan', 'jenis' => $kindKey, 'laporan' => $reportStatus]) }}" @if ($reportKind === $kindKey) aria-current="page" @endif
+                                   class="flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-bold transition {{ $reportKind === $kindKey ? 'bg-[#00523f] text-white' : 'text-[#1f2933] hover:bg-white/60' }}">
+                                    {{ $kindLabel }}
+                                    @if ($kindCount > 0)
+                                        <span class="rounded-full bg-[#fdecec] px-1.5 text-[11px] leading-5 font-extrabold text-[#9b3434]">{{ $kindCount }}</span>
+                                    @endif
                                 </a>
                             @endforeach
                         </div>
+                        <div class="flex gap-1.5 rounded-full bg-[#e4eee9] p-1">
+                            @foreach (['baru' => 'Baru', 'selesai' => 'Selesai'] as $statusKey => $statusLabel)
+                                <a href="{{ route('admin.dashboard', ['bagian' => 'laporan', 'jenis' => $reportKind, 'laporan' => $statusKey]) }}" @if ($reportStatus === $statusKey) aria-current="page" @endif
+                                   class="rounded-full px-4 py-2 text-[13px] font-bold transition {{ $reportStatus === $statusKey ? 'bg-white text-[#00523f] shadow-[0_1px_3px_rgba(0,0,0,0.08)]' : 'text-[#1f2933] hover:bg-white/60' }}">{{ $statusLabel }}</a>
+                            @endforeach
+                        </div>
                     </div>
-                    <p class="mt-1 text-[13px] text-[#5b6770]">Barang dengan laporan terbanyak ada di paling atas.</p>
+                    <h2 id="reports-title" class="sr-only">Laporan {{ $reportKind }}</h2>
+                    <p class="mt-2 text-[13px] text-[#5b6770]">{{ $reportKind === 'barang' ? 'Barang' : 'Pengguna' }} dengan laporan terbanyak ada di paling atas.</p>
 
+                    @if ($reportKind === 'barang')
                     <div class="mt-4 space-y-3">
                         @forelse ($reportGroups as $reports)
                             @php
@@ -516,6 +530,75 @@
                             <p class="rounded-[22px] border-2 border-dashed border-[#cfe0d7] bg-white px-4 py-10 text-center text-[14px] text-[#5b6770]">{{ $reportStatus === 'baru' ? 'Tidak ada laporan baru.' : 'Belum ada laporan yang diselesaikan.' }}</p>
                         @endforelse
                     </div>
+                    @else
+                    <div class="mt-4 space-y-3">
+                        @forelse ($userReportGroups as $reports)
+                            @php
+                                $reportedUser = $reports->first()->reported;
+                                $topReason = $reports->countBy('reason')->sortDesc()->keys()->first();
+                            @endphp
+                            <details class="group rounded-[22px] border bg-white {{ $reportStatus === 'baru' ? 'border-[#f0c9c9]' : 'border-[#e1ece6]' }}">
+                                <summary class="flex cursor-pointer list-none flex-wrap items-center gap-3 p-3.5 sm:flex-nowrap">
+                                    <x-avatar :user="$reportedUser" size="size-12" text="text-[18px]" />
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-[15px] font-bold">{{ $reportedUser?->name ?? 'Pengguna dihapus' }}
+                                            @if ($reportedUser && ! $reportedUser->is_active)<span class="{{ $chip('grey') }} ml-1">Nonaktif</span>@endif
+                                        </p>
+                                        <p class="text-[12px] text-[#5b6770]">{{ $reports->count() }} laporan · terbanyak: {{ config('seklov.user_report_reasons.'.$topReason.'.0', $topReason) }} · {{ $reportedUser?->email }}</p>
+                                    </div>
+                                    <span class="{{ $reportStatus === 'baru' ? $chip('red') : $chip('green') }}">{{ $reportStatus === 'baru' ? 'Baru' : 'Selesai' }}</span>
+                                    <span class="{{ $btnSoft }} group-open:bg-[#00523f] group-open:text-white">Detail</span>
+                                </summary>
+                                <div class="border-t border-[#edf3ef] px-3.5 pt-3 pb-3.5">
+                                    <ul class="space-y-2">
+                                        @foreach ($reports as $report)
+                                            @php
+                                                $conversation = $report->conversation_id ? $reportConversations->get($report->conversation_id) : null;
+                                            @endphp
+                                            <li class="rounded-[14px] bg-[#f3f8f5] px-3.5 py-2.5 text-[13px]">
+                                                <p><strong>{{ $report->reporter?->name ?? 'Pengguna' }}</strong> · {{ $report->reasonLabel() }} · <span class="text-[#5b6770]">{{ $report->created_at?->locale('id')->translatedFormat('d M Y, H:i') }}</span></p>
+                                                @if ($report->note)
+                                                    <p class="mt-1 text-[#3f5249]">“{{ $report->note }}”</p>
+                                                @endif
+                                                @if ($conversation)
+                                                    <details class="mt-2">
+                                                        <summary class="cursor-pointer text-[12px] font-bold text-[#00523f]">Lihat 10 pesan terakhir dari chat</summary>
+                                                        <ol class="mt-2 space-y-1.5 border-l-2 border-[#cfe0d7] pl-3">
+                                                            @foreach ($conversation->messages->take(10)->reverse() as $message)
+                                                                <li class="text-[12px]"><strong>{{ (int) $message->sender_id === (int) $conversation->buyer_id ? $conversation->buyer?->name : $conversation->seller?->name }}:</strong> {{ $message->message_text }} <span class="text-[#8a979e]">{{ $message->sent_at?->format('d/m H.i') }}</span></li>
+                                                            @endforeach
+                                                        </ol>
+                                                    </details>
+                                                @endif
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                    @if ($reportedUser)
+                                        <div class="mt-3 flex flex-wrap gap-2">
+                                            <a href="{{ route('store.show', $reportedUser) }}" target="_blank" class="{{ $btnSoft }}">Lihat profil</a>
+                                            @if ($reportStatus === 'baru')
+                                                <form method="POST" action="{{ route('admin.user-reports.resolve', $reportedUser) }}">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit" class="{{ $btnSoft }}">Tandai selesai</button>
+                                                </form>
+                                            @endif
+                                            @if ($reportedUser->is_active && ! $reportedUser->isAdmin())
+                                                <form method="POST" action="{{ route('admin.users.toggle-status', $reportedUser) }}" data-confirm="Nonaktifkan akun {{ $reportedUser->name }}?" onsubmit="return confirm(this.dataset.confirm)">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit" class="{{ $btnDanger }}">Nonaktifkan akun</button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+                            </details>
+                        @empty
+                            <p class="rounded-[22px] border-2 border-dashed border-[#cfe0d7] bg-white px-4 py-10 text-center text-[14px] text-[#5b6770]">{{ $reportStatus === 'baru' ? 'Tidak ada laporan pengguna baru.' : 'Belum ada laporan pengguna yang diselesaikan.' }}</p>
+                        @endforelse
+                    </div>
+                    @endif
                 </section>
             @endif
         </div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreMessageRequest;
 use App\Models\Conversation;
 use App\Models\Product;
+use App\Models\UserBlock;
 use App\Models\WishlistRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -30,6 +31,10 @@ class ChatController extends Controller
     {
         Gate::authorize('start', [Conversation::class, $product]);
 
+        if (UserBlock::existsBetween((int) $request->user()->user_id, (int) $product->seller_id)) {
+            return back()->with('error', 'Kamu tidak bisa mengirim pesan ke penjual ini.');
+        }
+
         $conversation = Conversation::firstOrCreate([
             'product_id' => $product->product_id,
             'buyer_id' => $request->user()->user_id,
@@ -43,6 +48,10 @@ class ChatController extends Controller
     {
         abort_if((int) $wishlist->user_id === (int) $request->user()->user_id, 403);
         abort_unless($wishlist->status === 'aktif' && $wishlist->expired_at?->isFuture(), 404);
+
+        if (UserBlock::existsBetween((int) $request->user()->user_id, (int) $wishlist->user_id)) {
+            return back()->with('error', 'Kamu tidak bisa mengirim pesan ke pengguna ini.');
+        }
 
         $conversation = Conversation::firstOrCreate([
             'product_id' => null,
@@ -79,6 +88,10 @@ class ChatController extends Controller
     public function store(StoreMessageRequest $request, Conversation $conversation): JsonResponse
     {
         Gate::authorize('view', $conversation);
+
+        if (UserBlock::existsBetween((int) $conversation->buyer_id, (int) $conversation->seller_id)) {
+            return response()->json(['message' => 'Percakapan ini diblokir. Pesan tidak bisa dikirim.'], 403);
+        }
 
         $message = $conversation->messages()->create([
             'sender_id' => $request->user()->user_id,
@@ -166,7 +179,15 @@ class ChatController extends Controller
                 ->values();
         }
 
+        $blockState = null;
+        if ($active) {
+            $otherId = (int) $active->buyer_id === (int) $userId ? (int) $active->seller_id : (int) $active->buyer_id;
+            $iBlocked = UserBlock::where('blocker_id', $userId)->where('blocked_id', $otherId)->exists();
+            $blockState = $iBlocked ? 'saya' : (UserBlock::existsBetween($userId, $otherId) ? 'mereka' : null);
+        }
+
         return view('chat.index', [
+            'blockState' => $blockState,
             'conversations' => $conversations,
             'active' => $active,
             'timeline' => $timeline,

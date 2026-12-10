@@ -23,6 +23,7 @@
     ]],
     ['Perilaku pengguna', [
         'Gunakan chat dengan sopan. Dilarang menyebarkan spam, ujaran kebencian, pelecehan, atau meminta pembayaran di luar COD.',
+        'Kamu dapat memblokir atau melaporkan pengguna lain dari halaman chat. Admin dapat menonaktifkan akun yang terbukti melanggar.',
     ]],
     ['Perubahan ketentuan', [
         'Ketentuan ini dapat diperbarui sewaktu-waktu. Tanggal pembaruan tercantum di bagian atas halaman ini.',

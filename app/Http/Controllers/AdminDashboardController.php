@@ -37,7 +37,8 @@ class AdminDashboardController extends Controller
             'total_products' => Product::count(),
             'available_products' => Product::where('status', 'tersedia')->count(),
             'pending_transactions' => Transaction::where('transaction_status', 'menunggu')->count(),
-            'pending_reports' => \App\Models\ProductReport::where('status', 'baru')->count(),
+            'pending_product_reports' => \App\Models\ProductReport::where('status', 'baru')->count(),
+            'pending_user_reports' => \App\Models\UserReport::where('status', 'baru')->count(),
             'total_transactions' => Transaction::count(),
         ];
 
@@ -109,11 +110,28 @@ class AdminDashboardController extends Controller
             ->get()
             ->groupBy('product_id')
             ->sortByDesc(fn ($reports) => $reports->count());
+        $reportKind = $request->query('jenis') === 'pengguna' ? 'pengguna' : 'barang';
+        $userReportGroups = \App\Models\UserReport::query()
+            ->with(['reported', 'reporter'])
+            ->where('status', $reportStatus)
+            ->latest()
+            ->get()
+            ->groupBy('reported_id')
+            ->sortByDesc(fn ($reports) => $reports->count());
+        // Potongan percakapan terakhir untuk laporan yang dikirim dari chat (bahan peninjauan admin).
+        $reportConversations = \App\Models\Conversation::query()
+            ->whereIn('conversation_id', $userReportGroups->flatten()->pluck('conversation_id')->filter()->unique())
+            ->with(['messages' => fn ($q) => $q->latest('message_id')->limit(200), 'buyer:user_id,name', 'seller:user_id,name'])
+            ->get()
+            ->keyBy('conversation_id');
 
         return view('admin.dashboard', [
             'stats' => $stats,
             'reportGroups' => $reportGroups,
             'reportStatus' => $reportStatus,
+            'reportKind' => $reportKind,
+            'userReportGroups' => $userReportGroups,
+            'reportConversations' => $reportConversations,
             'meetingPoints' => $meetingPoints,
             'products' => $products,
             'transactions' => $transactions,

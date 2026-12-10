@@ -43,6 +43,29 @@
                 </p>
             </div>
         </div>
+        @if ($other)
+            <details class="relative shrink-0" data-chat-actions>
+                <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-[#e4eee9] text-[#00523f] transition hover:bg-[#d6e6de] [&::-webkit-details-marker]:hidden" aria-label="Pilihan lain untuk {{ $other->name }}">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+                </summary>
+                <div class="absolute top-[calc(100%+8px)] right-0 z-20 w-[230px] rounded-[20px] border border-[#e1ece6] bg-white p-1.5 shadow-[0_18px_40px_rgba(0,47,35,0.18)]">
+                    <x-profile-link :user="$other" plain class="flex h-11 items-center rounded-[14px] px-3 text-[14px] font-semibold text-[#1f2933] hover:bg-[#f3f8f5]">Lihat profil</x-profile-link>
+                    <button type="button" data-user-report-open class="flex h-11 w-full cursor-pointer items-center rounded-[14px] px-3 text-left text-[14px] font-semibold text-[#a12b2b] hover:bg-[#fdecec]">Laporkan pengguna</button>
+                    @if ($blockState === 'saya')
+                        <form method="POST" action="{{ route('users.unblock', $other) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="flex h-11 w-full cursor-pointer items-center rounded-[14px] px-3 text-left text-[14px] font-semibold text-[#1f2933] hover:bg-[#f3f8f5]">Buka blokir</button>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('users.block', $other) }}" data-confirm="Blokir {{ $other->name }}? Kalian tidak bisa saling mengirim pesan sampai blokir dibuka." onsubmit="return confirm(this.dataset.confirm)">
+                            @csrf
+                            <button type="submit" class="flex h-11 w-full cursor-pointer items-center rounded-[14px] px-3 text-left text-[14px] font-semibold text-[#a12b2b] hover:bg-[#fdecec]">Blokir pengguna</button>
+                        </form>
+                    @endif
+                </div>
+            </details>
+        @endif
     </header>
 
     <div class="mx-3 mt-3 flex min-w-0 items-center justify-between gap-2 rounded-[20px] bg-[#dcefe6] p-2.5 sm:mx-5 sm:gap-3">
@@ -208,19 +231,36 @@
                 @enderror
             @endif
         </section>
+
+@if ($other)
+    @include('chat._report-user-modal')
+@endif
     @endif
 
-    <form data-chat-form action="{{ route('chat.store', $active) }}" method="POST" class="border-t border-[#e1ece6] bg-white px-3 py-3">
-        @csrf
-        <div class="flex items-center gap-2">
-            <label class="min-w-0 flex-1">
-                <span class="sr-only">Tulis pesan</span>
-                <input type="text" name="message_text" maxlength="1000" autocomplete="off" required placeholder="Tulis pesan..." class="h-12 w-full rounded-full border-2 border-transparent bg-[#e4eee9] px-5 text-[15px] text-[#1f2933] outline-none placeholder:text-[#6b7a82] focus:border-[#00523f] focus:bg-white">
-            </label>
-            <button type="submit" aria-label="Kirim pesan" class="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-white transition hover:brightness-110 disabled:opacity-60">
-                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-                <span class="sr-only">Kirim</span>
-            </button>
+    @if ($blockState)
+        <div class="border-t border-[#e1ece6] bg-[#fdf6f6] px-4 py-3.5 text-center text-[14px] text-[#9b3434]" role="status">
+            @if ($blockState === 'saya')
+                Kamu memblokir {{ $other?->name }}. Buka blokir lewat tombol ⋮ di atas untuk mengirim pesan lagi.
+            @else
+                Kamu tidak bisa membalas percakapan ini.
+            @endif
         </div>
-    </form>
+    @else
+        <form data-chat-form action="{{ route('chat.store', $active) }}" method="POST" class="border-t border-[#e1ece6] bg-white px-3 py-3">
+            @csrf
+            <div class="flex items-center gap-2">
+                <label class="min-w-0 flex-1">
+                    <span class="sr-only">Tulis pesan</span>
+                    <input type="text" name="message_text" maxlength="1000" autocomplete="off" required placeholder="Tulis pesan..." class="h-12 w-full rounded-full border-2 border-transparent bg-[#e4eee9] px-5 text-[15px] text-[#1f2933] outline-none placeholder:text-[#6b7a82] focus:border-[#00523f] focus:bg-white">
+                </label>
+                <button type="submit" aria-label="Kirim pesan" class="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-white transition hover:brightness-110 disabled:opacity-60">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                    <span class="sr-only">Kirim</span>
+                </button>
+            </div>
+        </form>
+    @endif
 </section>
+@if ($other)
+    @include('chat._report-user-modal')
+@endif

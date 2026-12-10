@@ -19,6 +19,15 @@ return [
         'lainnya' => ['Lainnya', 'Jelaskan di catatan.'],
     ],
 
+    // Alasan laporan pengguna (dari chat): kunci => [label, penjelasan].
+    'user_report_reasons' => [
+        'penipuan' => ['Penipuan', 'Minta transfer di luar COD, tidak datang, atau barang palsu.'],
+        'pelecehan' => ['Kata kasar atau pelecehan', 'Menghina, mengancam, atau mengirim pesan tidak pantas.'],
+        'spam' => ['Spam', 'Mengirim pesan berulang, promosi, atau tautan mencurigakan.'],
+        'akun_palsu' => ['Akun palsu', 'Bukan mahasiswa atau menyamar sebagai orang lain.'],
+        'lainnya' => ['Lainnya', 'Jelaskan di catatan.'],
+    ],
+
     'products' => [
         // Satuan untuk kolom "Lama pemakaian" di form jual barang.
         'usage_units' => ['hari', 'minggu', 'bulan', 'tahun'],

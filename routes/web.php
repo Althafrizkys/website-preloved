@@ -18,6 +18,7 @@ use App\Http\Controllers\ProductReportController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\UserSafetyController;
 use App\Http\Controllers\WishlistDealController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -66,6 +67,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('/meeting-points/{meetingPoint}', [AdminDashboardController::class, 'destroyMeetingPoint'])
         ->whereNumber('meetingPoint')
         ->name('meeting-points.destroy');
+    Route::patch('/laporan-pengguna/{user}/selesai', [UserSafetyController::class, 'resolve'])
+        ->whereNumber('user')
+        ->name('user-reports.resolve');
     Route::patch('/laporan/{product}/selesai', [ProductReportController::class, 'resolve'])
         ->whereNumber('product')
         ->name('reports.resolve');
@@ -108,6 +112,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('/barang/{product}', [ProductController::class, 'destroy'])
         ->whereNumber('product')
         ->name('products.destroy');
+    Route::post('/pengguna/{user}/blokir', [UserSafetyController::class, 'block'])->whereNumber('user')->name('users.block');
+    Route::delete('/pengguna/{user}/blokir', [UserSafetyController::class, 'unblock'])->whereNumber('user')->name('users.unblock');
+    Route::post('/pengguna/{user}/laporkan', [UserSafetyController::class, 'report'])
+        ->whereNumber('user')
+        ->middleware('throttle:10,1')
+        ->name('users.report');
     Route::post('/barang/{product}/laporkan', [ProductReportController::class, 'store'])
         ->whereNumber('product')
         ->middleware('throttle:10,1')

@@ -80,7 +80,7 @@ if (thread && form) {
             input.value = '';
             scrollToBottom();
         } catch (error) {
-            input.setCustomValidity(error.response?.data?.errors?.message_text?.[0] ?? 'Pesan gagal dikirim.');
+            input.setCustomValidity(error.response?.data?.errors?.message_text?.[0] ?? error.response?.data?.message ?? 'Pesan gagal dikirim.');
             input.reportValidity();
             input.setCustomValidity('');
         } finally {
