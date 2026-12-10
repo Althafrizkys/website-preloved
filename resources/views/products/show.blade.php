@@ -3,8 +3,18 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="description" content="{{ \Illuminate\Support\Str::limit($product->description, 150) }}">
         <title>{{ $product->product_name }} — Seklov</title>
+        @php
+            $shareCover = $product->media->firstWhere('media_type', 'foto');
+        @endphp
+        <x-meta-tags
+            type="product"
+            :title="$product->product_name.' — Rp'.number_format((float) $product->price, 0, ',', '.')"
+            :description="$product->condition.' · '.($product->category?->category_name ?? 'Preloved').' · COD di '.($product->seller?->campus ?? 'kampus').'. '.$product->description"
+            :image="$shareCover ? \Illuminate\Support\Facades\Storage::disk('public')->url($shareCover->media_url) : null"
+        />
+        <meta property="product:price:amount" content="{{ (int) $product->price }}">
+        <meta property="product:price:currency" content="IDR">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">

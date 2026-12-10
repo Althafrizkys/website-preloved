@@ -19,7 +19,7 @@
     $team = ['Rey' => 'tim-rey.jpg', 'Akmal' => 'tim-akmal.jpg', 'Althaf' => 'tim-althaf.jpg'];
 @endphp
 
-<x-layouts.app title="Tentang kami">
+<x-layouts.app title="Tentang kami" description="Seklov dibuat oleh mahasiswa Informatika UNSIKA: marketplace preloved khusus mahasiswa UNSIKA &amp; UBP dengan COD di titik resmi kampus.">
     {{-- Hero --}}
     <section class="grid overflow-hidden rounded-[28px] bg-linear-to-br from-[#002f23] via-[#00523f] to-[#0b6b51] text-white sm:rounded-[32px] md:grid-cols-[1.3fr_1fr]">
         <div class="px-6 py-10 sm:px-12 sm:py-14">
