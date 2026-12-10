@@ -1,10 +1,11 @@
-@props(['title' => 'Seklov'])
+@props(['title' => 'Seklov', 'description' => null, 'image' => null])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ $title }} | Seklov</title>
+        <x-meta-tags :title="$title.' | Seklov'" :description="$description ?? 'Jual-beli barang preloved khusus mahasiswa UNSIKA & UBP. Nego lewat chat, COD di titik resmi kampus.'" :image="$image" />
         <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
