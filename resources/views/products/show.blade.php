@@ -44,6 +44,9 @@
             @if ($product->status === 'diarsipkan')
                 <p role="status" class="mt-4 rounded-[18px] bg-[#fff3d6] px-4 py-3 text-[14px] font-medium text-[#7a5600]">Barang ini diarsipkan admin dan tidak tampil untuk pengguna lain. Riwayat transaksinya tetap tersimpan.</p>
             @endif
+            @if (session('error'))
+                <p role="alert" class="mt-4 rounded-[18px] bg-[#fdecec] px-4 py-3 text-[14px] font-medium text-[#9b3434]">{{ session('error') }}</p>
+            @endif
             @if (session('success'))
                 <p class="mt-4 rounded-[18px] bg-[#dcefe6] px-4 py-3 text-[14px] font-medium text-[#00523f]">{{ session('success') }}</p>
             @endif

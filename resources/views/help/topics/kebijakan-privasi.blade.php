@@ -1,7 +1,7 @@
 @include('help._legal', ['updated' => '10 Desember 2026', 'sections' => [
     ['Data yang kami kumpulkan', [
         'Data akun: nama, email kampus, kampus, angkatan, NPM, jenis kelamin, dan foto profil (jika diisi).',
-        'Data aktivitas: barang yang kamu jual beserta foto dan videonya, tawaran nego, isi chat, transaksi COD, rating, permintaan barang, favorit, dan boost.',
+        'Data aktivitas: barang yang kamu jual beserta foto dan videonya, tawaran nego, isi chat, transaksi COD, rating, permintaan barang, favorit, boost, serta laporan dan blokir yang kamu buat.',
         'Data teknis: cookie sesi untuk menjaga kamu tetap login, serta catatan percobaan login dan kode OTP untuk keamanan akun.',
     ]],
     ['Untuk apa data dipakai', [
@@ -12,7 +12,8 @@
     ['Siapa yang bisa melihat datamu', [
         'Pengguna lain dapat melihat nama, foto profil, kampus, angkatan, barang yang kamu jual, permintaan barang yang aktif, dan rating yang kamu terima.',
         'Email, NPM, favorit, isi chat, dan riwayat transaksimu tidak ditampilkan ke publik. Chat hanya terlihat oleh pihak dalam percakapan tersebut.',
-        'Admin Seklov dapat melihat data yang diperlukan untuk moderasi dan penanganan laporan.',
+        'Admin Seklov dapat melihat data yang diperlukan untuk moderasi dan penanganan laporan. Jika sebuah laporan dikirim dari chat, admin dapat membaca pesan terakhir di percakapan itu untuk meninjaunya.',
+        'Pengguna yang kamu blokir tidak diberi tahu secara khusus, tetapi tidak bisa lagi mengirim pesan kepadamu.',
     ]],
     ['Penyimpanan dan keamanan', [
         'Password disimpan dalam bentuk terenkripsi (hash). Data disimpan selama akunmu aktif atau selama dibutuhkan untuk catatan transaksi.',
