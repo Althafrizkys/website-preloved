@@ -85,6 +85,8 @@
         </button>
     </form>
 
+    <x-auth.google-button label="Daftar dengan Google" />
+
     <p class="mt-5 text-center text-[14px] text-[#5b6770]">
         Sudah punya akun? <a href="{{ route('login') }}" class="font-bold text-[#00523f] hover:underline">Masuk</a>
     </p>

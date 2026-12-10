@@ -52,6 +52,8 @@
         </button>
     </form>
 
+    <x-auth.google-button />
+
     <p class="mt-5 text-center text-[14px] text-[#5b6770]">
         Belum punya akun? <a href="{{ route('register') }}" class="font-bold text-[#00523f] hover:underline">Daftar</a>
     </p>

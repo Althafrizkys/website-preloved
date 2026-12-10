@@ -35,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
                             'media' => fn ($mediaQuery) => $mediaQuery->where('media_type', 'foto')->orderBy('display_order'),
                         ]),
                         'negotiation',
+                        'transaction',
                     ])
                     ->orderByDesc('created_at')
                     ->orderByDesc('notification_id')

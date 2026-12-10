@@ -1,4 +1,7 @@
 {{-- Kartu notifikasi untuk halaman /notifikasi (popup navbar memakai notifications._item). --}}
+@if ($notification->isCodReminder())
+    @include('notifications._cod-ticket', ['notification' => $notification])
+@else
 @php
     $isFavorite = $notification->notification_type === 'favorit';
     $isOffer = ! $isFavorite && $notification->notification_type !== 'transaksi';
@@ -67,3 +70,4 @@
         class="inline-flex h-11 w-full shrink-0 items-center justify-center rounded-full px-5 sm:ml-auto sm:w-auto text-[14px] font-bold transition {{ $notification->is_read ? 'bg-[#e4eee9] text-[#00523f] hover:bg-[#d6e6de]' : 'bg-[#00523f] text-white hover:bg-[#006c52]' }}"
     >{{ $actionLabel }}</a>
 </article>
+@endif
