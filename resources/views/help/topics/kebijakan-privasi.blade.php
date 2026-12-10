@@ -2,10 +2,12 @@
     ['Data yang kami kumpulkan', [
         'Data akun: nama, email kampus, kampus, angkatan, NPM, jenis kelamin, dan foto profil (jika diisi).',
         'Data aktivitas: barang yang kamu jual beserta foto dan videonya, tawaran nego, isi chat, transaksi COD, rating, permintaan barang, favorit, boost, serta laporan dan blokir yang kamu buat.',
+        'Jika masuk dengan Google: kami hanya menerima nama, alamat email, dan ID akun Google-mu. Kami tidak menerima password Google dan tidak mengakses Gmail, Drive, atau data Google lainnya.',
         'Data teknis: cookie sesi untuk menjaga kamu tetap login, serta catatan percobaan login dan kode OTP untuk keamanan akun.',
     ]],
     ['Untuk apa data dipakai', [
         'Menjalankan fitur Seklov: verifikasi mahasiswa, menampilkan barang, chat, nego, transaksi, notifikasi, dan rating.',
+        'Mengirim email penting ke email kampusmu, seperti kode OTP dan pengingat jadwal COD sehari sebelumnya.',
         'Menjaga keamanan: mencegah penyalahgunaan akun dan menindak laporan penipuan.',
         'Kami tidak menjual data pribadimu dan tidak memakainya untuk iklan pihak ketiga.',
     ]],

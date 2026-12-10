@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\SendDueCodReminders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Sesi milik akun yang dinonaktifkan admin langsung diputus di setiap request.
         $middleware->appendToGroup('web', EnsureUserIsActive::class);
+
+        // Pengingat COD H-1 tetap jalan walau cron belum terpasang.
+        $middleware->appendToGroup('web', SendDueCodReminders::class);
 
         // Alur jual meminta pendaftaran; admin dan route auth lain tetap memakai redirect masing-masing.
         $middleware->redirectGuestsTo(fn (Request $request) => match (true) {

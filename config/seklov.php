@@ -45,6 +45,13 @@ return [
         'Bekas',
         ],
     ],
+    // Pengingat COD H-1: dikirim saat jadwal COD tinggal 24 jam lagi atau kurang.
+    'cod_reminder' => [
+        'hours_before' => 24,
+        // Cadangan tanpa cron: dicek saat website dibuka, paling sering tiap 10 menit.
+        'web_fallback' => env('SEKLOV_COD_REMINDER_FALLBACK', true),
+        'web_fallback_minutes' => 10,
+    ],
     'negotiations' => [
         'minimum_price' => 1000,
         'minimum_price_percent' => 30,

@@ -23,6 +23,7 @@ class UserNotification extends Model
         'user_id',
         'product_id',
         'negotiation_id',
+        'transaction_id',
         'role',
         'notification_type',
         'title',
@@ -55,6 +56,16 @@ class UserNotification extends Model
     public function negotiation(): BelongsTo
     {
         return $this->belongsTo(Negotiation::class, 'negotiation_id', 'negotiation_id');
+    }
+
+    public function transaction(): BelongsTo
+    {
+        return $this->belongsTo(Transaction::class, 'transaction_id', 'transaction_id');
+    }
+
+    public function isCodReminder(): bool
+    {
+        return $this->notification_type === 'pengingat_cod';
     }
 
     public function scopeForRole(Builder $query, ?string $role): Builder
@@ -116,6 +127,10 @@ class UserNotification extends Model
 
     public function getTargetUrlAttribute(): string
     {
+        if ($this->isCodReminder() && $this->transaction_id) {
+            return route('transactions.show', $this->transaction_id);
+        }
+
         if ($this->negotiation?->conversation_id) {
             return route('chat.show', $this->negotiation->conversation_id);
         }
