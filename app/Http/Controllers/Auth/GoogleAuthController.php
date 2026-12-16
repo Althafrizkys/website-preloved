@@ -74,7 +74,11 @@ class GoogleAuthController extends Controller
 
         $email = strtolower((string) ($profile['email'] ?? ''));
 
-        if (($profile['email_verified'] ?? false) !== true || CampusEmail::parse($email) === null) {
+        if (($profile['email_verified'] ?? false) !== true) {
+            return $this->fail('Google belum memverifikasi alamat email ini. Pastikan email kampus sudah terverifikasi di akun Google.');
+        }
+
+        if (CampusEmail::parse($email) === null) {
             return $this->fail('Login Google hanya untuk email kampus UNSIKA (@student.unsika.ac.id) atau UBP (@mhs.ubpkarawang.ac.id).');
         }
 

@@ -73,7 +73,11 @@ class GoogleLoginTest extends TestCase
     {
         foreach (['althaf@gmail.com', 'nama@student.unsika.ac.id', 'dosen@unsika.ac.id', 'x@mhs.ubpkarawang.ac.id.evil.com'] as $email) {
             $this->fakeGoogle($email);
-            $this->googleCallback()->assertRedirect(route('login'))->assertSessionHasErrors('google');
+            $this->googleCallback()
+                ->assertRedirect(route('login'))
+                ->assertSessionHasErrors([
+                    'google' => 'Login Google hanya untuk email kampus UNSIKA (@student.unsika.ac.id) atau UBP (@mhs.ubpkarawang.ac.id).',
+                ]);
         }
 
         $this->assertSame(0, User::count());
@@ -84,7 +88,9 @@ class GoogleLoginTest extends TestCase
     {
         $this->fakeGoogle('2410631170172@student.unsika.ac.id', verified: false);
 
-        $this->googleCallback()->assertSessionHasErrors('google');
+        $this->googleCallback()->assertSessionHasErrors([
+            'google' => 'Google belum memverifikasi alamat email ini. Pastikan email kampus sudah terverifikasi di akun Google.',
+        ]);
         $this->assertGuest();
     }
 
@@ -124,13 +130,19 @@ class GoogleLoginTest extends TestCase
 
     public function test_akun_baru_ubp_isi_nim_bebas(): void
     {
-        $this->fakeGoogle('ak24.reysa@mhs.ubpkarawang.ac.id', 'google-ubp');
+        $this->fakeGoogle('sd24.naylaakmalia@mhs.ubpkarawang.ac.id', 'google-ubp', name: 'Nayla Akmalia');
         $this->googleCallback()->assertRedirect(route('google.complete'));
 
-        $this->post(route('google.complete'), ['name' => 'Reysa', 'npm' => '24416255201001', 'gender' => 'Perempuan', 'terms' => '1'])
+        $this->get(route('google.complete'))
+            ->assertOk()
+            ->assertSee('sd24.naylaakmalia@mhs.ubpkarawang.ac.id');
+
+        $this->post(route('google.complete'), ['name' => 'Nayla Akmalia', 'npm' => '24416255201001', 'gender' => 'Perempuan', 'terms' => '1'])
             ->assertRedirect('/');
 
-        $this->assertSame('UBP', User::where('google_id', 'google-ubp')->value('campus'));
+        $user = User::where('google_id', 'google-ubp')->firstOrFail();
+        $this->assertSame('UBP', $user->campus);
+        $this->assertSame('2024', $user->cohort);
     }
 
     public function test_halaman_lengkapi_tanpa_sesi_google_kembali_ke_login(): void
