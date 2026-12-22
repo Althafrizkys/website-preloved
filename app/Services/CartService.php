@@ -27,9 +27,9 @@ class CartService
             ]);
         }
 
-        if ($product->status !== 'tersedia' || $product->stock < 1) {
+        if (! $product->isAvailable()) {
             throw ValidationException::withMessages([
-                'product_id' => 'Barang ini sudah terjual atau stoknya habis.',
+                'product_id' => 'Barang ini sudah terjual atau tidak lagi tersedia.',
             ]);
         }
 
@@ -104,7 +104,7 @@ class CartService
             ->where('user_id', $user->user_id)
             ->whereIn('cart_item_id', $itemIds)
             ->with([
-                'product.seller:user_id,name,campus',
+                'product.seller:user_id,name,campus,is_active',
                 'product.media' => fn ($query) => $query->where('media_type', 'foto')->orderBy('display_order'),
             ])
             ->orderBy('cart_item_id')
@@ -247,9 +247,9 @@ class CartService
             ]);
         }
 
-        if ($product->status !== 'tersedia' || $product->stock < 1) {
+        if (! $product->isAvailable()) {
             throw ValidationException::withMessages([
-                'items' => '"'.$product->product_name.'" sudah terjual atau stoknya habis. Hapus dari keranjang untuk melanjutkan.',
+                'items' => '"'.$product->product_name.'" sudah terjual atau tidak lagi tersedia. Hapus dari keranjang untuk melanjutkan.',
             ]);
         }
 

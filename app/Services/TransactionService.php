@@ -36,7 +36,7 @@ class TransactionService
                 throw new AccessDeniedHttpException('Penjual tidak dapat membeli barangnya sendiri.');
             }
 
-            if ($lockedProduct->status !== 'tersedia') {
+            if (! $lockedProduct->isAvailable()) {
                 throw ValidationException::withMessages([
                     'product_id' => 'Barang ini sudah terjual atau tidak lagi tersedia.',
                 ]);
@@ -248,6 +248,12 @@ class TransactionService
             ) {
                 throw ValidationException::withMessages([
                     'negotiation_id' => 'Permintaan wishlist ini sudah tidak aktif.',
+                ]);
+            }
+
+            if (! $conversation->seller?->is_active) {
+                throw ValidationException::withMessages([
+                    'negotiation_id' => 'Akun penjual sudah tidak aktif.',
                 ]);
             }
 

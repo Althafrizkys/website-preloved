@@ -15,6 +15,7 @@ use App\Services\TransactionService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -148,6 +149,8 @@ class TransactionController extends Controller
 
     public function create(Request $request, Product $product): View|RedirectResponse
     {
+        abort_unless(Gate::allows('view', $product), 404);
+
         $user = $request->user();
 
         if ((int) $product->seller_id === (int) $user->user_id) {

@@ -89,6 +89,19 @@ class Product extends Model
             ->withTimestamps();
     }
 
+    /** Barang yang boleh tampil untuk umum: masih tersedia dan akun penjualnya aktif. */
+    public function scopeAvailable(Builder $query): Builder
+    {
+        return $query->where('products.status', 'tersedia')
+            ->whereHas('seller', fn ($seller) => $seller->where('is_active', true));
+    }
+
+    /** Barang bisa dibeli atau ditawar. Kalau relasi seller dimuat sebagian, sertakan kolom is_active. */
+    public function isAvailable(): bool
+    {
+        return $this->status === 'tersedia' && $this->stock > 0 && (bool) $this->seller?->is_active;
+    }
+
     /** Tandai barang yang sedang di-boost (atribut is_boosted). */
     public function scopeWithBoostFlag(Builder $query): Builder
     {

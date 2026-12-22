@@ -26,7 +26,7 @@ class HomeController extends Controller
         $maxPrice = is_string($maxPrice) && ctype_digit($maxPrice) ? $maxPrice : '';
 
         $products = Product::query()
-            ->where('status', 'tersedia')
+            ->available()
             ->with([
                 'media' => fn ($query) => $query
                     ->where('media_type', 'foto')
