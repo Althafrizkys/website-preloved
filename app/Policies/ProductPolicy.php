@@ -29,7 +29,7 @@ class ProductPolicy
 
     public function boost(User $user, Product $product): bool
     {
-        return $this->isOwner($user, $product) && $product->status === 'tersedia';
+        return config('seklov.boost.enabled') && $this->isOwner($user, $product) && $product->status === 'tersedia';
     }
 
     /** Barang yang diarsipkan atau milik akun nonaktif hanya bisa dilihat pemilik dan admin. */

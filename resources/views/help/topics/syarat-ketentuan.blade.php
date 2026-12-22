@@ -1,4 +1,4 @@
-@include('help._legal', ['updated' => '10 Desember 2026', 'sections' => [
+@include('help._legal', ['updated' => config('seklov.boost.enabled') ? '10 Desember 2026' : '23 Desember 2026', 'sections' => [
     ['Tentang Seklov', [
         'Seklov (Student Exclusive Karawang Preloved) adalah tempat jual-beli barang antar mahasiswa UNSIKA dan UBP. Seklov mempertemukan penjual dan pembeli, tetapi bukan pihak dalam jual-beli dan tidak menyimpan uang transaksi.',
     ]],
@@ -17,10 +17,10 @@
         'Harga yang disepakati lewat nego berlaku untuk transaksi tersebut. Pembatalan sebaiknya dikabarkan lewat chat sebelum jadwal COD.',
         'Seklov tidak menjamin kualitas barang dan tidak bertanggung jawab atas kerugian dari transaksi antar pengguna, namun akan menindak akun yang terbukti menipu.',
     ]],
-    ['Boost', [
+    ...(config('seklov.boost.enabled') ? [['Boost', [
         'Boost menampilkan barang di urutan teratas Beranda selama 3, 5, atau 7 hari. Boost tidak menjamin barang terjual.',
         'Saat pembayaran boost masih dalam mode uji coba, boost diberikan tanpa biaya dan ketentuan harga dapat berubah.',
-    ]],
+    ]]] : []),
     ['Perilaku pengguna', [
         'Gunakan chat dengan sopan. Dilarang menyebarkan spam, ujaran kebencian, pelecehan, atau meminta pembayaran di luar COD.',
         'Kamu dapat memblokir atau melaporkan pengguna lain dari halaman chat. Admin dapat menonaktifkan akun yang terbukti melanggar.',

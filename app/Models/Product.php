@@ -105,12 +105,20 @@ class Product extends Model
     /** Tandai barang yang sedang di-boost (atribut is_boosted). */
     public function scopeWithBoostFlag(Builder $query): Builder
     {
+        if (! config('seklov.boost.enabled')) {
+            return $query;
+        }
+
         return $query->withExists(['boosts as is_boosted' => fn ($q) => $q->where('ends_at', '>', now())]);
     }
 
     /** Barang yang sedang di-boost tampil paling atas. */
     public function scopeBoostedFirst(Builder $query): Builder
     {
+        if (! config('seklov.boost.enabled')) {
+            return $query;
+        }
+
         return $query->orderByRaw(
             'exists (select 1 from product_boosts where product_boosts.product_id = products.product_id and product_boosts.ends_at > ?) desc',
             [now()]

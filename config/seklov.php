@@ -3,6 +3,8 @@
 return [
     // Paket boost (hari => harga Rupiah). Pembayaran masih simulasi.
     'boost' => [
+        // Dimatikan sampai payment gateway siap. Selama mati, Boost tidak tampil dan tidak bisa dibeli.
+        'enabled' => env('SEKLOV_BOOST_ENABLED', false),
         'packages' => [
             3 => 2000,
             5 => 4000,
