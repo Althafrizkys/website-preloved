@@ -26,7 +26,7 @@ class HelpController extends Controller
         abort_unless(array_key_exists($topic, self::TOPICS), 404);
 
         $meetingPoints = $topic === 'titik-cod'
-            ? CampusMeetingPoint::query()->where('is_active', true)->orderBy('campus')->orderBy('point_name')->get()->groupBy('campus')
+            ? CampusMeetingPoint::activeOptions()->groupBy('campus')
             : collect();
 
         return view('help.show', [

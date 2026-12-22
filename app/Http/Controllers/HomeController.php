@@ -48,7 +48,7 @@ class HomeController extends Controller
             ->withQueryString();
 
         return view('home', [
-            'categories' => Category::query()->orderBy('category_name')->get(),
+            'categories' => Category::options(),
             'products' => $products,
             'search' => $search,
             'selectedCategory' => $selectedCategory,

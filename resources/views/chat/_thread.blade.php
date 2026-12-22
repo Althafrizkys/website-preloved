@@ -116,11 +116,15 @@
             @endif
         </p>
 
+        @if ($olderMessagesUrl)
+            <a href="{{ $olderMessagesUrl }}" class="mx-auto flex h-10 w-fit items-center rounded-full bg-[#e4eee9] px-4 text-[13px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">Muat pesan sebelumnya</a>
+        @endif
+
         @foreach ($timeline as $entry)
             @php $mine = (int) $entry['item']->sender_id === (int) $me->user_id; @endphp
             <div class="flex {{ $mine ? 'justify-end' : 'justify-start' }}">
                 @if ($entry['type'] === 'message')
-                    <div class="w-fit max-w-[88%] sm:max-w-[75%]" data-message-id="{{ $entry['item']->message_id }}">
+                    <div id="pesan-{{ $entry['item']->message_id }}" class="w-fit max-w-[88%] sm:max-w-[75%]" data-message-id="{{ $entry['item']->message_id }}">
                         <div class="rounded-[20px] px-4 py-2.5 text-[14px] leading-6 break-words whitespace-pre-line {{ $mine ? 'rounded-br-[6px] bg-[#00523f] text-white' : 'rounded-bl-[6px] border border-[#e1ece6] bg-[#f3f8f5] text-[#1f2933]' }}">{{ $entry['item']->message_text }}</div>
                         <p class="mt-1 text-[11px] text-[#6b7a82] {{ $mine ? 'text-right' : '' }}">{{ $entry['item']->sent_at?->format('H.i') }}</p>
                     </div>

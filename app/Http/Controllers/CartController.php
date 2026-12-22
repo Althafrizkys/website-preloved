@@ -128,10 +128,7 @@ class CartController extends Controller
 
         $this->cartService->applyPrices($user, $items);
 
-        $meetingPoints = CampusMeetingPoint::active()
-            ->orderBy('campus')
-            ->orderBy('point_name')
-            ->get();
+        $meetingPoints = CampusMeetingPoint::activeOptions();
 
         $seller = $items->first()->product->seller;
 

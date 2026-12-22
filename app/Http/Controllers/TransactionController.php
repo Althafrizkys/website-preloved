@@ -185,10 +185,7 @@ class TransactionController extends Controller
             'seller:user_id,name,campus',
         ]);
 
-        $meetingPoints = CampusMeetingPoint::active()
-            ->orderBy('campus')
-            ->orderBy('point_name')
-            ->get();
+        $meetingPoints = CampusMeetingPoint::activeOptions();
 
         $unsikaPoints = $meetingPoints->where('campus', 'UNSIKA')->values();
         $ubpPoints = $meetingPoints->where('campus', 'UBP')->values();
@@ -303,10 +300,7 @@ class TransactionController extends Controller
                 ->with('error', 'Permintaan wishlist ini sudah tidak aktif.');
         }
 
-        $meetingPoints = CampusMeetingPoint::active()
-            ->orderBy('campus')
-            ->orderBy('point_name')
-            ->get();
+        $meetingPoints = CampusMeetingPoint::activeOptions();
         $unsikaPoints = $meetingPoints->where('campus', 'UNSIKA')->values();
         $ubpPoints = $meetingPoints->where('campus', 'UBP')->values();
         $unitPrice = (int) $negotiation->offered_price;

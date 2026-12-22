@@ -16,6 +16,10 @@ use Illuminate\View\View;
 
 class ChatController extends Controller
 {
+    private const MESSAGES_PER_PAGE = 50;
+
+    private const MAX_MESSAGES = 1000;
+
     public function index(Request $request): View
     {
         return $this->render($request, null);
@@ -71,6 +75,7 @@ class ChatController extends Controller
         $messages = $conversation->messages()
             ->where('message_id', '>', (int) $request->query('after', 0))
             ->orderBy('message_id')
+            ->limit(100)
             ->get(['message_id', 'sender_id', 'message_text', 'sent_at', 'read_at']);
 
         // Halaman chat sedang terbuka di layar, jadi pesan lawan bicara yang diambil langsung tercatat dibaca.
@@ -157,6 +162,8 @@ class ChatController extends Controller
             ->get();
 
         $timeline = collect();
+        $hasOlderMessages = false;
+        $messageLimit = min(self::MAX_MESSAGES, max(self::MESSAGES_PER_PAGE, (int) $request->text('pesan')));
 
         if ($active) {
             $active->load([
@@ -166,7 +173,8 @@ class ChatController extends Controller
                 'product' => fn ($product) => $product->with([
                     'media' => fn ($media) => $media->where('media_type', 'foto')->orderBy('display_order'),
                 ]),
-                'messages' => fn ($messages) => $messages->orderBy('message_id'),
+                // Diambil satu lebih banyak untuk tahu masih ada pesan yang lebih lama atau tidak.
+                'messages' => fn ($messages) => $messages->orderByDesc('message_id')->limit($messageLimit + 1),
                 'negotiations' => fn ($offers) => $offers
                     ->with([
                         'product' => fn ($product) => $product->with([
@@ -179,9 +187,18 @@ class ChatController extends Controller
                     ->orderBy('negotiation_id'),
             ]);
 
+            $hasOlderMessages = $active->messages->count() > $messageLimit;
+            $active->setRelation('messages', $active->messages->take($messageLimit)->reverse()->values());
+
+            // Tawaran lama ikut disembunyikan bersama pesan sezamannya, kecuali yang masih menunggu jawaban.
+            $oldestShown = $hasOlderMessages ? $active->messages->first()->sent_at : null;
+            $offers = $active->negotiations->filter(fn ($offer) => $oldestShown === null
+                || $offer->status === 'menunggu'
+                || $offer->created_at >= $oldestShown);
+
             $timeline = $active->messages
                 ->map(fn ($message) => ['type' => 'message', 'at' => $message->sent_at, 'item' => $message])
-                ->concat($active->negotiations->map(fn ($offer) => ['type' => 'offer', 'at' => $offer->created_at, 'item' => $offer]))
+                ->concat($offers->map(fn ($offer) => ['type' => 'offer', 'at' => $offer->created_at, 'item' => $offer]))
                 ->sortBy(fn ($entry) => $entry['at']?->getTimestamp() ?? 0)
                 ->values();
         }
@@ -198,6 +215,10 @@ class ChatController extends Controller
             'conversations' => $conversations,
             'active' => $active,
             'timeline' => $timeline,
+            'olderMessagesUrl' => $hasOlderMessages && $messageLimit < self::MAX_MESSAGES
+                ? route('chat.show', ['conversation' => $active, 'pesan' => $messageLimit + self::MESSAGES_PER_PAGE])
+                    .'#pesan-'.$active->messages->first()->message_id
+                : null,
             'filter' => $filter,
             'search' => $search,
         ]);

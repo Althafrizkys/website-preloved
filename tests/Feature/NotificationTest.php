@@ -252,6 +252,7 @@ class NotificationTest extends TestCase
         $this->createNotifications($user, 5, ['product_id' => $product->product_id, 'notification_type' => 'transaksi', 'transaction_id' => $this->createTransaction($user, $product)->transaction_id]);
         $this->actingAs($user);
 
+        $this->get(route('home')); // isi cache kategori
         $before = $this->countQueries(fn () => $this->get(route('home'))->assertOk());
         $this->createNotifications($user, 40, ['product_id' => $product->product_id, 'notification_type' => 'transaksi', 'transaction_id' => $this->createTransaction($user, $product)->transaction_id]);
         $after = $this->countQueries(fn () => $this->get(route('home'))->assertOk());
