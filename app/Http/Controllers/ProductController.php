@@ -137,10 +137,12 @@ class ProductController extends Controller
     public function destroy(Product $product, ProductService $productService): RedirectResponse
     {
         Gate::authorize('delete', $product);
-        $productService->delete($product);
+        $deleted = $productService->delete($product);
 
         return redirect()
             ->route('home')
-            ->with('success', 'Postingan barang berhasil dihapus.');
+            ->with('success', $deleted
+                ? 'Postingan barang berhasil dihapus.'
+                : 'Postingan barang diarsipkan dan tidak tampil lagi. Riwayat chat dan transaksinya tetap tersimpan.');
     }
 }

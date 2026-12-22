@@ -32,7 +32,7 @@ class ProductPolicy
         return $this->isOwner($user, $product) && $product->status === 'tersedia';
     }
 
-    /** Barang yang diarsipkan admin hanya bisa dilihat pemilik dan admin. */
+    /** Barang yang diarsipkan hanya bisa dilihat pemilik dan admin. */
     public function view(?User $user, Product $product): bool
     {
         return ! $this->isArchived($product) || ($user && ($user->isAdmin() || $this->isOwner($user, $product)));

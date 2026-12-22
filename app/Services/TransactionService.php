@@ -425,7 +425,8 @@ class TransactionService
                     $product->stock += $item->quantity;
                     $product->update([
                         'stock' => $product->stock,
-                        'status' => 'tersedia',
+                        // Barang yang sudah diarsipkan tidak boleh tayang lagi karena pesanannya dibatalkan.
+                        'status' => $product->status === 'diarsipkan' ? 'diarsipkan' : 'tersedia',
                     ]);
                 }
 

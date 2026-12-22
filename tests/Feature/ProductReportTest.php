@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\CampusMeetingPoint;
 use App\Models\Category;
+use App\Models\Conversation;
 use App\Models\Product;
 use App\Models\ProductReport;
 use App\Models\User;
+use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -100,8 +103,58 @@ class ProductReportTest extends TestCase
         $this->assertSame('diarsipkan', $product->fresh()->status);
         $this->get(route('home'))->assertDontSee('Barang Bermasalah');
         $this->actingAs($buyer)->get(route('products.show', $product))->assertNotFound();
-        $this->actingAs($seller)->get(route('products.show', $product))->assertOk()->assertSee('diarsipkan admin');
+        $this->actingAs($seller)->get(route('products.show', $product))->assertOk()->assertSee('Barang ini diarsipkan');
         $this->actingAs($seller)->get(route('products.edit', $product))->assertForbidden();
+    }
+
+    public function test_barang_yang_diarsipkan_admin_tidak_tayang_lagi_saat_pesanan_dibatalkan(): void
+    {
+        $admin = $this->createUser('Admin', 'admin');
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($seller, ['stock' => 3]);
+        $point = CampusMeetingPoint::create(['campus' => 'UNSIKA', 'point_name' => 'Perpus', 'address_description' => 'Lobi', 'is_active' => true]);
+        $transaction = app(TransactionService::class)->createCodTransaction($buyer, $product, $point, 2);
+
+        $this->actingAs($admin)->delete(route('admin.products.destroy', $product));
+        $this->actingAs($seller)->post(route('transactions.cancel', $transaction))->assertSessionHasNoErrors();
+
+        $this->assertSame('dibatalkan', $transaction->fresh()->transaction_status);
+        $this->assertSame('diarsipkan', $product->fresh()->status);
+        $this->actingAs($buyer)->get(route('products.show', $product))->assertNotFound();
+    }
+
+    public function test_penjual_menghapus_barang_bertransaksi_tidak_menghapus_riwayat(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($seller);
+        $point = CampusMeetingPoint::create(['campus' => 'UNSIKA', 'point_name' => 'Perpus', 'address_description' => 'Lobi', 'is_active' => true]);
+        $transaction = app(TransactionService::class)->createCodTransaction($buyer, $product, $point);
+
+        $this->actingAs($seller)->delete(route('products.destroy', $product))->assertRedirect(route('home'));
+
+        $this->assertSame('diarsipkan', $product->fresh()->status);
+        $this->assertSame(1, $transaction->items()->count());
+        $this->actingAs($buyer)->get(route('transactions.show', $transaction))->assertOk()->assertSee('Barang Preloved');
+    }
+
+    public function test_penjual_menghapus_barang_tidak_menghapus_chat_dan_laporan(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $chatted = $this->createProduct($seller);
+        $conversation = Conversation::create(['product_id' => $chatted->product_id, 'buyer_id' => $buyer->user_id, 'seller_id' => $seller->user_id]);
+        $conversation->messages()->create(['sender_id' => $seller->user_id, 'message_text' => 'Transfer dulu ya']);
+        $reported = $this->createProduct($seller);
+        ProductReport::create(['product_id' => $reported->product_id, 'reporter_id' => $buyer->user_id, 'reason' => 'penipuan']);
+
+        $this->actingAs($seller)->delete(route('products.destroy', $chatted));
+        $this->actingAs($seller)->delete(route('products.destroy', $reported));
+
+        $this->assertDatabaseCount('messages', 1);
+        $this->assertDatabaseCount('product_reports', 1);
+        $this->get(route('home'))->assertDontSee('Barang Preloved');
     }
 
     private function createUser(string $name, string $role = 'user'): User
