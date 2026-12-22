@@ -166,6 +166,10 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('wishlist')
         ->middleware('throttle:kirim-pesan')
         ->name('chat.wishlist.start');
+    Route::post('/toko/{user}/chat', [ChatController::class, 'startDirect'])
+        ->whereNumber('user')
+        ->middleware('throttle:kirim-pesan')
+        ->name('chat.direct.start');
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/{conversation}', [ChatController::class, 'show'])
         ->whereNumber('conversation')

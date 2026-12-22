@@ -27,7 +27,7 @@
                 <p class="mt-3 text-[16px] leading-relaxed text-[#3f5249]">@yield('message')</p>
                 <div class="mt-6 flex flex-wrap gap-2.5">
                     <a href="{{ url('/') }}" class="inline-flex h-12 items-center rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] px-6 text-[15px] font-extrabold text-white shadow-[0_8px_20px_rgba(0,82,63,0.25)] transition hover:brightness-110">Ke Beranda</a>
-                    <a href="javascript:history.back()" class="inline-flex h-12 items-center rounded-full bg-[#e4eee9] px-6 text-[15px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">Kembali</a>
+                    <a href="{{ url('/') }}" data-history-back class="inline-flex h-12 items-center rounded-full bg-[#e4eee9] px-6 text-[15px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">Kembali</a>
                     @hasSection('extra')
                         @yield('extra')
                     @endif
@@ -42,5 +42,14 @@
     <footer class="px-4 pb-6 text-center text-[13px] text-[#5b6770]">
         Butuh bantuan? Email <a href="mailto:seklov.app@gmail.com" class="font-bold text-[#00523f] underline">seklov.app@gmail.com</a>
     </footer>
+
+    <script nonce="{{ Vite::cspNonce() }}">
+        document.querySelector('[data-history-back]').addEventListener('click', (event) => {
+            if (history.length > 1) {
+                event.preventDefault();
+                history.back();
+            }
+        });
+    </script>
 </body>
 </html>

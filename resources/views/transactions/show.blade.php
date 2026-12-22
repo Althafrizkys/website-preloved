@@ -156,7 +156,7 @@
                             </button>
                         </form>
 
-                            <script>
+                            <script nonce="{{ Vite::cspNonce() }}">
                                 document.addEventListener('DOMContentLoaded', function () {
                                     const stars = document.querySelectorAll('.star-btn');
                                     const ratingInput = document.getElementById('ratingInput');
@@ -222,7 +222,7 @@
                 @endif
 
                 @if ($transaction->canBeCompleted())
-                    <form method="POST" action="{{ route('transactions.complete', $transaction) }}" class="sm:col-span-2" onsubmit="return confirm('Apakah transaksi COD telah selesai dan barang sudah diterima/diserahkan?')">
+                    <form method="POST" action="{{ route('transactions.complete', $transaction) }}" class="sm:col-span-2" data-confirm="Apakah transaksi COD telah selesai dan barang sudah diterima/diserahkan?">
                         @csrf
                         <button type="submit" class="h-[52px] w-full cursor-pointer rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-[15px] font-extrabold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110">Tandai COD Selesai</button>
                     </form>
@@ -249,7 +249,7 @@
                 </a>
 
                 @if (in_array($transaction->transaction_status, ['menunggu', 'dijadwalkan'], true))
-                    <form method="POST" action="{{ route('transactions.cancel', $transaction) }}" class="sm:col-span-2" onsubmit="return confirm('Yakin ingin membatalkan pesanan COD ini?')">
+                    <form method="POST" action="{{ route('transactions.cancel', $transaction) }}" class="sm:col-span-2" data-confirm="Yakin ingin membatalkan pesanan COD ini?">
                         @csrf
                         <button type="submit" class="h-12 w-full cursor-pointer rounded-full border-[1.5px] border-[#e8c9c9] bg-white text-[15px] font-bold text-[#a12b2b] transition hover:bg-[#fdf3f3]">Batalkan Pesanan</button>
                     </form>

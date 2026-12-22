@@ -93,7 +93,7 @@
             @endphp
 
             <section id="filter-barang" class="mt-5 scroll-mt-4 sm:mt-7" aria-label="Filter barang">
-                <form method="GET" action="{{ route('home') }}#filter-barang" onchange="if (event.target.type === 'radio') this.submit()" class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <form method="GET" action="{{ route('home') }}#filter-barang" data-auto-submit="radio" class="flex flex-wrap items-center gap-2 sm:gap-2.5">
                     @if ($search !== '')
                         <input type="hidden" name="q" value="{{ $search }}">
                     @endif

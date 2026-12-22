@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductMedia;
 use App\Models\User;
+use App\Services\VideoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -92,6 +94,56 @@ class PhotoPrivacyTest extends TestCase
             ->assertSessionHasErrors('profile_photo');
     }
 
+    public function test_video_barang_disimpan_tanpa_metadata_dan_ukurannya_tetap(): void
+    {
+        $box = fn (string $type, string $content) => pack('N', strlen($content) + 8).$type.$content;
+        $location = $box('udta', $box("\xA9xyz", '-6.3227+107.3376/'));
+        $video = $box('ftyp', 'isom'.pack('N', 512).'isommp42')
+            .$box('moov', $box('mvhd', str_repeat("\0", 100)).$box('trak', $box('tkhd', str_repeat("\1", 84)).$location).$location)
+            .$box('mdat', 'ISI-VIDEO');
+
+        $media = $this->uploadVideo('video.mp4', $video);
+
+        $stored = Storage::disk('public')->get($media->media_url);
+        $this->assertSame(strlen($video), strlen($stored));
+        $this->assertStringNotContainsString('107.3376', $stored);
+        $this->assertStringNotContainsString('udta', $stored);
+        $this->assertStringEndsWith('ISI-VIDEO', $stored);
+
+        // Video lama dibersihkan lewat perintah, dan aman dijalankan berulang kali.
+        Storage::disk('public')->put($media->media_url, $video);
+        $this->artisan('seklov:rapikan-video')->expectsOutput('1 video dibersihkan, 0 gagal.');
+        $this->assertSame($stored, Storage::disk('public')->get($media->media_url));
+        $this->artisan('seklov:rapikan-video')->expectsOutput('0 video dibersihkan, 0 gagal.');
+        $this->assertCount(1, array_filter(Storage::disk('public')->allFiles('products'), fn ($path) => str_contains($path, '.mp4')));
+    }
+
+    public function test_metadata_webm_dihapus_dan_video_rusak_tetap_utuh(): void
+    {
+        $element = fn (string $id, string $content) => $id.pack('J', (1 << 56) | strlen($content)).$content;
+        $header = $element("\x1A\x45\xDF\xA3", "\x42\x82\x84webm");
+        $file = tempnam(sys_get_temp_dir(), 'video');
+
+        foreach (['LOKASI-RUMAH', str_repeat('LOKASI-RUMAH', 50)] as $tags) {
+            $video = $header.$element("\x18\x53\x80\x67", $element("\x12\x54\xC3\x67", $tags).$element("\x1F\x43\xB6\x75", 'ISI-VIDEO'));
+            file_put_contents($file, $video);
+
+            $this->assertTrue((new VideoService)->clean($file));
+            $this->assertSame(strlen($video), strlen(file_get_contents($file)));
+            $this->assertStringNotContainsString('LOKASI', file_get_contents($file));
+            $this->assertStringEndsWith('ISI-VIDEO', file_get_contents($file));
+            $this->assertFalse((new VideoService)->clean($file));
+        }
+
+        foreach (['', 'bukan video sama sekali', pack('N', 9999).'moovxx'] as $broken) {
+            file_put_contents($file, $broken);
+            $this->assertFalse((new VideoService)->clean($file));
+            $this->assertSame($broken, file_get_contents($file));
+        }
+
+        unlink($file);
+    }
+
     public function test_foto_profil_dan_wishlist_disimpan_tanpa_metadata(): void
     {
         $user = $this->createUser();
@@ -156,10 +208,17 @@ class PhotoPrivacyTest extends TestCase
         $this->assertSame($clean, $disk->get($media->media_url));
     }
 
-    private function uploadProduct(UploadedFile $photo): Product
+    private function uploadVideo(string $name, string $content): ProductMedia
+    {
+        $product = $this->uploadProduct($this->photoWithLocation(100, 50), ['video' => UploadedFile::fake()->createWithContent($name, $content)]);
+
+        return $product->media()->where('media_type', 'video')->firstOrFail();
+    }
+
+    private function uploadProduct(UploadedFile $photo, array $extra = []): Product
     {
         $this->actingAs($this->createUser())
-            ->post(route('products.store'), $this->productData($photo))
+            ->post(route('products.store'), $this->productData($photo) + $extra)
             ->assertSessionHasNoErrors();
 
         return Product::query()->latest('product_id')->firstOrFail();

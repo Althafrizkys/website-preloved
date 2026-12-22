@@ -13,8 +13,10 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Models\UserBlock;
 use App\Models\WishlistRequest;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Maatwebsite\Excel\Excel as ExcelFormat;
 use Maatwebsite\Excel\Facades\Excel;
@@ -22,6 +24,7 @@ use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use RuntimeException;
 use Tests\TestCase;
 
 class HardeningTest extends TestCase
@@ -92,6 +95,96 @@ class HardeningTest extends TestCase
 
         $this->get(route('notifications.index'))->assertRedirect(route('login'));
         $this->assertGuest();
+    }
+
+    public function test_csp_hanya_mengizinkan_skrip_bernonce(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($seller);
+        $transaction = $this->createTransaction($buyer, $seller, $product);
+        $transaction->update(['transaction_status' => 'selesai']);
+        $admin = $this->createUser('Admin');
+        $admin->forceFill(['role' => 'admin'])->save();
+
+        $pages = [
+            [null, ['/', '/login', '/register', '/admin/login', '/bantuan', '/halaman-yang-tidak-ada', route('products.show', $product)]],
+            [$buyer, [route('transactions.show', $transaction), route('wishlist.index'), route('wishlist.create'), route('chat.index'), route('store.show', $seller)]],
+            [$seller, [route('products.edit', $product), route('products.create'), route('profile.me')]],
+            [$admin, ['/admin', '/admin?bagian=titik-cod', '/admin?bagian=produk', '/admin?bagian=pengguna', '/admin?bagian=laporan']],
+        ];
+
+        $nonces = [];
+        foreach ($pages as [$user, $urls]) {
+            $user ? $this->actingAs($user) : null;
+
+            foreach ($urls as $url) {
+                $response = $this->get($url);
+                $policy = (string) $response->headers->get('Content-Security-Policy');
+                $this->assertSame(1, preg_match("/script-src 'self' 'nonce-(\w+)';/", $policy, $match), $url);
+                $nonces[] = $match[1];
+
+                preg_match_all('/<script\b[^>]*>/', $response->getContent(), $scripts);
+                foreach ($scripts[0] as $script) {
+                    $this->assertStringContainsString('nonce="'.$match[1].'"', $script, $url);
+                }
+                $this->assertDoesNotMatchRegularExpression('/<[^>]+\son[a-z]+=["\']|javascript:/i', $response->getContent(), $url);
+            }
+        }
+
+        $this->assertSame($nonces, array_unique($nonces));
+    }
+
+    public function test_database_menolak_rating_dan_percakapan_ganda(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $transaction = $this->createTransaction($buyer, $seller, $product = $this->createProduct($seller));
+        $rating = ['transaction_id' => $transaction->transaction_id, 'reviewer_id' => $buyer->user_id, 'reviewed_user_id' => $seller->user_id, 'stars' => 5];
+        $conversation = ['product_id' => $product->product_id, 'buyer_id' => $buyer->user_id, 'seller_id' => $seller->user_id];
+
+        foreach (['ratings' => $rating, 'conversations' => $conversation] as $table => $row) {
+            DB::table($table)->insert($row);
+            $this->assertThrows(fn () => DB::table($table)->insert($row), UniqueConstraintViolationException::class);
+        }
+
+        // Migrasinya berhenti sebelum mengubah apa pun kalau masih ada data ganda.
+        $migration = require database_path('migrations/2026_12_23_000000_add_unique_indexes_to_ratings_and_conversations.php');
+        $migration->down();
+        DB::table('conversations')->insert($conversation);
+        $this->assertThrows(fn () => $migration->up(), RuntimeException::class);
+        DB::table('ratings')->insert($rating);
+
+        $this->artisan('seklov:cek-data')
+            ->expectsOutput('Rating ganda: 1')
+            ->expectsOutput('Percakapan ganda: 1')
+            ->expectsOutput('Akun Google yang password-nya perlu diganti: 0');
+    }
+
+    public function test_hanya_akun_google_yang_belum_pernah_otp_yang_diganti_passwordnya(): void
+    {
+        $accounts = [];
+        foreach (['mencurigakan', 'sudah-otp', 'daftar-google', 'sudah-reset', 'tanpa-google'] as $case) {
+            $user = $accounts[$case] = $this->createUser($case);
+            $user->forceFill(['google_id' => $case === 'tanpa-google' ? null : $case])->save();
+
+            if ($case !== 'daftar-google') {
+                DB::table('email_verifications')->insert([
+                    'user_id' => $user->user_id, 'token' => 'x', 'expires_at' => now(),
+                    'verified_at' => $case === 'sudah-otp' ? now() : null,
+                ]);
+            }
+            if ($case === 'sudah-reset') {
+                DB::table('password_resets')->insert(['user_id' => $user->user_id, 'token' => 'x', 'expires_at' => now(), 'used_at' => now()]);
+            }
+        }
+
+        $this->artisan('seklov:cek-data')->expectsOutput('Akun Google yang password-nya perlu diganti: 1');
+        $this->artisan('seklov:amankan-akun-google')->expectsOutput('1 akun diamankan.');
+
+        foreach ($accounts as $case => $user) {
+            $this->assertSame($case !== 'mencurigakan', Hash::check('password', $user->fresh()->password), $case);
+        }
     }
 
     public function test_kiriman_beruntun_dibatasi_per_pengguna(): void

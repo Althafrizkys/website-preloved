@@ -14,8 +14,16 @@
         </header>
 
         <main class="mx-auto max-w-[1272px] px-4 pt-5 pb-10 sm:px-6">
-            <a href="{{ $active?->wishlist_request_id ? route('wishlist.index') : ($active?->product ? route('products.show', $active->product) : route('home')) }}" class="mb-3 inline-flex h-10 items-center gap-2 rounded-full bg-[#e4eee9] px-4 text-[14px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">
-                <span aria-hidden="true">←</span> {{ $active?->wishlist_request_id ? 'Kembali ke permintaan barang' : ($active ? 'Kembali ke produk' : 'Kembali ke beranda') }}
+            @php
+                [$backUrl, $backLabel] = match (true) {
+                    $active === null => [route('home'), 'Kembali ke beranda'],
+                    $active->wishlist_request_id !== null => [route('wishlist.index'), 'Kembali ke permintaan barang'],
+                    $active->product !== null => [route('products.show', $active->product), 'Kembali ke produk'],
+                    default => [route('store.show', (int) $active->buyer_id === (int) auth()->id() ? $active->seller_id : $active->buyer_id), 'Kembali ke profil'],
+                };
+            @endphp
+            <a href="{{ $backUrl }}" class="mb-3 inline-flex h-10 items-center gap-2 rounded-full bg-[#e4eee9] px-4 text-[14px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">
+                <span aria-hidden="true">←</span> {{ $backLabel }}
             </a>
 
             <div class="flex h-[calc(100vh-200px)] min-h-[440px] gap-4 sm:min-h-[580px]">

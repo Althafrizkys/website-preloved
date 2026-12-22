@@ -13,7 +13,10 @@ use Throwable;
 
 class ProductMediaService
 {
-    public function __construct(private readonly PhotoService $photos) {}
+    public function __construct(
+        private readonly PhotoService $photos,
+        private readonly VideoService $videos,
+    ) {}
 
     /**
      * Simpan media baru dan hapus catatan media yang dipilih dalam transaksi pemanggil.
@@ -129,6 +132,8 @@ class ProductMediaService
         $directory = 'products/'.$product->product_id;
         $extension = strtolower((string) $file->extension());
         $filename = Str::uuid().'.'.$extension;
+        // Dibersihkan di file sementara, jadi video yang masih memuat lokasi tidak pernah masuk folder publik.
+        $this->videos->clean($file->getRealPath());
         $path = Storage::disk('public')->putFileAs($directory, $file, $filename);
 
         if ($path === false) {

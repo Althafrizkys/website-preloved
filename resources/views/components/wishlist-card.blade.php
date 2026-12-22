@@ -65,7 +65,7 @@
         @if ($isOwner)
             <div class="mt-auto grid grid-cols-2 gap-1.5 pt-2.5">
                 <a href="{{ route('wishlist.edit', $wishlist) }}" class="inline-flex h-10 items-center justify-center rounded-full bg-[#e4eee9] text-[13px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">Edit</a>
-                <form method="POST" action="{{ route('wishlist.destroy', $wishlist) }}" onsubmit="return confirm('Hapus permintaan barang ini?')">
+                <form method="POST" action="{{ route('wishlist.destroy', $wishlist) }}" data-confirm="Hapus permintaan barang ini?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="h-10 w-full cursor-pointer rounded-full border-[1.5px] border-[#e8c9c9] bg-white text-[13px] font-bold text-[#a12b2b] transition hover:bg-[#fdf3f3]">Hapus</button>

@@ -80,6 +80,30 @@ class Conversation extends Model
     }
 
     /**
+     * Chat langsung dari profil, tanpa barang atau wishlist. Percakapan yang sudah ada dipakai lagi,
+     * siapa pun yang memulainya.
+     */
+    public static function findOrStartDirect(User $starter, User $other): self
+    {
+        return DB::transaction(function () use ($starter, $other): self {
+            $ids = [$starter->user_id, $other->user_id];
+            User::query()->whereKey($ids)->orderBy('user_id')->lockForUpdate()->get();
+
+            return static::query()
+                ->whereNull('product_id')
+                ->whereNull('wishlist_request_id')
+                ->whereIn('buyer_id', $ids)
+                ->whereIn('seller_id', $ids)
+                ->first() ?? static::create(['buyer_id' => $starter->user_id, 'seller_id' => $other->user_id]);
+        });
+    }
+
+    public function isDirect(): bool
+    {
+        return $this->product_id === null && $this->wishlist_request_id === null;
+    }
+
+    /**
      * Tawaran yang sudah diterima dan belum dipakai untuk transaksi.
      */
     public function agreedOffer(): ?Negotiation

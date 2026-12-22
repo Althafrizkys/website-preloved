@@ -42,7 +42,7 @@
                     @else
                         <span class="inline-flex h-11 items-center rounded-full bg-[#dcefe6] px-5 text-[14px] font-bold text-[#00523f]">Barang sudah terjual</span>
                     @endif
-                    <form method="POST" action="{{ route('products.destroy', $product) }}" onsubmit="return confirm('Hapus postingan barang ini? Tindakan ini tidak dapat dibatalkan.')">
+                    <form method="POST" action="{{ route('products.destroy', $product) }}" data-confirm="Hapus postingan barang ini? Tindakan ini tidak dapat dibatalkan.">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="h-11 cursor-pointer rounded-full border-2 border-[#e8c9c9] bg-white px-5 text-[14px] font-bold text-[#a12b2b] transition hover:bg-[#fdecec]">Hapus postingan</button>

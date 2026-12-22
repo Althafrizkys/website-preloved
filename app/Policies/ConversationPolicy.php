@@ -14,6 +14,15 @@ class ConversationPolicy
             || (int) $conversation->seller_id === (int) $user->user_id;
     }
 
+    /** Chat dari halaman profil, tanpa barang tertentu. */
+    public function startDirect(User $user, User $other): bool
+    {
+        return ! $user->isAdmin()
+            && ! $other->isAdmin()
+            && (int) $other->user_id !== (int) $user->user_id
+            && (bool) $other->is_active;
+    }
+
     public function start(User $user, Product $product): bool
     {
         return ! $user->isAdmin()
