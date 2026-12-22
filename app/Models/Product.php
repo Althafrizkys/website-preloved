@@ -65,6 +65,11 @@ class Product extends Model
         return $this->hasMany(TransactionItem::class, 'product_id', 'product_id');
     }
 
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'product_id', 'product_id');
+    }
+
     public function boosts(): HasMany
     {
         return $this->hasMany(ProductBoost::class, 'product_id', 'product_id');

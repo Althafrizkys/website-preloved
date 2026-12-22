@@ -88,15 +88,42 @@ class ProductService
         });
     }
 
-    public function delete(Product $product): void
+    /**
+     * Hapus barang. Barang yang sudah punya transaksi, percakapan, atau laporan hanya diarsipkan,
+     * supaya riwayat dan bukti laporannya tidak ikut terhapus.
+     *
+     * @return bool True kalau dihapus permanen, false kalau diarsipkan.
+     */
+    public function delete(Product $product): bool
     {
         $paths = $this->mediaService->pathsForProduct($product);
 
-        DB::transaction(function () use ($product): void {
-            $product->delete();
+        $deleted = DB::transaction(function () use ($product): bool {
+            $lockedProduct = Product::query()
+                ->where('product_id', $product->product_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $hasHistory = $lockedProduct->transactionItems()->exists()
+                || $lockedProduct->conversations()->exists()
+                || $lockedProduct->reports()->exists();
+
+            if ($hasHistory) {
+                $lockedProduct->update(['status' => 'diarsipkan', 'stock' => 0]);
+
+                return false;
+            }
+
+            $lockedProduct->delete();
+
+            return true;
         });
 
-        $this->mediaService->deleteFiles($paths);
+        if ($deleted) {
+            $this->mediaService->deleteFiles($paths);
+        }
+
+        return $deleted;
     }
 
     /**

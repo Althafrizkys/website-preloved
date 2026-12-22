@@ -75,7 +75,7 @@ class ProfileController extends Controller
         $wishlistsQuery = fn () => $user->wishlistRequests()
             ->when(! $isOwner, fn ($q) => $q->where('status', 'aktif')->where('expired_at', '>', now()));
         $ratingsQuery = fn () => $user->receivedRatings();
-        $favoritesQuery = fn () => $user->favoriteProducts();
+        $favoritesQuery = fn () => $user->favoriteProducts()->where('products.status', '!=', 'diarsipkan');
 
         $counts = [
             'shop' => $productsQuery()->count(),
