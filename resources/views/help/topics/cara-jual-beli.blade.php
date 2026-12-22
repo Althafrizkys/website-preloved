@@ -19,5 +19,7 @@
 <h2 class="mt-7 text-[19px] font-extrabold text-[#00382a]">Tidak menemukan barangnya?</h2>
 <p class="mt-2">Tulis di <a href="{{ route('wishlist.index') }}" class="font-bold text-[#00523f] underline">Permintaan barang</a>. Mahasiswa yang punya barangnya bisa langsung menawarkan lewat chat.</p>
 
+@if (config('seklov.boost.enabled'))
 <h2 class="mt-7 text-[19px] font-extrabold text-[#00382a]">Boost barang</h2>
 <p class="mt-2">Pemilik barang bisa memakai <strong>Boost</strong> (3, 5, atau 7 hari) agar barangnya tampil paling atas di Beranda dengan label Boost. Saat ini pembayaran boost masih dalam mode uji coba, jadi boost aktif tanpa biaya.</p>
+@endif

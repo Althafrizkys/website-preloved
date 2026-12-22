@@ -48,7 +48,7 @@ class FavoriteController extends Controller
         $attributes = [
             'title' => 'Barangmu difavoritkan — '.$product->product_name,
             'message' => $count > 1
-                ? $count.' orang menyimpan "'.$product->product_name.'" ke favorit. Pertimbangkan boost supaya cepat laku.'
+                ? $count.' orang menyimpan "'.$product->product_name.'" ke favorit.'.(config('seklov.boost.enabled') ? ' Pertimbangkan boost supaya cepat laku.' : '')
                 : 'Seseorang menyimpan "'.$product->product_name.'" ke favorit.',
         ];
 

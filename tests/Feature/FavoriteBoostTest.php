@@ -13,6 +13,13 @@ class FavoriteBoostTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['seklov.boost.enabled' => true]);
+    }
+
     public function test_user_bisa_menyimpan_dan_menghapus_favorit(): void
     {
         $buyer = $this->createUser('Pembeli');
@@ -136,6 +143,39 @@ class FavoriteBoostTest extends TestCase
         $this->postJson(route('products.favorite', $product))->assertOk()->assertJson(['favorited' => false]);
         $this->postJson(route('products.favorite', $product))->assertForbidden();
         $this->assertDatabaseCount('product_favorites', 0);
+    }
+
+    public function test_boost_yang_dimatikan_tidak_tampil_dan_tidak_bisa_dibeli(): void
+    {
+        config(['seklov.boost.enabled' => false]);
+        $seller = $this->createUser('Penjual');
+        $old = $this->createProduct($seller, ['product_name' => 'Pernah Diboost']);
+        $old->forceFill(['created_at' => now()->subDay()])->save();
+        $this->createProduct($seller, ['product_name' => 'Barang Baru Biasa']);
+        ProductBoost::create([
+            'product_id' => $old->product_id,
+            'user_id' => $seller->user_id,
+            'days' => 7,
+            'price' => 5000,
+            'payment_method' => 'simulasi',
+            'starts_at' => now(),
+            'ends_at' => now()->addDays(7),
+        ]);
+
+        $this->get(route('home'))->assertOk()->assertSeeInOrder(['Barang Baru Biasa', 'Pernah Diboost'])->assertDontSee('Boost');
+        $this->actingAs($this->createUser('Pembeli'))->postJson(route('products.favorite', $old));
+
+        $this->actingAs($seller);
+        foreach ([route('products.show', ['product' => $old, 'boost' => 'open']), route('products.edit', $old), route('notifications.index'), route('profile.me')] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('data-boost', false)->assertDontSee('Boost barang');
+        }
+        $this->get(route('help.show', 'cara-jual-beli'))->assertDontSee('Boost');
+        $this->get(route('help.show', 'syarat-ketentuan'))->assertDontSee('Boost')->assertSee('Perilaku pengguna');
+
+        $this->get(route('products.boost', $old))->assertNotFound();
+        $this->post(route('products.boost.store', $old), ['days' => 3])->assertNotFound();
+        $this->assertDatabaseCount('product_boosts', 1);
+        $this->assertStringNotContainsString('Pertimbangkan boost', \App\Models\UserNotification::firstOrFail()->message);
     }
 
     public function test_boost_hanya_untuk_pemilik_dan_paket_yang_ada(): void

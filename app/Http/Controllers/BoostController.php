@@ -16,6 +16,7 @@ class BoostController extends Controller
     /** Boost sekarang berupa modal di halaman produk; alamat lama diarahkan ke sana. */
     public function show(Product $product): RedirectResponse
     {
+        abort_unless(config('seklov.boost.enabled'), 404);
         Gate::authorize('boost', $product);
 
         return redirect()->route('products.show', ['product' => $product, 'boost' => 'open']);
@@ -23,6 +24,7 @@ class BoostController extends Controller
 
     public function store(Request $request, Product $product): RedirectResponse
     {
+        abort_unless(config('seklov.boost.enabled'), 404);
         Gate::authorize('boost', $product);
 
         $packages = config('seklov.boost.packages');
