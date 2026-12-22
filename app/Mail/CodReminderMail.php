@@ -5,11 +5,10 @@ namespace App\Mail;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\CodReminderService;
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
-class CodReminderMail extends Mailable
+class CodReminderMail extends QueuedMail
 {
     public function __construct(
         public Transaction $transaction,

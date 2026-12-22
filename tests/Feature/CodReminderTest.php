@@ -42,9 +42,9 @@ class CodReminderTest extends TestCase
         $this->assertStringContainsString('Penjual Seklov', $buyerNote->message);
         $this->assertSame(route('transactions.show', $transaction), $buyerNote->target_url);
 
-        Mail::assertSent(CodReminderMail::class, 2);
-        Mail::assertSent(CodReminderMail::class, fn (CodReminderMail $mail) => $mail->hasTo($buyer->email));
-        Mail::assertSent(CodReminderMail::class, fn (CodReminderMail $mail) => $mail->hasTo($seller->email));
+        Mail::assertQueued(CodReminderMail::class, 2);
+        Mail::assertQueued(CodReminderMail::class, fn (CodReminderMail $mail) => $mail->hasTo($buyer->email));
+        Mail::assertQueued(CodReminderMail::class, fn (CodReminderMail $mail) => $mail->hasTo($seller->email));
 
         // Dijalankan lagi: tidak ada pengingat ganda.
         $this->artisan('seklov:pengingat-cod')->expectsOutput('0 transaksi diingatkan.');
@@ -61,7 +61,7 @@ class CodReminderTest extends TestCase
         $this->artisan('seklov:pengingat-cod')->expectsOutput('0 transaksi diingatkan.');
 
         $this->assertSame(0, UserNotification::where('notification_type', 'pengingat_cod')->count());
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
     }
 
     public function test_email_berisi_tiket_cod(): void
