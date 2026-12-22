@@ -641,6 +641,19 @@ class TransactionCodTest extends TestCase
         $this->assertSame(route('transactions.chat', $transaction), $buyerNotification->target_url);
     }
 
+    public function test_notifikasi_transaksi_menyimpan_transaksinya_sendiri(): void
+    {
+        [$seller, $buyer, , $transaction] = $this->buatTransaksiLewatCheckout();
+        $this->actingAs($seller)->post(route('transactions.confirm', $transaction));
+        $this->actingAs($buyer)->post(route('transactions.complete', $transaction));
+
+        $this->assertSame(
+            [$transaction->transaction_id],
+            UserNotification::where('notification_type', 'transaksi')->distinct()->pluck('transaction_id')->all(),
+        );
+        $this->assertSame(5, UserNotification::where('notification_type', 'transaksi')->count());
+    }
+
     public function test_notifikasi_transaksi_tanpa_transaksi_mengarah_ke_daftar_transaksi(): void
     {
         $seller = $this->createUser('Penjual');

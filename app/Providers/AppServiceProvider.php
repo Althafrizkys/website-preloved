@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Models\UserNotification;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
@@ -10,6 +9,8 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    private const POPUP_NOTIFICATIONS_PER_ROLE = 15;
+
     /**
      * Register any application services.
      */
@@ -26,24 +27,21 @@ class AppServiceProvider extends ServiceProvider
         // Semua ->links() memakai tampilan pagination bergaya Seklov.
         Paginator::defaultView('pagination::seklov');
 
-        View::composer(['components.navbar', 'notifications._modal', 'notifications.index'], function ($view) {
+        // Popup notifikasi disertakan dari navbar, jadi datanya cukup dimuat sekali di sini.
+        View::composer('components.navbar', function ($view) {
             if (Auth::check()) {
                 $user = Auth::user();
-                $notifications = $user->notifications()
-                    ->with([
-                        'product' => fn ($query) => $query->with([
-                            'media' => fn ($mediaQuery) => $mediaQuery->where('media_type', 'foto')->orderBy('display_order'),
-                        ]),
-                        'negotiation',
-                        'transaction',
-                    ])
-                    ->orderByDesc('created_at')
-                    ->orderByDesc('notification_id')
+                // Popup punya tab penjual dan pembeli, jadi keduanya diambil terpisah supaya tidak ada tab yang kosong.
+                $latest = fn (string $role) => $user->notifications()
+                    ->where('role', $role)
+                    ->withCardRelations()
+                    ->latestFirst()
+                    ->limit(self::POPUP_NOTIFICATIONS_PER_ROLE)
                     ->get();
 
                 $view->with([
-                    'notifications' => $notifications,
-                    'unreadNotificationCount' => $notifications->where('is_read', false)->count(),
+                    'notifications' => $latest('penjual')->concat($latest('pembeli')),
+                    'unreadNotificationCount' => $user->notifications()->unread()->count(),
                     'cartCount' => \App\Models\CartItem::query()->where('user_id', $user->user_id)->count(),
                 ]);
             } else {

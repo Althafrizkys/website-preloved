@@ -212,6 +212,7 @@ class CartService
             UserNotification::create([
                 'user_id' => $sellerId,
                 'product_id' => $firstProduct->product_id,
+                'transaction_id' => $transaction->transaction_id,
                 'role' => 'penjual',
                 'notification_type' => 'transaksi',
                 'title' => 'Pembelian masuk — '.$firstProduct->product_name.(count($lines) > 1 ? ' +'.(count($lines) - 1) : ''),
@@ -223,6 +224,7 @@ class CartService
             UserNotification::create([
                 'user_id' => $buyer->user_id,
                 'product_id' => $firstProduct->product_id,
+                'transaction_id' => $transaction->transaction_id,
                 'role' => 'pembeli',
                 'notification_type' => 'transaksi',
                 'title' => 'Pesanan berhasil dibuat — '.$firstProduct->product_name.(count($lines) > 1 ? ' +'.(count($lines) - 1) : ''),

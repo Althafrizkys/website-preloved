@@ -14,28 +14,39 @@ class NotificationController extends Controller
     {
         $user = $request->user();
 
+        $role = in_array($request->query('peran'), ['penjual', 'pembeli'], true)
+            ? $request->query('peran')
+            : ($user->notifications()->where('role', 'penjual')->exists() ? 'penjual' : 'pembeli');
+        $type = in_array($request->query('jenis'), ['negosiasi', 'transaksi', 'favorit'], true)
+            ? $request->query('jenis')
+            : 'semua';
+        $status = $request->query('status') === 'belum_dibaca' ? 'belum_dibaca' : 'semua';
+
         $notifications = $user->notifications()
-            ->with([
-                'product' => fn ($query) => $query->with([
-                    'media' => fn ($mediaQuery) => $mediaQuery->where('media_type', 'foto')->orderBy('display_order'),
-                ]),
-                'negotiation',
-                'transaction',
-            ])
-            ->orderByDesc('created_at')
-            ->orderByDesc('notification_id')
-            ->get();
+            ->where('role', $role)
+            ->when($status === 'belum_dibaca', fn ($query) => $query->unread())
+            // Pengingat COD tampil bersama transaksi.
+            ->when($type !== 'semua', fn ($query) => $query->whereIn(
+                'notification_type',
+                $type === 'transaksi' ? ['transaksi', 'pengingat_cod'] : [$type],
+            ))
+            ->withCardRelations()
+            ->latestFirst()
+            ->paginate(20)
+            ->withQueryString();
+        $unreadCount = $user->notifications()->unread()->count();
 
         if ($request->ajax() && ! $request->hasHeader('X-Requested-Full-Page')) {
             return response()->json([
-                'notifications' => $notifications,
-                'unread_count' => $notifications->where('is_read', false)->count(),
+                'notifications' => $notifications->items(),
+                'unread_count' => $unreadCount,
             ]);
         }
 
         return view('notifications.index', [
             'notifications' => $notifications,
-            'unreadCount' => $notifications->where('is_read', false)->count(),
+            'unreadCount' => $unreadCount,
+            'filters' => ['peran' => $role, 'jenis' => $type, 'status' => $status],
         ]);
     }
 

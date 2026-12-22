@@ -6,10 +6,12 @@ use App\Models\Category;
 use App\Models\Conversation;
 use App\Models\Negotiation;
 use App\Models\Product;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\NegotiationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class NotificationTest extends TestCase
@@ -241,6 +243,135 @@ class NotificationTest extends TestCase
             'original_price' => 12000000,
             'is_read' => false,
         ]);
+    }
+
+    public function test_jumlah_query_halaman_tidak_bertambah_mengikuti_jumlah_notifikasi(): void
+    {
+        $user = $this->createUser('Penjual');
+        $product = $this->createProduct($user);
+        $this->createNotifications($user, 5, ['product_id' => $product->product_id, 'notification_type' => 'transaksi', 'transaction_id' => $this->createTransaction($user, $product)->transaction_id]);
+        $this->actingAs($user);
+
+        $before = $this->countQueries(fn () => $this->get(route('home'))->assertOk());
+        $this->createNotifications($user, 40, ['product_id' => $product->product_id, 'notification_type' => 'transaksi', 'transaction_id' => $this->createTransaction($user, $product)->transaction_id]);
+        $after = $this->countQueries(fn () => $this->get(route('home'))->assertOk());
+
+        $this->assertSame($before, $after);
+        $this->assertLessThan(20, $this->countQueries(fn () => $this->get(route('notifications.index'))->assertOk()));
+    }
+
+    public function test_popup_memuat_notifikasi_terbaru_per_peran_dan_badge_menghitung_semua(): void
+    {
+        $user = $this->createUser('Mahasiswa');
+        $this->createNotifications($user, 1, ['role' => 'pembeli', 'title' => 'Kabar pembeli lama']);
+        $this->createNotifications($user, 20, ['role' => 'penjual', 'title' => 'Kabar penjual']);
+
+        $html = $this->actingAs($user)->get(route('home'))->assertSee('Kabar pembeli lama')->getContent();
+
+        $this->assertSame(15, substr_count($html, 'Kabar penjual'));
+        $this->assertStringContainsString('9+', $html);
+    }
+
+    public function test_halaman_notifikasi_dipaginasi_dan_difilter_di_server(): void
+    {
+        $user = $this->createUser('Mahasiswa');
+        $this->createNotifications($user, 25, ['notification_type' => 'transaksi', 'title' => 'Kabar transaksi', 'is_read' => true]);
+        $this->createNotifications($user, 1, ['notification_type' => 'negosiasi', 'title' => 'Kabar tawaran']);
+        $this->createNotifications($user, 1, ['role' => 'pembeli', 'notification_type' => 'transaksi', 'title' => 'Kabar pembelian']);
+        $this->actingAs($user);
+        $titles = fn (array $query) => $this->get(route('notifications.index', $query))->assertOk()
+            ->viewData('notifications')->pluck('title')->countBy()->all();
+
+        $this->assertSame(['Kabar tawaran' => 1, 'Kabar transaksi' => 19], $titles([]));
+        $this->assertSame(['Kabar transaksi' => 6], $titles(['page' => 2]));
+        $this->assertSame(['Kabar tawaran' => 1], $titles(['jenis' => 'negosiasi']));
+        $this->assertSame(['Kabar tawaran' => 1], $titles(['status' => 'belum_dibaca']));
+        $this->assertSame(['Kabar pembelian' => 1], $titles(['peran' => 'pembeli']));
+        // Parameter ngawur diabaikan, tidak membuat halaman error.
+        $this->assertSame(['Kabar tawaran' => 1, 'Kabar transaksi' => 19], $titles(['peran' => ['x'], 'jenis' => 'x']));
+    }
+
+    public function test_halaman_notifikasi_membuka_peran_pembeli_kalau_belum_pernah_berjualan(): void
+    {
+        $user = $this->createUser('Mahasiswa');
+        $this->createNotifications($user, 1, ['role' => 'pembeli', 'title' => 'Kabar pembelian']);
+
+        $notifications = $this->actingAs($user)->get(route('notifications.index'))->viewData('notifications');
+
+        $this->assertSame(['Kabar pembelian'], $notifications->pluck('title')->all());
+    }
+
+    public function test_migrasi_mengisi_transaksi_pada_notifikasi_lama(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $product = $this->createProduct($seller);
+        $this->createTransaction($seller, $product);
+        $latest = $this->createTransaction($seller, $product);
+        $this->createNotifications($seller, 1, ['product_id' => $product->product_id, 'notification_type' => 'transaksi', 'title' => 'Lama']);
+        $this->createNotifications($seller, 1, ['product_id' => $product->product_id, 'notification_type' => 'favorit', 'title' => 'Favorit']);
+
+        (require database_path('migrations/2026_12_22_000100_fill_transaction_id_on_notifications.php'))->up();
+
+        $this->assertSame($latest->transaction_id, UserNotification::where('title', 'Lama')->value('transaction_id'));
+        $this->assertNull(UserNotification::where('title', 'Favorit')->value('transaction_id'));
+    }
+
+    private function countQueries(callable $callback): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $callback();
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function createNotifications(User $user, int $count, array $attributes = []): void
+    {
+        for ($i = 0; $i < $count; $i++) {
+            UserNotification::create($attributes + [
+                'user_id' => $user->user_id,
+                'role' => 'penjual',
+                'notification_type' => 'negosiasi',
+                'title' => 'Notifikasi',
+                'message' => 'Contoh',
+            ]);
+        }
+    }
+
+    private function createProduct(User $seller): Product
+    {
+        return Product::create([
+            'seller_id' => $seller->user_id,
+            'category_id' => Category::firstOrCreate(['category_name' => 'Fashion'])->category_id,
+            'product_name' => 'Jaket Kampus',
+            'description' => 'Jaket kampus yang masih layak pakai.',
+            'price' => 100000,
+            'condition' => 'Baik',
+            'stock' => 5,
+            'status' => 'tersedia',
+        ]);
+    }
+
+    private function createTransaction(User $seller, Product $product): Transaction
+    {
+        $transaction = Transaction::create([
+            'buyer_id' => $this->createUser('Pembeli')->user_id,
+            'seller_id' => $seller->user_id,
+            'subtotal_price' => 100000,
+            'total_price' => 100000,
+            'payment_method' => 'cod',
+            'transaction_status' => 'menunggu',
+        ]);
+        $transaction->items()->create([
+            'product_id' => $product->product_id,
+            'quantity' => 1,
+            'agreed_price' => 100000,
+            'subtotal' => 100000,
+        ]);
+
+        return $transaction;
     }
 
     private function createUser(string $name = 'User'): User
