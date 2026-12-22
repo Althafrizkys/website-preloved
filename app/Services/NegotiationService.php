@@ -152,6 +152,16 @@ class NegotiationService
                 $this->fail('Tawaran ini sudah ditanggapi.');
             }
 
+            if ($status === 'diterima') {
+                if (! User::query()->whereKey($conversation->buyer_id)->value('is_active')) {
+                    $this->fail('Akun pembeli sudah tidak aktif, jadi tawarannya tidak bisa diterima.');
+                }
+
+                if (UserBlock::existsBetween((int) $conversation->buyer_id, (int) $conversation->seller_id)) {
+                    $this->fail('Tawaran tidak bisa diterima karena salah satu dari kalian memblokir yang lain.');
+                }
+            }
+
             $lockedOffer->update([
                 'status' => $status,
                 'responded_at' => now(),

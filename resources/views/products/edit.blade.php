@@ -15,6 +15,9 @@
     @if (session('success'))
         <p role="status" class="mb-5 rounded-[18px] bg-[#dcefe6] px-4 py-3 text-[14px] font-medium text-[#00523f]">{{ session('success') }}</p>
     @endif
+    @error('offered_price')
+        <p role="alert" class="mb-5 rounded-[18px] bg-[#fdecec] px-4 py-3 text-[14px] font-medium text-[#9b3434]">{{ $message }}</p>
+    @enderror
 
     <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-7">
         <div class="flex flex-col gap-4 sm:gap-5">

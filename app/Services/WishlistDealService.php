@@ -154,6 +154,14 @@ class WishlistDealService
                     $this->fail('Permintaan wishlist ini sudah tidak aktif.');
                 }
 
+                if (! User::query()->whereKey($conversation->seller_id)->value('is_active')) {
+                    $this->fail('Akun penjual sudah tidak aktif, jadi penawarannya tidak bisa diterima.');
+                }
+
+                if (UserBlock::existsBetween((int) $conversation->buyer_id, (int) $conversation->seller_id)) {
+                    $this->fail('Penawaran tidak bisa diterima karena salah satu dari kalian memblokir yang lain.');
+                }
+
                 if (
                     ($initialOffer->product_id === null && ! $initialOffer->offered_item_name)
                     || ($initialOffer->product_id !== null && (! $product || $product->status !== 'tersedia' || $product->stock < 1))

@@ -34,6 +34,6 @@ class NegotiationPolicy
 
         return (int) $negotiation->conversation->seller_id === (int) $user->user_id
             && $negotiation->status === 'menunggu'
-            && $negotiation->conversation->product->status === 'tersedia';
+            && $negotiation->conversation->product?->status === 'tersedia';
     }
 }
