@@ -8,6 +8,8 @@ return [
             5 => 4000,
             7 => 5000,
         ],
+        // Paket bisa disambung, tapi total masa boost dari sekarang tidak boleh lebih dari ini.
+        'max_active_days' => 14,
     ],
 
     // Alasan laporan barang: kunci => [label, penjelasan].

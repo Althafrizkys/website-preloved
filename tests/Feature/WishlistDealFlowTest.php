@@ -9,6 +9,7 @@ use App\Models\Negotiation;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\UserBlock;
 use App\Models\WishlistRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -182,6 +183,30 @@ class WishlistDealFlowTest extends TestCase
             ->assertSessionHasErrors('offered_price');
 
         $this->assertDatabaseCount('negotiations', 0);
+    }
+
+    public function test_penawaran_dari_penjual_nonaktif_atau_diblokir_tidak_bisa_diterima(): void
+    {
+        $owner = $this->createUser('Pemilik Wishlist');
+        $seller = $this->createUser('Calon Penjual');
+        $conversation = $this->startConversation($seller, $this->createWishlist($owner));
+        $this->post(route('wishlist-deals.store', $conversation), ['offered_price' => 120000]);
+        $offer = Negotiation::query()->firstOrFail();
+
+        // Alamat nego barang biasa tidak berlaku untuk penawaran wishlist.
+        $this->post(route('negotiations.accept', $offer))->assertForbidden();
+
+        $seller->forceFill(['is_active' => false])->save();
+        $this->actingAs($owner)->post(route('wishlist-deals.accept', $offer))->assertSessionHasErrors('offered_price');
+
+        $seller->forceFill(['is_active' => true])->save();
+        $block = UserBlock::create(['blocker_id' => $owner->user_id, 'blocked_id' => $seller->user_id]);
+        $this->post(route('wishlist-deals.accept', $offer))->assertSessionHasErrors('offered_price');
+        $this->assertSame('menunggu', $offer->fresh()->status);
+
+        $block->delete();
+        $this->post(route('wishlist-deals.accept', $offer))->assertSessionHasNoErrors();
+        $this->assertSame('diterima', $offer->fresh()->status);
     }
 
     private function startConversation(User $seller, WishlistRequest $wishlist): Conversation

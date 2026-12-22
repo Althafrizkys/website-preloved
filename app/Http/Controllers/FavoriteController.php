@@ -7,6 +7,7 @@ use App\Models\UserNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class FavoriteController extends Controller
 {
@@ -14,6 +15,12 @@ class FavoriteController extends Controller
     public function toggle(Request $request, Product $product): JsonResponse|RedirectResponse
     {
         $user = $request->user();
+
+        // Barang yang sudah tidak tayang tidak bisa disimpan, tapi yang terlanjur disimpan tetap bisa dilepas.
+        if (! $user->favoriteProducts()->whereKey($product->product_id)->exists()) {
+            Gate::authorize('view', $product);
+        }
+
         $result = $user->favoriteProducts()->toggle($product->product_id);
         $favorited = in_array($product->product_id, $result['attached'], false);
 

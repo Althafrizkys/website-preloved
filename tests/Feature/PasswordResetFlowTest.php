@@ -16,6 +16,8 @@ class PasswordResetFlowTest extends TestCase
 
     private const EMAIL = '2410631170172@student.unsika.ac.id';
 
+    private const PESAN_KODE_DITOLAK = 'Kode OTP salah atau sudah tidak berlaku. Periksa lagi atau kirim ulang kode.';
+
     private function buatUser(): User
     {
         $user = User::create([
@@ -161,7 +163,7 @@ class PasswordResetFlowTest extends TestCase
 
         $this->from('/lupa-password/otp')->post('/lupa-password/otp', ['code' => $salah])
             ->assertRedirect('/lupa-password/otp')
-            ->assertSessionHasErrors(['code' => 'Kode OTP salah.']);
+            ->assertSessionHasErrors(['code' => self::PESAN_KODE_DITOLAK]);
 
         $this->assertNull(session('password_reset_verified'));
         $this->get('/password-baru')->assertRedirect('/lupa-password');
@@ -178,7 +180,7 @@ class PasswordResetFlowTest extends TestCase
         }
 
         $this->post('/lupa-password/otp', ['code' => $code])
-            ->assertSessionHasErrors(['code' => 'Terlalu banyak percobaan salah. Kirim ulang kode.']);
+            ->assertSessionHasErrors(['code' => self::PESAN_KODE_DITOLAK]);
     }
 
     public function test_kode_harus_6_digit_angka(): void
@@ -198,7 +200,7 @@ class PasswordResetFlowTest extends TestCase
         $this->travel(6)->minutes();
 
         $this->post('/lupa-password/otp', ['code' => $code])
-            ->assertSessionHasErrors(['code' => 'Kode OTP sudah kedaluwarsa. Kirim ulang kode.']);
+            ->assertSessionHasErrors(['code' => self::PESAN_KODE_DITOLAK]);
     }
 
     public function test_email_tidak_terdaftar_selalu_dijawab_kode_salah(): void
@@ -207,7 +209,7 @@ class PasswordResetFlowTest extends TestCase
         $this->post('/lupa-password', ['email' => '9999999999999@student.unsika.ac.id']);
 
         $this->post('/lupa-password/otp', ['code' => '123456'])
-            ->assertSessionHasErrors(['code' => 'Kode OTP salah.']);
+            ->assertSessionHasErrors(['code' => self::PESAN_KODE_DITOLAK]);
     }
 
     public function test_kirim_ulang_ditolak_sebelum_60_detik_lalu_boleh_sesudahnya(): void
@@ -224,14 +226,42 @@ class PasswordResetFlowTest extends TestCase
         Mail::assertQueued(PasswordResetMail::class, 2);
     }
 
-    public function test_kirim_ulang_untuk_email_tidak_terdaftar_tidak_mengirim_email(): void
+    public function test_email_terdaftar_dan_tidak_terdaftar_mendapat_jawaban_yang_sama(): void
     {
-        Mail::fake();
-        $this->post('/lupa-password', ['email' => '9999999999999@student.unsika.ac.id']);
+        $this->withoutVite();
+        $this->buatUser();
+        $jawaban = [];
 
-        $this->post('/lupa-password/otp/resend')->assertSessionHas('status', 'Kode baru sudah dikirim.');
+        foreach ([self::EMAIL, '9999999999999@student.unsika.ac.id'] as $email) {
+            Mail::fake();
+            $this->freezeSecond();
+            $this->flushSession();
+            $this->post('/lupa-password', ['email' => $email]);
+            $catat = [];
 
-        Mail::assertNothingOutgoing();
+            $catat[] = $this->get('/lupa-password/otp')->viewData('wait');
+
+            foreach (range(1, 6) as $i) {
+                $this->post('/lupa-password/otp', ['code' => '000000']);
+                $catat[] = session('errors')?->first('code');
+            }
+
+            $this->post('/lupa-password/otp/resend');
+            $catat[] = session('errors')?->first('code');
+
+            $this->travel(61)->seconds();
+            $this->post('/lupa-password/otp/resend')->assertSessionHas('status', 'Kode baru sudah dikirim.');
+            $catat[] = $this->get('/lupa-password/otp')->viewData('wait');
+
+            $jawaban[] = $catat;
+            $email === self::EMAIL
+                ? Mail::assertQueued(PasswordResetMail::class, 2)
+                : Mail::assertNothingOutgoing();
+            $this->travelBack();
+        }
+
+        $this->assertSame($jawaban[0], $jawaban[1]);
+        $this->assertSame('Tunggu 60 detik sebelum kirim ulang kode.', $jawaban[0][7]);
     }
 
     public function test_password_baru_tanpa_verifikasi_diarahkan_ke_lupa_password(): void

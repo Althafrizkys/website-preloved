@@ -6,8 +6,10 @@ use App\Models\Product;
 use App\Models\ProductBoost;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class BoostController extends Controller
 {
@@ -30,18 +32,31 @@ class BoostController extends Controller
         );
         $days = (int) $validated['days'];
 
-        // Kalau masih ada boost aktif, paket baru menyambung setelahnya.
-        $startsAt = $product->activeBoost?->ends_at ?? now();
+        // Baris barang dikunci supaya klik bersamaan tidak melewati batas masa boost.
+        $boost = DB::transaction(function () use ($request, $product, $packages, $days): ProductBoost {
+            Product::query()->whereKey($product->getKey())->lockForUpdate()->first();
 
-        $boost = ProductBoost::create([
-            'product_id' => $product->product_id,
-            'user_id' => $request->user()->user_id,
-            'days' => $days,
-            'price' => $packages[$days],
-            'payment_method' => 'simulasi',
-            'starts_at' => $startsAt,
-            'ends_at' => $startsAt->copy()->addDays($days),
-        ]);
+            // Kalau masih ada boost aktif, paket baru menyambung setelahnya.
+            $startsAt = $product->activeBoost()->first()?->ends_at ?? now();
+            $endsAt = $startsAt->copy()->addDays($days);
+            $maxDays = (int) config('seklov.boost.max_active_days');
+
+            if ($endsAt->isAfter(now()->addDays($maxDays))) {
+                throw ValidationException::withMessages([
+                    'days' => "Total masa boost paling lama {$maxDays} hari. Pilih paket yang lebih pendek atau tunggu boost sekarang berkurang.",
+                ]);
+            }
+
+            return ProductBoost::create([
+                'product_id' => $product->product_id,
+                'user_id' => $request->user()->user_id,
+                'days' => $days,
+                'price' => $packages[$days],
+                'payment_method' => 'simulasi',
+                'starts_at' => $startsAt,
+                'ends_at' => $endsAt,
+            ]);
+        });
 
         return redirect()
             ->route('products.show', $product)

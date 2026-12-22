@@ -8,6 +8,7 @@ use App\Models\Negotiation;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\UserBlock;
 use App\Models\UserNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -294,6 +295,30 @@ class NegotiationFlowTest extends TestCase
 
         $this->assertSame('menunggu', $newOffer->status);
         $this->assertSame(130000, (int) $newOffer->offered_price);
+    }
+
+    public function test_tawaran_dari_akun_nonaktif_atau_diblokir_hanya_bisa_ditolak(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $product = $this->createProduct($seller);
+        $inactive = $this->createUser('Nonaktif');
+        $blocked = $this->createUser('Diblokir');
+        $offers = [$this->sendOffer($inactive, $product, 100000), $this->sendOffer($blocked, $product, 110000)];
+        $inactive->forceFill(['is_active' => false])->save();
+        UserBlock::create(['blocker_id' => $seller->user_id, 'blocked_id' => $blocked->user_id]);
+
+        foreach ($offers as $offer) {
+            $chat = route('chat.show', $offer->conversation_id);
+            $this->actingAs($seller)->from($chat)
+                ->post(route('negotiations.accept', $offer))
+                ->assertRedirect($chat)
+                ->assertSessionHasErrors('offered_price');
+            $this->get($chat)->assertSee('tidak bisa diterima');
+            $this->assertSame('menunggu', $offer->fresh()->status);
+
+            $this->post(route('negotiations.reject', $offer))->assertSessionHasNoErrors();
+            $this->assertSame('ditolak', $offer->fresh()->status);
+        }
     }
 
     private function sendOffer(User $buyer, Product $product, int $price): Negotiation

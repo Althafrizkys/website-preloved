@@ -209,6 +209,10 @@
         @endforeach
     </div>
 
+    @error('offered_price')
+        <p class="border-t border-[#e1ece6] bg-[#fdf6f6] px-4 py-3.5 text-center text-[14px] text-[#9b3434]" role="alert">{{ $message }}</p>
+    @enderror
+
     @if ($isWishlistConversation && $iAmSeller)
         <section class="border-t border-[#e1ece6] bg-[#f8fbf9] px-3 py-3 sm:px-5" aria-label="Tawarkan barang untuk wishlist">
             @if (! $wishlistIsOpen)
@@ -230,9 +234,6 @@
                     </label>
                     <button type="submit" class="h-11 w-full cursor-pointer rounded-full bg-[#00523f] px-5 text-[14px] font-bold text-white hover:bg-[#006c52] sm:w-auto">Kirim penawaran</button>
                 </form>
-                @error('offered_price')
-                    <p class="mt-1 text-[12px] text-[#c53030]" role="alert">{{ $message }}</p>
-                @enderror
             @endif
         </section>
 

@@ -19,6 +19,9 @@ class PasswordResetController extends Controller
     // Email yang sedang menunggu kode (tersimpan di session, tanpa membuka apakah email terdaftar).
     private const SESSION_EMAIL = 'password_reset_email';
 
+    // Waktu permintaan kode terakhir di session ini. Dipakai untuk hitung mundur supaya sama bagi semua email.
+    private const SESSION_REQUESTED_AT = 'password_reset_requested_at';
+
     // User yang kodenya sudah benar dan boleh mengisi password baru.
     private const SESSION_VERIFIED = 'password_reset_verified';
 
@@ -50,13 +53,7 @@ class PasswordResetController extends Controller
         );
 
         $email = (string) $request->input('email');
-        $user = User::where('email', $email)->first();
-
-        // Pesan ke user selalu sama, terdaftar atau tidak. Kode hanya dikirim bila akun ada
-        // dan kode sebelumnya sudah lewat 60 detik.
-        if ($user !== null && $this->resets->secondsUntilResend($user) === 0) {
-            Mail::to($user->email)->send(new PasswordResetMail($this->resets->issue($user)));
-        }
+        $this->sendCode($request, $email);
 
         $request->session()->forget(self::SESSION_VERIFIED);
         $request->session()->put(self::SESSION_EMAIL, $email);
@@ -72,11 +69,9 @@ class PasswordResetController extends Controller
             return redirect()->route('password.request');
         }
 
-        $user = $this->userForEmail($email);
-
         return view('auth.otp', [
             'email' => $email,
-            'wait' => $user === null ? 0 : $this->resets->secondsUntilResend($user),
+            'wait' => $this->secondsUntilResend($request),
             'verifyRoute' => 'password.otp.verify',
             'resendRoute' => 'password.otp.resend',
         ]);
@@ -103,7 +98,6 @@ class PasswordResetController extends Controller
 
         $user = $this->userForEmail($email);
 
-        // Email yang tidak terdaftar selalu dijawab "kode salah".
         $result = $user === null
             ? PasswordResetService::INVALID
             : $this->resets->verify($user, (string) $request->input('code'));
@@ -119,18 +113,10 @@ class PasswordResetController extends Controller
             return redirect()->route('password.reset');
         }
 
-        if (in_array($result, [PasswordResetService::INVALID, PasswordResetService::LOCKED], true)) {
-            $this->recordFailedAttempt($throttleKey, self::LOCK_SECONDS);
-        }
+        $this->recordFailedAttempt($throttleKey, self::LOCK_SECONDS);
 
-        $pesan = match ($result) {
-            PasswordResetService::INVALID => 'Kode OTP salah.',
-            PasswordResetService::EXPIRED => 'Kode OTP sudah kedaluwarsa. Kirim ulang kode.',
-            PasswordResetService::LOCKED => 'Terlalu banyak percobaan salah. Kirim ulang kode.',
-            default => 'Kode OTP tidak ditemukan. Kirim ulang kode.',
-        };
-
-        return back()->withErrors(['code' => $pesan]);
+        // Satu pesan dan satu hitungan untuk semua sebab. Kalau dibedakan, orang bisa tahu email mana yang terdaftar.
+        return back()->withErrors(['code' => 'Kode OTP salah atau sudah tidak berlaku. Periksa lagi atau kirim ulang kode.']);
     }
 
     public function resend(Request $request): RedirectResponse
@@ -141,17 +127,13 @@ class PasswordResetController extends Controller
             return redirect()->route('password.request');
         }
 
-        $user = $this->userForEmail($email);
+        $wait = $this->secondsUntilResend($request);
 
-        if ($user !== null) {
-            $wait = $this->resets->secondsUntilResend($user);
-
-            if ($wait > 0) {
-                return back()->withErrors(['code' => "Tunggu {$wait} detik sebelum kirim ulang kode."]);
-            }
-
-            Mail::to($user->email)->send(new PasswordResetMail($this->resets->issue($user)));
+        if ($wait > 0) {
+            return back()->withErrors(['code' => "Tunggu {$wait} detik sebelum kirim ulang kode."]);
         }
+
+        $this->sendCode($request, $email);
 
         return back()->with('status', 'Kode baru sudah dikirim.');
     }
@@ -185,9 +167,31 @@ class PasswordResetController extends Controller
         $user->update(['password' => $request->input('password')]);
         $this->resets->markUsed($user);
 
-        $request->session()->forget([self::SESSION_VERIFIED, self::SESSION_EMAIL]);
+        $request->session()->forget([self::SESSION_VERIFIED, self::SESSION_EMAIL, self::SESSION_REQUESTED_AT]);
 
         return redirect()->route('login')->with('status', 'Password berhasil diubah. Silakan login.');
+    }
+
+    /**
+     * Kirim kode bila akunnya ada dan kode sebelumnya sudah lewat 60 detik.
+     * Pemanggil selalu memberi jawaban yang sama, terdaftar atau tidak.
+     */
+    private function sendCode(Request $request, string $email): void
+    {
+        $user = $this->userForEmail($email);
+
+        if ($user !== null && $this->resets->secondsUntilResend($user) === 0) {
+            Mail::to($user->email)->send(new PasswordResetMail($this->resets->issue($user)));
+        }
+
+        $request->session()->put(self::SESSION_REQUESTED_AT, now()->getTimestamp());
+    }
+
+    private function secondsUntilResend(Request $request): int
+    {
+        $requestedAt = (int) $request->session()->get(self::SESSION_REQUESTED_AT, 0);
+
+        return max(0, $requestedAt + PasswordResetService::RESEND_SECONDS - now()->getTimestamp());
     }
 
     private function userForEmail(string $email): ?User

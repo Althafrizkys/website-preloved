@@ -645,6 +645,72 @@ class TransactionCodTest extends TestCase
         $this->assertSame(1, $product->fresh()->stock);
     }
 
+    public function test_pihak_lain_diberi_tahu_saat_pesanan_dibatalkan(): void
+    {
+        [$transaction, $seller, $buyer] = $this->createTransactionWithStatus('dijadwalkan');
+        $this->actingAs($seller)->post(route('transactions.cancel', $transaction))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $buyer->user_id,
+            'transaction_id' => $transaction->transaction_id,
+            'role' => 'pembeli',
+            'message' => 'Penjual membatalkan pesanan untuk "Barang". Kamu tidak perlu datang ke titik COD.',
+        ]);
+
+        [$transaction, $seller, $buyer] = $this->createTransactionWithStatus('menunggu');
+        $admin = $this->createUser('Nama Admin');
+        $admin->forceFill(['role' => 'admin'])->save();
+        $this->actingAs($admin)->post(route('transactions.cancel', $transaction));
+
+        $messages = UserNotification::where('transaction_id', $transaction->transaction_id)->pluck('message', 'user_id');
+        $this->assertEqualsCanonicalizing([$seller->user_id, $buyer->user_id], $messages->keys()->all());
+        $this->assertTrue($messages->every(fn ($message) => str_starts_with($message, 'Admin Seklov membatalkan')));
+    }
+
+    public function test_penjual_diberi_tahu_barangnya_tayang_lagi_setelah_pembeli_membatalkan(): void
+    {
+        [$seller, $buyer, $product, $transaction] = $this->buatTransaksiLewatCheckout();
+        $this->assertSame('terjual', $product->fresh()->status);
+
+        $this->actingAs($buyer)->post(route('transactions.cancel', $transaction));
+
+        $this->assertSame('tersedia', $product->fresh()->status);
+        $this->assertStringEndsWith(
+            'Stoknya dikembalikan dan barangnya tayang lagi.',
+            UserNotification::where('user_id', $seller->user_id)->latest('notification_id')->firstOrFail()->message,
+        );
+    }
+
+    public function test_tombol_batal_tetap_ada_setelah_jadwal_dikonfirmasi(): void
+    {
+        foreach (['menunggu' => true, 'dijadwalkan' => true, 'selesai' => false, 'dibatalkan' => false] as $status => $visible) {
+            [$transaction, , $buyer] = $this->createTransactionWithStatus($status);
+            $response = $this->actingAs($buyer)->get(route('transactions.show', $transaction))->assertOk();
+
+            $visible ? $response->assertSee('Batalkan Pesanan') : $response->assertDontSee('Batalkan Pesanan');
+        }
+    }
+
+    public function test_cod_baru_bisa_diselesaikan_mulai_satu_jam_sebelum_jadwal(): void
+    {
+        [$transaction, , $buyer] = $this->createTransactionWithStatus('dijadwalkan');
+        $transaction->update(['scheduled_at' => '2026-12-24 13:30:00']);
+        $complete = route('transactions.complete', $transaction);
+
+        $this->travelTo('2026-12-24 12:29:00');
+        $this->actingAs($buyer)->get(route('transactions.show', $transaction))
+            ->assertDontSee($complete, false)
+            ->assertSee('muncul mulai Kamis, 24 Desember 2026 pukul 12.30 WIB');
+        $this->post($complete)->assertSessionHasErrors('transaction');
+        $this->assertSame('dijadwalkan', $transaction->fresh()->transaction_status);
+
+        $this->travelTo('2026-12-24 12:30:00');
+        $this->get(route('transactions.show', $transaction))->assertSee($complete, false);
+        $this->post($complete)->assertSessionHasNoErrors();
+        $this->assertSame('selesai', $transaction->fresh()->transaction_status);
+    }
+
     public function test_daftar_transaksi_menampilkan_pembelian_dan_penjualan(): void
     {
         $seller = $this->createUser('Penjual');
@@ -750,6 +816,7 @@ class TransactionCodTest extends TestCase
     {
         [$seller, $buyer, , $transaction] = $this->buatTransaksiLewatCheckout();
         $this->actingAs($seller)->post(route('transactions.confirm', $transaction), ['jadwal' => '2026-12-24T13:30']);
+        $this->travelTo('2026-12-24 13:30:00');
         $this->actingAs($buyer)->post(route('transactions.complete', $transaction));
 
         $this->assertSame(

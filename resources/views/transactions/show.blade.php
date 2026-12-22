@@ -221,11 +221,15 @@
                     ])
                 @endif
 
-                @if ($transaction->transaction_status === 'dijadwalkan')
+                @if ($transaction->canBeCompleted())
                     <form method="POST" action="{{ route('transactions.complete', $transaction) }}" class="sm:col-span-2" onsubmit="return confirm('Apakah transaksi COD telah selesai dan barang sudah diterima/diserahkan?')">
                         @csrf
                         <button type="submit" class="h-[52px] w-full cursor-pointer rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-[15px] font-extrabold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110">Tandai COD Selesai</button>
                     </form>
+                @elseif ($transaction->transaction_status === 'dijadwalkan')
+                    <p class="rounded-[18px] bg-[#dcefe6] px-4 py-3 text-center text-[14px] font-medium text-[#00523f] sm:col-span-2">
+                        Tombol "Tandai COD Selesai" muncul mulai {{ $transaction->completableAt()->locale('id')->translatedFormat('l, j F Y') }} pukul {{ $transaction->completableAt()->format('H.i') }} WIB.
+                    </p>
                 @endif
 
                 @if ($isSeller && $transaction->transaction_status === 'dijadwalkan')
@@ -244,7 +248,7 @@
                     Kembali ke Daftar Transaksi
                 </a>
 
-                @if ($transaction->transaction_status === 'menunggu')
+                @if (in_array($transaction->transaction_status, ['menunggu', 'dijadwalkan'], true))
                     <form method="POST" action="{{ route('transactions.cancel', $transaction) }}" class="sm:col-span-2" onsubmit="return confirm('Yakin ingin membatalkan pesanan COD ini?')">
                         @csrf
                         <button type="submit" class="h-12 w-full cursor-pointer rounded-full border-[1.5px] border-[#e8c9c9] bg-white text-[15px] font-bold text-[#a12b2b] transition hover:bg-[#fdf3f3]">Batalkan Pesanan</button>

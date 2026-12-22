@@ -393,6 +393,13 @@ class TransactionService
             throw new AccessDeniedHttpException('Akses tidak diizinkan.');
         }
 
+        // Tanpa batas waktu ini, salah satu pihak bisa memberi rating sebelum pernah bertemu.
+        if ($transaction->transaction_status === 'dijadwalkan' && ! $transaction->canBeCompleted()) {
+            throw ValidationException::withMessages([
+                'transaction' => 'Transaksi baru bisa ditandai selesai mulai 1 jam sebelum jadwal COD.',
+            ]);
+        }
+
         // Hanya pesanan yang jadwal COD-nya sudah dikonfirmasi yang boleh diselesaikan.
         $this->transitionStatus($transaction, 'dijadwalkan', [
             'transaction_status' => 'selesai',
@@ -460,7 +467,6 @@ class TransactionService
                 ]);
             }
 
-            $buyerCancelled = (int) $lockedTransaction->buyer_id === (int) $user->user_id;
             $items = $lockedTransaction->items()->orderBy('product_id')->get();
             $products = Product::query()
                 ->whereIn('product_id', $items->pluck('product_id'))
@@ -473,6 +479,8 @@ class TransactionService
                 'transaction_status' => 'dibatalkan',
             ]);
 
+            $relisted = false;
+
             foreach ($items as $item) {
                 $product = $products->get($item->product_id);
 
@@ -483,6 +491,7 @@ class TransactionService
                         // Barang yang sudah diarsipkan tidak boleh tayang lagi karena pesanannya dibatalkan.
                         'status' => $product->status === 'diarsipkan' ? 'diarsipkan' : 'tersedia',
                     ]);
+                    $relisted = $relisted || $product->status === 'tersedia';
                 }
 
                 // Harga nego barang boleh dipakai lagi karena pesanannya batal.
@@ -504,19 +513,34 @@ class TransactionService
                 }
             }
 
-            if ($buyerCancelled) {
-                $item = $items->first();
-                $productName = $item?->item_name_snapshot ?? $item?->product?->product_name ?? 'Barang';
+            $item = $items->first();
+            $productName = $item?->item_name_snapshot ?? $item?->product?->product_name ?? 'Barang';
+            $canceller = match ((int) $user->user_id) {
+                (int) $lockedTransaction->buyer_id, (int) $lockedTransaction->seller_id => $user->name,
+                default => 'Admin Seklov',
+            };
+
+            // Pihak yang tidak membatalkan harus tahu, supaya tidak tetap datang ke titik COD.
+            foreach (['penjual' => $lockedTransaction->seller_id, 'pembeli' => $lockedTransaction->buyer_id] as $role => $userId) {
+                if ((int) $userId === (int) $user->user_id) {
+                    continue;
+                }
+
+                $extra = match (true) {
+                    $role === 'pembeli' => ' Kamu tidak perlu datang ke titik COD.',
+                    $relisted => ' Stoknya dikembalikan dan barangnya tayang lagi.',
+                    default => '',
+                };
 
                 UserNotification::create([
-                    'user_id' => $lockedTransaction->seller_id,
+                    'user_id' => $userId,
                     'product_id' => $item?->product_id,
                     'negotiation_id' => $item?->negotiation_id,
                     'transaction_id' => $lockedTransaction->transaction_id,
-                    'role' => 'penjual',
+                    'role' => $role,
                     'notification_type' => 'transaksi',
                     'title' => 'Pesanan dibatalkan — '.$productName,
-                    'message' => $user->name.' membatalkan pesanan untuk "'.$productName.'".',
+                    'message' => $canceller.' membatalkan pesanan untuk "'.$productName.'".'.$extra,
                 ]);
             }
 
