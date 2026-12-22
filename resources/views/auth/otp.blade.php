@@ -55,7 +55,7 @@
     </form>
 
     <x-slot:scripts>
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             (function () {
                 const boxes = Array.from(document.querySelectorAll('[data-otp-box]'));
                 const hidden = document.getElementById('code');

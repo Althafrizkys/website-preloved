@@ -278,7 +278,7 @@
     @include('notifications._modal')
 
     @once
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             // Tutup menu akun saat klik di luar atau menekan Escape.
             document.addEventListener('click', function (event) {
                 document.querySelectorAll('[data-account-menu][open]').forEach(function (menu) {

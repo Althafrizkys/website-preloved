@@ -69,7 +69,7 @@
             </main>
         </div>
 
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             // Tombol mata: tampilkan atau sembunyikan isi password.
             document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
                 const input = button.closest('[data-password-field]').querySelector('input');

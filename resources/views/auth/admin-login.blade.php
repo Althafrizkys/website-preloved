@@ -104,7 +104,7 @@
                            class="h-12 w-full rounded-[12px] border border-transparent bg-[#eef3f8] pl-11 pr-11 text-[14px] font-medium text-[#0f172a] placeholder:text-[#94a3b8] transition focus:border-[#0d6e52] focus:bg-white focus:outline-none">
 
                     <button type="button"
-                            onclick="toggleAdminPassword()"
+                            id="toggleAdminPassword"
                             aria-label="Tampilkan atau sembunyikan password"
                             class="absolute inset-y-0 right-3 flex items-center text-[#64748b] hover:text-[#0f172a]">
                         <svg id="eyeIconShow" class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -162,8 +162,8 @@
         </span>
     </div>
 
-    <script>
-        function toggleAdminPassword() {
+    <script nonce="{{ Vite::cspNonce() }}">
+        document.getElementById('toggleAdminPassword').addEventListener('click', () => {
             const input = document.getElementById('password');
             const eyeShow = document.getElementById('eyeIconShow');
             const eyeHide = document.getElementById('eyeIconHide');
@@ -177,7 +177,7 @@
                 eyeShow.classList.remove('hidden');
                 eyeHide.classList.add('hidden');
             }
-        }
+        });
     </script>
 </body>
 </html>

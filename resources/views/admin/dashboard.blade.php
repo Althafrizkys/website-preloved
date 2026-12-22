@@ -197,8 +197,8 @@
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <h2 id="points-title" class="text-[17px] font-extrabold text-[#00382a]">Daftar titik COD</h2>
                         <div class="flex flex-wrap gap-2">
-                            <input type="search" id="pointSearchInput" value="{{ $pointSearch ?? '' }}" oninput="filterMeetingPoints()" placeholder="Cari titik COD / patokan..." aria-label="Cari titik COD" class="{{ $field }} sm:w-[240px]">
-                            <select id="campusFilterSelect" onchange="filterMeetingPoints()" aria-label="Filter kampus" class="{{ $field }} cursor-pointer">
+                            <input type="search" id="pointSearchInput" value="{{ $pointSearch ?? '' }}" placeholder="Cari titik COD / patokan..." aria-label="Cari titik COD" class="{{ $field }} sm:w-[240px]">
+                            <select id="campusFilterSelect" aria-label="Filter kampus" class="{{ $field }} cursor-pointer">
                                 <option value="" @selected(($campusFilter ?? '') === '')>Semua kampus</option>
                                 <option value="UNSIKA" @selected(($campusFilter ?? '') === 'UNSIKA')>UNSIKA</option>
                                 <option value="UBP" @selected(($campusFilter ?? '') === 'UBP')>UBP</option>
@@ -220,8 +220,8 @@
                                         <td class="{{ $td }}"><span class="{{ $point->is_active ? $chip('green') : $chip('grey') }}">{{ $point->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
                                         <td class="{{ $td }} text-right">
                                             <div class="inline-flex items-center gap-2">
-                                                <button type="button" data-id="{{ $point->meeting_point_id }}" data-campus="{{ $point->campus }}" data-name="{{ $point->point_name }}" data-description="{{ $point->address_description }}" data-active="{{ $point->is_active ? '1' : '0' }}" onclick="openEditPointModal(this)" class="{{ $btnSoft }}">Edit</button>
-                                                <form action="{{ route('admin.meeting-points.destroy', $point) }}" method="POST" data-confirm="Hapus titik COD {{ $point->point_name }}?" onsubmit="return confirm(this.dataset.confirm)">
+                                                <button type="button" data-id="{{ $point->meeting_point_id }}" data-campus="{{ $point->campus }}" data-name="{{ $point->point_name }}" data-description="{{ $point->address_description }}" data-active="{{ $point->is_active ? '1' : '0' }}" data-edit-point class="{{ $btnSoft }}">Edit</button>
+                                                <form action="{{ route('admin.meeting-points.destroy', $point) }}" method="POST" data-confirm="Hapus titik COD {{ $point->point_name }}?">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="{{ $btnDanger }}">Hapus</button>
@@ -295,7 +295,7 @@
                                         <td class="{{ $td }} text-right">
                                             <div class="inline-flex items-center gap-2">
                                                 <a href="{{ route('products.show', $product) }}" target="_blank" class="{{ $btnSoft }}">Lihat</a>
-                                                <form action="{{ route('admin.products.destroy', $product) }}" method="POST" data-confirm="Yakin ingin menghapus produk {{ $product->product_name }} milik {{ $product->seller->name ?? 'penjual' }}?" onsubmit="return confirm(this.dataset.confirm)">
+                                                <form action="{{ route('admin.products.destroy', $product) }}" method="POST" data-confirm="Yakin ingin menghapus produk {{ $product->product_name }} milik {{ $product->seller->name ?? 'penjual' }}?">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="{{ $btnDanger }}">Hapus</button>
@@ -415,7 +415,7 @@
                                             <form action="{{ route('admin.users.role', $user) }}" method="POST">
                                                 @csrf
                                                 @method('PATCH')
-                                                <select name="role" onchange="this.form.submit()" aria-label="Role {{ $user->name }}" @disabled($user->user_id === auth()->id()) class="h-10 cursor-pointer rounded-full border-2 border-transparent bg-[#e4eee9] px-3.5 text-[13px] font-bold text-[#1f2933] outline-none focus:border-[#00523f] disabled:cursor-not-allowed disabled:text-[#8a979e]">
+                                                <select name="role" data-auto-submit aria-label="Role {{ $user->name }}" @disabled($user->user_id === auth()->id()) class="h-10 cursor-pointer rounded-full border-2 border-transparent bg-[#e4eee9] px-3.5 text-[13px] font-bold text-[#1f2933] outline-none focus:border-[#00523f] disabled:cursor-not-allowed disabled:text-[#8a979e]">
                                                     <option value="user" @selected($user->role === 'user')>user</option>
                                                     <option value="admin" @selected($user->role === 'admin')>admin</option>
                                                 </select>
@@ -515,7 +515,7 @@
                                                     @method('PATCH')
                                                     <button type="submit" class="{{ $btnSoft }}">Tandai selesai</button>
                                                 </form>
-                                                <form method="POST" action="{{ route('admin.products.destroy', $reportedProduct) }}" data-confirm="Hapus barang {{ $reportedProduct->product_name }}?" onsubmit="return confirm(this.dataset.confirm)">
+                                                <form method="POST" action="{{ route('admin.products.destroy', $reportedProduct) }}" data-confirm="Hapus barang {{ $reportedProduct->product_name }}?">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="{{ $btnDanger }}">Hapus barang</button>
@@ -583,7 +583,7 @@
                                                 </form>
                                             @endif
                                             @if ($reportedUser->is_active && ! $reportedUser->isAdmin())
-                                                <form method="POST" action="{{ route('admin.users.toggle-status', $reportedUser) }}" data-confirm="Nonaktifkan akun {{ $reportedUser->name }}?" onsubmit="return confirm(this.dataset.confirm)">
+                                                <form method="POST" action="{{ route('admin.users.toggle-status', $reportedUser) }}" data-confirm="Nonaktifkan akun {{ $reportedUser->name }}?">
                                                     @csrf
                                                     @method('PATCH')
                                                     <button type="submit" class="{{ $btnDanger }}">Nonaktifkan akun</button>
@@ -608,7 +608,7 @@
         <div role="dialog" aria-modal="true" aria-labelledby="edit-point-title" class="max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[28px] bg-white p-5 shadow-[0_30px_70px_rgba(0,47,35,0.35)] sm:rounded-[28px] sm:p-6">
             <div class="flex items-center justify-between">
                 <h3 id="edit-point-title" class="text-[19px] font-extrabold text-[#00382a]">Edit titik COD</h3>
-                <button type="button" onclick="closeEditPointModal()" aria-label="Tutup" class="flex size-10 cursor-pointer items-center justify-center rounded-full bg-[#e4eee9] text-[20px] leading-none text-[#00523f]">&times;</button>
+                <button type="button" data-edit-point-close aria-label="Tutup" class="flex size-10 cursor-pointer items-center justify-center rounded-full bg-[#e4eee9] text-[20px] leading-none text-[#00523f]">&times;</button>
             </div>
             <form id="editPointForm" method="POST" class="mt-4 space-y-3.5">
                 @csrf
@@ -633,14 +633,14 @@
                     Titik COD aktif
                 </label>
                 <div class="flex justify-end gap-2 pt-1">
-                    <button type="button" onclick="closeEditPointModal()" class="{{ $btnSoft }} h-11 px-5">Batal</button>
+                    <button type="button" data-edit-point-close class="{{ $btnSoft }} h-11 px-5">Batal</button>
                     <button type="submit" class="{{ $btnDark }}">Simpan perubahan</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         function filterMeetingPoints() {
             const keyword = (document.getElementById('pointSearchInput')?.value || '').trim().toLowerCase();
             const campus = (document.getElementById('campusFilterSelect')?.value || '').trim().toLowerCase();
@@ -691,6 +691,9 @@
 
             if (searchInput) searchInput.addEventListener('input', filterMeetingPoints);
             if (campusSelect) campusSelect.addEventListener('change', filterMeetingPoints);
+
+            document.querySelectorAll('[data-edit-point]').forEach((button) => button.addEventListener('click', () => openEditPointModal(button)));
+            document.querySelectorAll('[data-edit-point-close]').forEach((button) => button.addEventListener('click', closeEditPointModal));
 
             filterMeetingPoints();
 

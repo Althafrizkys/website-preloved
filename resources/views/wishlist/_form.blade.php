@@ -94,7 +94,7 @@
     </div>
 </form>
 
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     (function () {
         const input = document.getElementById('image');
         const preview = document.getElementById('image-preview');

@@ -25,7 +25,7 @@
         </label>
 
         <div class="relative">
-            <select name="kategori" onchange="this.form.submit()" class="{{ $field }}" aria-label="Kategori">
+            <select name="kategori" data-auto-submit class="{{ $field }}" aria-label="Kategori">
                 <option value="">Semua kategori</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->category_id }}" @selected($selectedCategory === (string) $category->category_id)>{{ $category->category_name }}</option>
@@ -35,7 +35,7 @@
         </div>
 
         <div class="relative">
-            <select name="kondisi" onchange="this.form.submit()" class="{{ $field }}" aria-label="Kondisi">
+            <select name="kondisi" data-auto-submit class="{{ $field }}" aria-label="Kondisi">
                 <option value="">Semua kondisi</option>
                 @foreach ($conditions as $condition)
                     <option value="{{ $condition }}" @selected($selectedCondition === $condition)>{{ $condition }}</option>
