@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Rules\PhotoResolution;
+use App\Services\PhotoService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use RuntimeException;
 
 class ProfileController extends Controller
 {
@@ -17,25 +18,19 @@ class ProfileController extends Controller
         return view('profile.edit', ['user' => $request->user()]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, PhotoService $photos): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'gender' => ['nullable', Rule::in(['Laki-laki', 'Perempuan'])],
-            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', new PhotoResolution],
         ]);
 
         $user = $request->user();
         $oldPhoto = $user->profile_photo;
 
         if ($request->hasFile('profile_photo')) {
-            $photoPath = $request->file('profile_photo')->store('profiles', 'public');
-
-            if (! is_string($photoPath)) {
-                throw new RuntimeException('Foto profil gagal disimpan.');
-            }
-
-            $data['profile_photo'] = $photoPath;
+            $data['profile_photo'] = $photos->store($request->file('profile_photo'), 'profiles');
         }
 
         $user->update($data);

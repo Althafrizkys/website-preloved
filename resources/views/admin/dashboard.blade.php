@@ -485,7 +485,7 @@
                                 <summary class="flex cursor-pointer list-none flex-wrap items-center gap-3 p-3.5 sm:flex-nowrap">
                                     <div class="size-12 shrink-0 overflow-hidden rounded-[12px] bg-[#dcefe6]">
                                         @if ($reportCover)
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($reportCover->media_url) }}" alt="" class="size-full object-cover">
+                                            <img src="{{ $reportCover->small_url }}" alt="" class="size-full object-cover">
                                         @endif
                                     </div>
                                     <div class="min-w-0 flex-1">

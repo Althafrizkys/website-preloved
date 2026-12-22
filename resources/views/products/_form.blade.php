@@ -40,7 +40,7 @@
                     @foreach ($product->media as $media)
                         <div data-existing-media="{{ $media->media_id }}" data-existing-media-type="{{ $media->media_type }}" data-existing-media-size="{{ $media->file_size }}" class="relative size-[84px] overflow-hidden rounded-[18px] bg-[#e4eee9]">
                             @if ($media->media_type === 'foto')
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($media->media_url) }}" alt="Foto produk" class="size-full object-cover">
+                                <img src="{{ $media->small_url }}" alt="Foto produk" class="size-full object-cover">
                             @else
                                 <video src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($media->media_url) }}" class="size-full object-cover"></video>
                                 <span class="absolute bottom-1.5 left-1.5 rounded-full bg-black/60 px-2 text-[10px] font-bold text-white">Video</span>

@@ -103,12 +103,22 @@ class ProductUploadTest extends TestCase
         $seller = $this->createUser();
         $category = Category::create(['category_name' => 'Fashion']);
         $disk = Mockery::mock(FilesystemAdapter::class);
-        $disk->shouldReceive('putFileAs')
-            ->twice()
-            ->andReturn('products/1/foto-pertama.jpg', false);
+        // Foto pertama dan thumbnail-nya tersimpan, lalu foto kedua gagal.
+        $written = [];
+        $disk->shouldReceive('put')
+            ->times(3)
+            ->andReturnUsing(function (string $path) use (&$written): bool {
+                $written[] = $path;
+
+                return count($written) < 3;
+            });
+        $disk->shouldReceive('get')->andReturn($this->fakeImage('foto-1.jpg')->getContent());
+        $disk->shouldReceive('size')->andReturn(1000);
         $disk->shouldReceive('delete')
             ->once()
-            ->with(['products/1/foto-pertama.jpg'])
+            ->withArgs(function (array $paths) use (&$written): bool {
+                return $paths === array_slice($written, 0, 2);
+            })
             ->andReturn(true);
         Storage::shouldReceive('disk')
             ->with('public')
@@ -123,7 +133,7 @@ class ProductUploadTest extends TestCase
             );
             $this->fail('Penyimpanan media yang gagal seharusnya menghasilkan exception.');
         } catch (RuntimeException $exception) {
-            $this->assertSame('File media barang gagal disimpan.', $exception->getMessage());
+            $this->assertSame('Foto gagal disimpan.', $exception->getMessage());
         }
 
         $this->assertDatabaseCount('products', 0);

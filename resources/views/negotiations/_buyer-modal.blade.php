@@ -18,7 +18,7 @@
 
     <section class="mt-4 flex items-center gap-3.5 rounded-[20px] bg-[#f3f8f5] p-3">
         @if ($cover)
-            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover->media_url) }}" alt="{{ $product->product_name }}" class="size-14 shrink-0 rounded-[14px] bg-[#dcefe6] object-cover sm:size-16">
+            <img src="{{ $cover->small_url }}" alt="{{ $product->product_name }}" class="size-14 shrink-0 rounded-[14px] bg-[#dcefe6] object-cover sm:size-16">
         @else
             <div class="flex size-14 shrink-0 items-center justify-center rounded-[14px] bg-[#dcefe6] text-[#5b8f7a] sm:size-16" aria-hidden="true">
                 <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Product;
+use App\Rules\PhotoResolution;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -65,6 +66,7 @@ class StoreProductRequest extends FormRequest
                 'image',
                 'mimes:jpg,jpeg,png,webp',
                 'max:'.config('seklov.products.photo_max_kb'),
+                new PhotoResolution,
             ],
             'video' => [
                 'nullable',

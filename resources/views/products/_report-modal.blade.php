@@ -24,7 +24,7 @@
         <div class="mt-3 flex items-center gap-3 rounded-[18px] bg-[#f3f8f5] p-2.5">
             <div class="size-12 shrink-0 overflow-hidden rounded-[12px] bg-[#dcefe6]">
                 @if ($cover)
-                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover->media_url) }}" alt="" class="size-full object-cover">
+                    <img src="{{ $cover->small_url }}" alt="" class="size-full object-cover">
                 @endif
             </div>
             <div class="min-w-0">

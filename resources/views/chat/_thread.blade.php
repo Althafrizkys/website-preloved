@@ -71,11 +71,11 @@
     <div class="mx-3 mt-3 flex min-w-0 items-center justify-between gap-2 rounded-[20px] bg-[#dcefe6] p-2.5 sm:mx-5 sm:gap-3">
         <div class="flex min-w-0 items-center gap-3">
             @if ($isWishlistConversation && $latestWishlistPhoto)
-                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($latestWishlistPhoto->media_url) }}" alt="{{ $latestWishlistProduct->product_name }}" class="size-[52px] shrink-0 rounded-[14px] object-cover">
+                <img src="{{ $latestWishlistPhoto->small_url }}" alt="{{ $latestWishlistProduct->product_name }}" class="size-[52px] shrink-0 rounded-[14px] object-cover">
             @elseif ($isWishlistConversation && $wishlist?->image)
                 <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($wishlist->image) }}" alt="{{ $wishlist->item_name }}" class="size-[52px] shrink-0 rounded-[14px] object-cover">
             @elseif (! $isWishlistConversation && $photo)
-                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($photo->media_url) }}" alt="{{ $product->product_name }}" class="size-[52px] shrink-0 rounded-[14px] object-cover">
+                <img src="{{ $photo->small_url }}" alt="{{ $product->product_name }}" class="size-[52px] shrink-0 rounded-[14px] object-cover">
             @else
                 <span class="size-[52px] shrink-0 rounded-[14px] bg-[#c7e3d6]" aria-hidden="true"></span>
             @endif

@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 class UserNotification extends Model
 {
@@ -198,7 +197,7 @@ class UserNotification extends Model
     {
         $cover = $this->product?->media?->firstWhere('media_type', 'foto');
         if ($cover) {
-            return Storage::disk('public')->url($cover->media_url);
+            return $cover->small_url;
         }
 
         return null;

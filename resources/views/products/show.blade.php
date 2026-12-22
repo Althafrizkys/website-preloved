@@ -92,7 +92,7 @@
                                     aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
                                     class="{{ $loop->first ? 'border-2 border-[#00523f]' : 'border border-[#e5e9ed]' }} aspect-square cursor-pointer overflow-hidden rounded-[18px] bg-[#e4eee9] p-0.5 transition hover:border-[#00523f]"
                                 >
-                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($photo->media_url) }}" alt="" class="size-full rounded-[15px] object-cover">
+                                    <img src="{{ $photo->small_url }}" alt="" class="size-full rounded-[15px] object-cover">
                                 </button>
                             @endforeach
                         </div>

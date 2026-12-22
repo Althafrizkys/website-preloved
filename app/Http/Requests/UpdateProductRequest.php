@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Product;
+use App\Rules\PhotoResolution;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\Rule;
 
@@ -28,6 +29,7 @@ class UpdateProductRequest extends StoreProductRequest
             'image',
             'mimes:jpg,jpeg,png,webp',
             'max:'.config('seklov.products.photo_max_kb'),
+            new PhotoResolution,
         ];
         $rules['delete_media'] = ['sometimes', 'array'];
         $rules['delete_media.*'] = [
