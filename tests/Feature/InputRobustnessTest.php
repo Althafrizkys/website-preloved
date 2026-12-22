@@ -28,7 +28,7 @@ class InputRobustnessTest extends TestCase
         }
 
         $this->actingAs($this->createAdmin())
-            ->get('/admin?q[]=x&role[]=x&campus[]=x&point_q[]=x&product_q[]=x&product_status[]=x&tx_q[]=x&tx_status[]=x')
+            ->get('/admin?bagian[]=x&q[]=x&role[]=x&campus[]=x&point_q[]=x&product_q[]=x&product_status[]=x&tx_q[]=x&tx_status[]=x')
             ->assertOk();
     }
 
@@ -39,10 +39,10 @@ class InputRobustnessTest extends TestCase
         CampusMeetingPoint::create(['campus' => 'UNSIKA', 'point_name' => 'Perpustakaan Pusat', 'address_description' => 'Lobi', 'is_active' => true]);
         $this->actingAs($this->createAdmin());
 
-        $this->assertSame(['Rahmat Hidayat'], $this->get('/admin?q=hidayat')->viewData('users')->pluck('name')->all());
-        $this->assertSame(['Kalkulator Casio'], $this->get('/admin?product_q=casio')->viewData('products')->pluck('product_name')->all());
-        $this->assertSame(['Kalkulator Casio'], $this->get('/admin?product_q=rahmat')->viewData('products')->pluck('product_name')->all());
-        $this->assertSame(['Perpustakaan Pusat'], $this->get('/admin?point_q=perpustakaan')->viewData('meetingPoints')->pluck('point_name')->all());
+        $this->assertSame(['Rahmat Hidayat'], $this->get('/admin?bagian=pengguna&q=hidayat')->viewData('users')->pluck('name')->all());
+        $this->assertSame(['Kalkulator Casio'], $this->get('/admin?bagian=produk&product_q=casio')->viewData('products')->pluck('product_name')->all());
+        $this->assertSame(['Kalkulator Casio'], $this->get('/admin?bagian=produk&product_q=rahmat')->viewData('products')->pluck('product_name')->all());
+        $this->assertSame(['Perpustakaan Pusat'], $this->get('/admin?bagian=titik-cod&point_q=perpustakaan')->viewData('meetingPoints')->pluck('point_name')->all());
     }
 
     public function test_pesan_yang_masuk_saat_chat_terbuka_tercatat_dibaca(): void

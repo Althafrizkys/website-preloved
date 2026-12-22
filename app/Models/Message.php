@@ -15,6 +15,14 @@ class Message extends Model
 
     protected $fillable = ['conversation_id', 'sender_id', 'message_text'];
 
+    protected static function booted(): void
+    {
+        // Tanpa ini waktu kirim memakai jam server database, yang zona waktunya bisa berbeda dari aplikasi.
+        static::creating(function (Message $message): void {
+            $message->sent_at ??= now();
+        });
+    }
+
     protected function casts(): array
     {
         return ['sent_at' => 'datetime', 'read_at' => 'datetime'];

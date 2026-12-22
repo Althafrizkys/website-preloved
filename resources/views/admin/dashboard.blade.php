@@ -7,7 +7,6 @@
         'pengguna' => ['Pengguna', 'Atur hak akses admin atau nonaktifkan akun bermasalah.'],
         'laporan' => ['Laporan', 'Laporan barang dan pengguna dari mahasiswa, dikelompokkan supaya mudah ditinjau.'],
     ];
-    $bagian = array_key_exists(request('bagian'), $sections) ? request('bagian') : 'ringkasan';
     $sectionUrl = fn (string $key) => route('admin.dashboard', ['bagian' => $key]);
 
     $card = 'rounded-[24px] border border-[#e1ece6] bg-white p-4 sm:rounded-[28px] sm:p-5';

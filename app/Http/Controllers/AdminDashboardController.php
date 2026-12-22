@@ -16,8 +16,16 @@ use Illuminate\View\View;
 
 class AdminDashboardController extends Controller
 {
+    private const SECTIONS = ['ringkasan', 'titik-cod', 'produk', 'transaksi', 'pengguna', 'laporan'];
+
+    private const MAX_REPORTS = 200;
+
     public function index(Request $request): View
     {
+        // Hanya data untuk bagian yang dibuka yang dimuat.
+        $section = $request->text('bagian');
+        $section = in_array($section, self::SECTIONS, true) ? $section : 'ringkasan';
+
         $search = $request->text('q');
         $roleFilter = $request->text('role');
         $campusFilter = $request->text('campus');
@@ -42,7 +50,7 @@ class AdminDashboardController extends Controller
             'total_transactions' => Transaction::count(),
         ];
 
-        $meetingPoints = CampusMeetingPoint::query()
+        $meetingPoints = $section === 'titik-cod' ? CampusMeetingPoint::query()
             ->when($campusFilter !== '', fn ($q) => $q->where('campus',$campusFilter))
             ->when($pointSearch !== '', function ($q) use ($pointSearch) {$q->where(function ($sub) use ($pointSearch) {
                     $sub->where('point_name', 'like', "%{$pointSearch}%")
@@ -52,9 +60,9 @@ class AdminDashboardController extends Controller
             })
             ->orderBy('campus')
             ->orderBy('point_name')
-            ->get();
+            ->get() : collect();
 
-        $products = Product::query()
+        $products = $section === 'produk' ? Product::query()
             ->with(['seller', 'category', 'media'])
             ->when($productSearch !== '', function ($q) use ($productSearch) {$q->where(function ($sub) use ($productSearch) {
                     $sub->where('product_name', 'like', "%{$productSearch}%")
@@ -68,7 +76,7 @@ class AdminDashboardController extends Controller
             ->when(in_array($productStatusFilter, ['tersedia', 'terjual', 'diarsipkan'], true), fn ($q) => $q->where('status',$productStatusFilter))
             ->orderByDesc('product_id')
             ->paginate(10, ['*'], 'products_page')
-            ->withQueryString();
+            ->withQueryString() : collect();
 
         $txStatusColumn = match (true) {
             Schema::hasColumn('transactions', 'transaction_status') => 'transaction_status',
@@ -76,7 +84,7 @@ class AdminDashboardController extends Controller
             default => 'status',
         };
 
-        $transactions = Transaction::query()
+        $transactions = in_array($section, ['ringkasan', 'transaksi'], true) ? Transaction::query()
             ->with(['items.product', 'buyer', 'seller', 'meetingPoint'])
             ->when($transactionSearch !== '', function ($q) use ($transactionSearch) {$q->where(function ($sub) use ($transactionSearch) {
                     $sub->whereHas('items.product', fn ($p) => $p->where('product_name', 'like', "%{$transactionSearch}%"))
@@ -87,9 +95,9 @@ class AdminDashboardController extends Controller
             ->when($transactionStatusFilter !== '', fn ($q) =>$q->where($txStatusColumn,$transactionStatusFilter))
             ->orderByDesc('transaction_id')
             ->paginate(10, ['*'], 'transactions_page')
-            ->withQueryString();
+            ->withQueryString() : collect();
 
-        $users = User::query()
+        $users = $section === 'pengguna' ? User::query()
             ->when($search !== '', function ($q) use ($search) {$q->where(function ($sub) use ($search) {
                     $sub->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%")
@@ -99,33 +107,36 @@ class AdminDashboardController extends Controller
             ->when(in_array($roleFilter, ['user', 'admin'], true), fn ($q) => $q->where('role',$roleFilter))
             ->orderByDesc('user_id')
             ->paginate(10, ['*'], 'users_page')
-            ->withQueryString();
+            ->withQueryString() : collect();
 
         // Laporan barang dikelompokkan per barang, yang terbanyak di atas.
         $reportStatus = $request->query('laporan') === 'selesai' ? 'selesai' : 'baru';
-        $reportGroups = \App\Models\ProductReport::query()
+        $reportGroups = $section === 'laporan' ? \App\Models\ProductReport::query()
             ->with(['product.seller', 'product.media' => fn ($q) => $q->where('media_type', 'foto')->orderBy('display_order'), 'reporter'])
             ->where('status', $reportStatus)
             ->latest()
+            ->limit(self::MAX_REPORTS)
             ->get()
             ->groupBy('product_id')
-            ->sortByDesc(fn ($reports) => $reports->count());
+            ->sortByDesc(fn ($reports) => $reports->count()) : collect();
         $reportKind = $request->query('jenis') === 'pengguna' ? 'pengguna' : 'barang';
-        $userReportGroups = \App\Models\UserReport::query()
+        $userReportGroups = $section === 'laporan' ? \App\Models\UserReport::query()
             ->with(['reported', 'reporter'])
             ->where('status', $reportStatus)
             ->latest()
+            ->limit(self::MAX_REPORTS)
             ->get()
             ->groupBy('reported_id')
-            ->sortByDesc(fn ($reports) => $reports->count());
+            ->sortByDesc(fn ($reports) => $reports->count()) : collect();
         // Potongan percakapan terakhir untuk laporan yang dikirim dari chat (bahan peninjauan admin).
-        $reportConversations = \App\Models\Conversation::query()
+        $reportConversations = $section === 'laporan' ? \App\Models\Conversation::query()
             ->whereIn('conversation_id', $userReportGroups->flatten()->pluck('conversation_id')->filter()->unique())
             ->with(['messages' => fn ($q) => $q->latest('message_id')->limit(200), 'buyer:user_id,name', 'seller:user_id,name'])
             ->get()
-            ->keyBy('conversation_id');
+            ->keyBy('conversation_id') : collect();
 
         return view('admin.dashboard', [
+            'bagian' => $section,
             'stats' => $stats,
             'reportGroups' => $reportGroups,
             'reportStatus' => $reportStatus,

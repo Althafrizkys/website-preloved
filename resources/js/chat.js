@@ -48,8 +48,21 @@ if (thread && form) {
         lastId = Math.max(lastId, Number(message.message_id));
     };
 
+    // Cek pesan baru tiap 3 detik, lalu makin jarang sampai 15 detik selama percakapan sepi.
+    const minDelay = 3000;
+    const maxDelay = 15000;
+    let delay = minDelay;
+    let timer = null;
+
+    const schedule = () => {
+        clearTimeout(timer);
+        timer = setTimeout(poll, delay);
+    };
+
     const poll = async () => {
-        if (polling || document.hidden) return;
+        if (polling) return;
+        // Tab yang tidak terlihat berhenti mengecek; dilanjutkan oleh visibilitychange.
+        if (document.hidden) return;
         polling = true;
         try {
             const { data } = await window.axios.get(messagesUrl, { params: { after: lastId } });
@@ -60,11 +73,15 @@ if (thread && form) {
             if (data.messages.length) {
                 data.messages.forEach(appendMessage);
                 scrollToBottom();
+                delay = minDelay;
+            } else {
+                delay = Math.min(maxDelay, delay * 1.3);
             }
         } catch (error) {
             // abaikan, akan dicoba lagi pada siklus berikutnya
         } finally {
             polling = false;
+            schedule();
         }
     };
 
@@ -79,6 +96,8 @@ if (thread && form) {
             appendMessage(data.message);
             input.value = '';
             scrollToBottom();
+            delay = minDelay;
+            schedule();
         } catch (error) {
             input.setCustomValidity(error.response?.data?.errors?.message_text?.[0] ?? error.response?.data?.message ?? 'Pesan gagal dikirim.');
             input.reportValidity();
@@ -89,7 +108,18 @@ if (thread && form) {
         }
     });
 
-    setInterval(poll, 3000);
-    document.addEventListener('visibilitychange', poll);
-    scrollToBottom();
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        delay = minDelay;
+        poll();
+    });
+    schedule();
+
+    // Setelah "Muat pesan sebelumnya", tetap di pesan yang tadi paling atas.
+    const anchor = window.location.hash.startsWith('#pesan-') ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (anchor) {
+        anchor.scrollIntoView({ block: 'start' });
+    } else {
+        scrollToBottom();
+    }
 }

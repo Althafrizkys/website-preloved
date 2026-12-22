@@ -124,7 +124,7 @@ public function create(): View
     private function formData(): array
     {
         return [
-            'categories' => Category::query()->orderBy('category_name')->get(),
+            'categories' => Category::options(),
             'conditions' => config('seklov.products.conditions'),
         ];
     }

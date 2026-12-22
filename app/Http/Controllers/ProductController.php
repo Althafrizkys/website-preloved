@@ -20,7 +20,7 @@ class ProductController extends Controller
         Gate::authorize('create', Product::class);
 
         return view('products.create', [
-            'categories' => Category::query()->orderBy('category_name')->get(),
+            'categories' => Category::options(),
             'product' => null,
         ]);
     }
@@ -100,7 +100,7 @@ class ProductController extends Controller
             ->get();
 
         return view('products.edit', [
-            'categories' => Category::query()->orderBy('category_name')->get(),
+            'categories' => Category::options(),
             'product' => $product,
             'negotiationConversations' => $negotiationConversations,
         ]);
