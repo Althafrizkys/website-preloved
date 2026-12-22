@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 
 class Conversation extends Model
 {
@@ -61,6 +62,21 @@ class Conversation extends Model
     public function latestMessage(): HasOne
     {
         return $this->hasOne(Message::class, 'conversation_id', 'conversation_id')->ofMany('message_id', 'max');
+    }
+
+    /**
+     * Cari atau mulai percakapan. Baris pembeli dikunci supaya dua klik bersamaan
+     * tidak membuat percakapan ganda.
+     *
+     * @param  array<string, int|null>  $participants
+     */
+    public static function findOrStart(array $participants): self
+    {
+        return DB::transaction(function () use ($participants): self {
+            User::query()->whereKey($participants['buyer_id'])->lockForUpdate()->first();
+
+            return static::firstOrCreate($participants);
+        });
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Models\Negotiation;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\UserBlock;
 use App\Models\UserNotification;
 use App\Models\WishlistRequest;
 use Carbon\CarbonInterface;
@@ -35,6 +36,12 @@ class TransactionService
 
             if ((int) $lockedProduct->seller_id === (int) $buyer->user_id) {
                 throw new AccessDeniedHttpException('Penjual tidak dapat membeli barangnya sendiri.');
+            }
+
+            if (UserBlock::existsBetween((int) $buyer->user_id, (int) $lockedProduct->seller_id)) {
+                throw ValidationException::withMessages([
+                    'product_id' => 'Kamu tidak bisa memesan dari penjual ini.',
+                ]);
             }
 
             if (! $lockedProduct->isAvailable()) {
@@ -250,6 +257,12 @@ class TransactionService
             ) {
                 throw ValidationException::withMessages([
                     'negotiation_id' => 'Permintaan wishlist ini sudah tidak aktif.',
+                ]);
+            }
+
+            if (UserBlock::existsBetween((int) $conversation->buyer_id, (int) $conversation->seller_id)) {
+                throw ValidationException::withMessages([
+                    'negotiation_id' => 'Kamu tidak bisa memesan dari penjual ini.',
                 ]);
             }
 

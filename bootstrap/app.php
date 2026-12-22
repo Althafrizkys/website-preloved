@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SendDueCodReminders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
         ]);
+
+        $middleware->append(SecurityHeaders::class);
+
+        // Mengganti password memutus sesi di perangkat lain.
+        $middleware->authenticateSessions();
 
         // Sesi milik akun yang dinonaktifkan admin langsung diputus di setiap request.
         $middleware->appendToGroup('web', EnsureUserIsActive::class);

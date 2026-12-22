@@ -8,6 +8,7 @@ use App\Models\Negotiation;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Models\UserBlock;
 use App\Models\UserNotification;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -135,6 +136,12 @@ class CartService
         if ($items->pluck('product.seller_id')->unique()->count() > 1) {
             throw ValidationException::withMessages([
                 'items' => 'Checkout hanya bisa untuk barang dari satu penjual. Buat transaksi terpisah untuk penjual lain.',
+            ]);
+        }
+
+        if (UserBlock::existsBetween((int) $user->user_id, (int) $items->first()->product?->seller_id)) {
+            throw ValidationException::withMessages([
+                'items' => 'Kamu tidak bisa memesan dari penjual ini.',
             ]);
         }
 

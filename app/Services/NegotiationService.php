@@ -6,6 +6,7 @@ use App\Models\Conversation;
 use App\Models\Negotiation;
 use App\Models\Product;
 use App\Models\User;
+use App\Models\UserBlock;
 use App\Models\UserNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -33,6 +34,10 @@ class NegotiationService
                 throw new AccessDeniedHttpException('Penjual tidak dapat menawar barangnya sendiri.');
             }
 
+            if (UserBlock::existsBetween((int) $buyer->user_id, (int) $lockedProduct->seller_id)) {
+                $this->fail('Kamu tidak bisa menawar barang dari penjual ini.');
+            }
+
             $minimumOffer = max(
                 (int) config('seklov.negotiations.minimum_price'),
                 (int) ceil(
@@ -52,20 +57,11 @@ class NegotiationService
                 $this->fail('Tawaran tidak boleh lebih besar dari harga barang.');
             }
 
-            $conversation = Conversation::query()
-                ->where('product_id', $lockedProduct->product_id)
-                ->where('buyer_id', $buyer->user_id)
-                ->where('seller_id', $lockedProduct->seller_id)
-                ->lockForUpdate()
-                ->first();
-
-            if (! $conversation) {
-                $conversation = Conversation::create([
-                    'product_id' => $lockedProduct->product_id,
-                    'buyer_id' => $buyer->user_id,
-                    'seller_id' => $lockedProduct->seller_id,
-                ]);
-            }
+            $conversation = Conversation::findOrStart([
+                'product_id' => $lockedProduct->product_id,
+                'buyer_id' => $buyer->user_id,
+                'seller_id' => $lockedProduct->seller_id,
+            ]);
 
             $history = $conversation->negotiations()
                 ->orderByDesc('created_at')

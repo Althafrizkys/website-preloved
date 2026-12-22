@@ -15,6 +15,7 @@ use App\Services\TransactionService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -140,7 +141,7 @@ class TransactionController extends Controller
             return redirect()->route('chat.show', $conversation);
         }
 
-        $conversation = Conversation::firstOrCreate([
+        $conversation = Conversation::findOrStart([
             'product_id' => $productId,
             'buyer_id' => $transaction->buyer_id,
             'seller_id' => $transaction->seller_id,
@@ -464,21 +465,23 @@ class TransactionController extends Controller
             ? (int) $transaction->seller_id
             : (int) $transaction->buyer_id;
 
-        $alreadyRated = Rating::where('transaction_id', $transaction->transaction_id)
-            ->where('reviewer_id', $userId)
-            ->exists();
+        // Baris transaksi dikunci supaya dua klik bersamaan tidak menghasilkan rating dan poin ganda.
+        $rating = DB::transaction(function () use ($transaction, $userId, $reviewedUserId, $validated): Rating {
+            Transaction::query()->whereKey($transaction->getKey())->lockForUpdate()->first();
 
-        if ($alreadyRated) {
+            return Rating::firstOrCreate([
+                'transaction_id' => $transaction->transaction_id,
+                'reviewer_id' => $userId,
+            ], [
+                'reviewed_user_id' => $reviewedUserId,
+                'stars' => $validated['rating'],
+                'review' => $validated['review'] ?? null,
+            ]);
+        });
+
+        if (! $rating->wasRecentlyCreated) {
             return back()->with('error', 'Kamu sudah memberikan rating untuk transaksi ini.');
         }
-
-        Rating::create([
-            'transaction_id'   => $transaction->transaction_id,
-            'reviewer_id'      => $userId,
-            'reviewed_user_id' => $reviewedUserId,
-            'stars'            => $validated['rating'],
-            'review'           => $validated['review'] ?? null,
-        ]);
 
         // Tambah poin reward untuk penjual dan pembeli
         // Tambah poin reward untuk penjual dan pembeli
