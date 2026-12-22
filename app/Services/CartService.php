@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CampusMeetingPoint;
 use App\Models\CartItem;
 use App\Models\Conversation;
+use App\Models\Negotiation;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
@@ -74,6 +75,11 @@ class CartService
      */
     public function unitPrice(User $buyer, Product $product): int
     {
+        return (int) ($this->agreedOffer($buyer, $product)?->offered_price ?? $product->price);
+    }
+
+    private function agreedOffer(User $buyer, Product $product): ?Negotiation
+    {
         $conversation = Conversation::query()
             ->where('product_id', $product->product_id)
             ->where('buyer_id', $buyer->user_id)
@@ -81,9 +87,7 @@ class CartService
             ->whereNull('wishlist_request_id')
             ->first();
 
-        $agreedOffer = $conversation?->agreedOffer();
-
-        return $agreedOffer ? (int) $agreedOffer->offered_price : (int) $product->price;
+        return $conversation?->agreedOffer();
     }
 
     /**
@@ -156,10 +160,11 @@ class CartService
                 $product = $products->get($item->product_id);
                 $this->assertPurchasable($buyer, $product, $item->quantity);
 
-                $unitPrice = $this->unitPrice($buyer, $product);
+                $agreedOffer = $this->agreedOffer($buyer, $product);
+                $unitPrice = (int) ($agreedOffer?->offered_price ?? $product->price);
                 $lineSubtotal = $unitPrice * $item->quantity;
 
-                $lines[] = [$product, $item->quantity, $unitPrice, $lineSubtotal];
+                $lines[] = [$product, $item->quantity, $unitPrice, $lineSubtotal, $agreedOffer?->negotiation_id];
                 $subtotal += $lineSubtotal;
                 $discount += max(0, (int) $product->price - $unitPrice) * $item->quantity;
             }
@@ -177,9 +182,10 @@ class CartService
                 'buyer_notes' => $buyerNotes,
             ]);
 
-            foreach ($lines as [$product, $quantity, $unitPrice, $lineSubtotal]) {
+            foreach ($lines as [$product, $quantity, $unitPrice, $lineSubtotal, $negotiationId]) {
                 $transaction->items()->create([
                     'product_id' => $product->product_id,
+                    'negotiation_id' => $negotiationId,
                     'quantity' => $quantity,
                     'agreed_price' => $unitPrice,
                     'subtotal' => $lineSubtotal,

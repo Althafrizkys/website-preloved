@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Conversation;
 use App\Models\Negotiation;
 use App\Models\Product;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -262,6 +263,37 @@ class NegotiationFlowTest extends TestCase
             ->assertSee('Rp120.000')
             ->assertSee('Terima')
             ->assertSee('Tolak');
+    }
+
+    public function test_pembeli_dapat_menawar_lagi_setelah_harga_nego_dipakai(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($seller);
+        $product->update(['stock' => 3]);
+        $offer = $this->sendOffer($buyer, $product, 120000);
+        $this->actingAs($seller)->post(route('negotiations.accept', $offer));
+
+        $transaction = Transaction::create([
+            'buyer_id' => $buyer->user_id,
+            'seller_id' => $seller->user_id,
+            'subtotal_price' => 120000,
+            'total_price' => 120000,
+            'payment_method' => 'cod',
+            'transaction_status' => 'menunggu',
+        ]);
+        $transaction->items()->create([
+            'product_id' => $product->product_id,
+            'negotiation_id' => $offer->negotiation_id,
+            'quantity' => 1,
+            'agreed_price' => 120000,
+            'subtotal' => 120000,
+        ]);
+
+        $newOffer = $this->sendOffer($buyer, $product, 130000);
+
+        $this->assertSame('menunggu', $newOffer->status);
+        $this->assertSame(130000, (int) $newOffer->offered_price);
     }
 
     private function sendOffer(User $buyer, Product $product, int $price): Negotiation

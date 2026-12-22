@@ -90,6 +90,12 @@ class TransactionService
                     ]);
                 }
 
+                if ($offer->transactionItem()->exists()) {
+                    throw ValidationException::withMessages([
+                        'negotiation_id' => 'Harga nego ini sudah dipakai untuk pesanan lain.',
+                    ]);
+                }
+
                 $conversation = $offerConversation;
                 $agreedOffer = $offer;
             } else {
@@ -103,7 +109,7 @@ class TransactionService
 
             if ($agreedOffer) {
                 $unitPrice = (int) $agreedOffer->offered_price;
-                $agreedDiscount = max(0, (int) $lockedProduct->price - $unitPrice);
+                $agreedDiscount = max(0, (int) $lockedProduct->price - $unitPrice) * $quantity;
             }
 
             $wishlistRequest = null;
@@ -144,6 +150,7 @@ class TransactionService
 
             $transaction->items()->create([
                 'product_id' => $lockedProduct->product_id,
+                'negotiation_id' => $agreedOffer?->negotiation_id,
                 'quantity' => $quantity,
                 'agreed_price' => $unitPrice,
                 'subtotal' => $subtotal,
@@ -428,6 +435,11 @@ class TransactionService
                         // Barang yang sudah diarsipkan tidak boleh tayang lagi karena pesanannya dibatalkan.
                         'status' => $product->status === 'diarsipkan' ? 'diarsipkan' : 'tersedia',
                     ]);
+                }
+
+                // Harga nego barang boleh dipakai lagi karena pesanannya batal.
+                if ($item->product_id !== null && $item->negotiation_id !== null) {
+                    $item->update(['negotiation_id' => null]);
                 }
 
                 if ($item->product_id === null && $item->wishlist_request_id !== null) {

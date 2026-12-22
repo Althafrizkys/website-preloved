@@ -63,10 +63,14 @@ class Conversation extends Model
         return $this->hasOne(Message::class, 'conversation_id', 'conversation_id')->ofMany('message_id', 'max');
     }
 
+    /**
+     * Tawaran yang sudah diterima dan belum dipakai untuk transaksi.
+     */
     public function agreedOffer(): ?Negotiation
     {
         return $this->negotiations()
             ->where('status', 'diterima')
+            ->whereDoesntHave('transactionItem')
             ->orderByDesc('created_at')
             ->orderByDesc('negotiation_id')
             ->first();

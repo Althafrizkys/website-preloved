@@ -257,6 +257,94 @@ class TransactionCodTest extends TestCase
         $this->assertEquals(80000, (int) $transaction->total_price);
     }
 
+    public function test_harga_nego_hanya_berlaku_untuk_satu_transaksi(): void
+    {
+        [$buyer, $product, $meetingPoint, $offer] = $this->createAcceptedOffer();
+        $order = fn (array $data = []) => $this->actingAs($buyer)->post(route('transactions.store'), [
+            'product_id' => $product->product_id,
+            'meeting_point_id' => $meetingPoint->meeting_point_id,
+            'quantity' => 1,
+            ...$data,
+        ]);
+
+        $order(['negotiation_id' => $offer->negotiation_id])->assertSessionHasNoErrors();
+        $order(['negotiation_id' => $offer->negotiation_id])->assertSessionHasErrors('negotiation_id');
+        $this->assertDatabaseCount('transactions', 1);
+
+        $order()->assertSessionHasNoErrors();
+        $this->assertSame(
+            [80000, 100000],
+            Transaction::query()->orderBy('transaction_id')->pluck('total_price')->map(fn ($price) => (int) $price)->all(),
+        );
+
+        $this->actingAs($buyer)
+            ->get(route('transactions.create', ['product' => $product, 'negotiation_id' => $offer->negotiation_id]))
+            ->assertRedirect(route('products.show', $product))
+            ->assertSessionHas('error', 'Harga nego ini sudah dipakai untuk pesanan lain.');
+    }
+
+    public function test_harga_nego_bisa_dipakai_lagi_setelah_pesanannya_dibatalkan(): void
+    {
+        [$buyer, $product, $meetingPoint, $offer] = $this->createAcceptedOffer();
+        $data = [
+            'product_id' => $product->product_id,
+            'meeting_point_id' => $meetingPoint->meeting_point_id,
+            'quantity' => 1,
+            'negotiation_id' => $offer->negotiation_id,
+        ];
+
+        $this->actingAs($buyer)->post(route('transactions.store'), $data);
+        $this->actingAs($buyer)->post(route('transactions.cancel', Transaction::firstOrFail()));
+        $this->assertSame('dibatalkan', Transaction::firstOrFail()->transaction_status);
+
+        $this->actingAs($buyer)->post(route('transactions.store'), $data)->assertSessionHasNoErrors();
+        $this->assertSame(80000, (int) Transaction::query()->latest('transaction_id')->firstOrFail()->total_price);
+    }
+
+    public function test_potongan_nego_dihitung_untuk_semua_unit(): void
+    {
+        [$buyer, $product, $meetingPoint, $offer] = $this->createAcceptedOffer();
+
+        $this->actingAs($buyer)->post(route('transactions.store'), [
+            'product_id' => $product->product_id,
+            'meeting_point_id' => $meetingPoint->meeting_point_id,
+            'quantity' => 2,
+            'negotiation_id' => $offer->negotiation_id,
+        ]);
+
+        $transaction = Transaction::firstOrFail();
+        $this->assertSame(160000, (int) $transaction->total_price);
+        $this->assertSame(40000, (int) $transaction->agreed_discount);
+    }
+
+    /** @return array{0: User, 1: Product, 2: CampusMeetingPoint, 3: Negotiation} */
+    private function createAcceptedOffer(): array
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($seller, ['price' => 100000, 'stock' => 5]);
+        $meetingPoint = CampusMeetingPoint::create([
+            'campus' => 'UNSIKA',
+            'point_name' => 'Kantin Fasilkom',
+            'address_description' => 'Area kantin',
+            'is_active' => true,
+        ]);
+        $conversation = Conversation::create([
+            'product_id' => $product->product_id,
+            'buyer_id' => $buyer->user_id,
+            'seller_id' => $seller->user_id,
+        ]);
+        $offer = Negotiation::create([
+            'conversation_id' => $conversation->conversation_id,
+            'sender_id' => $buyer->user_id,
+            'offered_price' => 80000,
+            'quantity' => 1,
+            'status' => 'diterima',
+        ]);
+
+        return [$buyer, $product, $meetingPoint, $offer];
+    }
+
     public function test_checkout_menolak_tawaran_nego_milik_barang_lain(): void
     {
         $seller = $this->createUser('Penjual');
