@@ -15,11 +15,11 @@ class RegisterRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $npm = trim((string) $this->input('npm'));
+        $npm = $this->text('npm');
 
         $this->merge([
-            'name' => trim((string) preg_replace('/\s+/', ' ', (string) $this->input('name'))),
-            'email' => strtolower(trim((string) $this->input('email'))),
+            'name' => trim((string) preg_replace('/\s+/', ' ', $this->text('name'))),
+            'email' => strtolower($this->text('email')),
             'npm' => $npm === '' ? null : $npm,
         ]);
     }
@@ -106,6 +106,6 @@ class RegisterRequest extends FormRequest
      */
     private function emailInfo(): ?array
     {
-        return CampusEmail::parse((string) $this->input('email'));
+        return CampusEmail::parse($this->text('email'));
     }
 }

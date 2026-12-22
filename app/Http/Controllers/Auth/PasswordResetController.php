@@ -39,7 +39,7 @@ class PasswordResetController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+        $request->merge(['email' => strtolower($request->text('email'))]);
 
         $request->validate(
             ['email' => ['required', 'email']],

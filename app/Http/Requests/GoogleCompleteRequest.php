@@ -23,10 +23,10 @@ class GoogleCompleteRequest extends FormRequest
             throw new HttpResponseException(redirect()->route('login'));
         }
 
-        $npm = trim((string) $this->input('npm'));
+        $npm = $this->text('npm');
 
         $this->merge([
-            'name' => trim((string) preg_replace('/\s+/', ' ', (string) $this->input('name'))),
+            'name' => trim((string) preg_replace('/\s+/', ' ', $this->text('name'))),
             'npm' => $npm === '' ? null : $npm,
         ]);
     }

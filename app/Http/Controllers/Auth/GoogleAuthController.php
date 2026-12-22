@@ -62,11 +62,11 @@ class GoogleAuthController extends Controller
             return $this->fail('Login dengan Google dibatalkan.');
         }
 
-        if (! is_string($expected) || ! hash_equals($expected, (string) $request->query('state')) || ! $request->filled('code')) {
+        if (! is_string($expected) || ! hash_equals($expected, $request->text('state')) || ! $request->filled('code')) {
             return $this->fail('Sesi login Google tidak valid. Coba lagi.');
         }
 
-        $profile = $this->fetchProfile((string) $request->query('code'));
+        $profile = $this->fetchProfile($request->text('code'));
 
         if ($profile === null) {
             return $this->fail('Gagal terhubung ke Google. Coba lagi sebentar lagi.');

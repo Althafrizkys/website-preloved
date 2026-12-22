@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreMessageRequest;
 use App\Models\Conversation;
+use App\Models\Message;
 use App\Models\Product;
 use App\Models\UserBlock;
 use App\Models\WishlistRequest;
@@ -72,6 +73,12 @@ class ChatController extends Controller
             ->orderBy('message_id')
             ->get(['message_id', 'sender_id', 'message_text', 'sent_at', 'read_at']);
 
+        // Halaman chat sedang terbuka di layar, jadi pesan lawan bicara yang diambil langsung tercatat dibaca.
+        $incoming = $messages->whereNull('read_at')->where('sender_id', '!=', $request->user()->user_id);
+        if ($incoming->isNotEmpty()) {
+            Message::query()->whereKey($incoming->modelKeys())->update(['read_at' => now()]);
+        }
+
         $latestOffer = $conversation->negotiations()
             ->orderByDesc('created_at')
             ->orderByDesc('negotiation_id')
@@ -109,7 +116,7 @@ class ChatController extends Controller
         $filter = in_array($request->query('filter'), ['penjual', 'pembeli', 'belum'], true)
             ? $request->query('filter')
             : 'semua';
-        $search = trim((string) $request->query('q', ''));
+        $search = $request->text('q');
 
         if ($active) {
             $active->messages()
