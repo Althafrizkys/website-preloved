@@ -15,7 +15,7 @@ class WishlistController extends Controller
 
     public function index(Request $request): View
     {
-        $search = trim((string) $request->query('q', ''));
+        $search = $request->text('q');
         $categoryId = $request->query('kategori');
         $condition = $request->query('kondisi');
 

@@ -18,14 +18,14 @@ class AdminDashboardController extends Controller
 {
     public function index(Request $request): View
     {
-        $search = trim((string)$request->query('q', ''));
-        $roleFilter = (string)$request->query('role', '');
-        $campusFilter = (string)$request->query('campus', '');
-        $pointSearch = trim((string)$request->query('point_q', ''));
-        $productSearch = trim((string)$request->query('product_q', ''));
-        $productStatusFilter = (string)$request->query('product_status', '');
-        $transactionSearch = trim((string)$request->query('tx_q', ''));
-        $transactionStatusFilter = trim((string)$request->query('tx_status', ''));
+        $search = $request->text('q');
+        $roleFilter = $request->text('role');
+        $campusFilter = $request->text('campus');
+        $pointSearch = $request->text('point_q');
+        $productSearch = $request->text('product_q');
+        $productStatusFilter = $request->text('product_status');
+        $transactionSearch = $request->text('tx_q');
+        $transactionStatusFilter = $request->text('tx_status');
 
         $stats = [
             'total_users' => User::count(),
@@ -45,7 +45,7 @@ class AdminDashboardController extends Controller
         $meetingPoints = CampusMeetingPoint::query()
             ->when($campusFilter !== '', fn ($q) => $q->where('campus',$campusFilter))
             ->when($pointSearch !== '', function ($q) use ($pointSearch) {$q->where(function ($sub) use ($pointSearch) {
-                    $sub->where('point_name', 'like', "\%{$pointSearch}%")
+                    $sub->where('point_name', 'like', "%{$pointSearch}%")
                         ->orWhere('address_description', 'like', "%{$pointSearch}%")
                         ->orWhere('campus', 'like', "%{$pointSearch}%");
                 });
@@ -57,10 +57,10 @@ class AdminDashboardController extends Controller
         $products = Product::query()
             ->with(['seller', 'category', 'media'])
             ->when($productSearch !== '', function ($q) use ($productSearch) {$q->where(function ($sub) use ($productSearch) {
-                    $sub->where('product_name', 'like', "\%{$productSearch}%")
+                    $sub->where('product_name', 'like', "%{$productSearch}%")
                         ->orWhere('description', 'like', "%{$productSearch}%")
                         ->orWhereHas('seller', function ($sellerQ) use ($productSearch) {
-                            $sellerQ->where('name', 'like', "\%{$productSearch}%")
+                            $sellerQ->where('name', 'like', "%{$productSearch}%")
                                 ->orWhere('email', 'like', "%{$productSearch}%");
                         });
                 });
@@ -79,9 +79,9 @@ class AdminDashboardController extends Controller
         $transactions = Transaction::query()
             ->with(['items.product', 'buyer', 'seller', 'meetingPoint'])
             ->when($transactionSearch !== '', function ($q) use ($transactionSearch) {$q->where(function ($sub) use ($transactionSearch) {
-                    $sub->whereHas('items.product', fn ($p) => $p->where('product_name', 'like', "\%{$transactionSearch}%"))
-                        ->orWhereHas('buyer', fn ($b) => $b->where('name', 'like', "\%{$transactionSearch}%"))
-                        ->orWhereHas('seller', fn ($s) => $s->where('name', 'like', "\%{$transactionSearch}%"));
+                    $sub->whereHas('items.product', fn ($p) => $p->where('product_name', 'like', "%{$transactionSearch}%"))
+                        ->orWhereHas('buyer', fn ($b) => $b->where('name', 'like', "%{$transactionSearch}%"))
+                        ->orWhereHas('seller', fn ($s) => $s->where('name', 'like', "%{$transactionSearch}%"));
                 });
             })
             ->when($transactionStatusFilter !== '', fn ($q) =>$q->where($txStatusColumn,$transactionStatusFilter))
@@ -91,7 +91,7 @@ class AdminDashboardController extends Controller
 
         $users = User::query()
             ->when($search !== '', function ($q) use ($search) {$q->where(function ($sub) use ($search) {
-                    $sub->where('name', 'like', "\%{$search}%")
+                    $sub->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%")
                         ->orWhere('npm', 'like', "%{$search}%");
                 });

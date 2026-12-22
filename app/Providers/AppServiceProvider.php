@@ -30,6 +30,14 @@ class AppServiceProvider extends ServiceProvider
         // Semua ->links() memakai tampilan pagination bergaya Seklov.
         Paginator::defaultView('pagination::seklov');
 
+        // Isi kolom teks tanpa spasi di tepi. Parameter berbentuk array (?q[]=x) dianggap kosong, bukan error.
+        Request::macro('text', function (string $key): string {
+            /** @var Request $this */
+            $value = $this->input($key);
+
+            return is_string($value) ? trim($value) : '';
+        });
+
         // Batas kiriman per pengguna. Angkanya jauh di atas pemakaian wajar.
         foreach (['kirim-pesan' => 30, 'kirim-tawaran' => 10, 'buat-pesanan' => 10] as $name => $perMinute) {
             RateLimiter::for($name, fn (Request $request) => Limit::perMinute($perMinute)
