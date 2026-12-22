@@ -31,7 +31,7 @@
     @endif
     <header class="flex items-center justify-between gap-3 border-b border-[#e1ece6] px-3 py-3 sm:px-5">
         <div class="flex min-w-0 items-center gap-3">
-            <a href="{{ route('chat.index') }}" class="mr-1 grid size-11 shrink-0 place-items-center rounded-full bg-[#e4eee9] text-[24px] text-[#00523f] transition-colors hover:bg-[#d6e6de] focus-visible:outline-2 focus-visible:outline-[#0b8f6c] lg:hidden" aria-label="Kembali ke daftar pesan">‹</a>
+            <a href="{{ route('chat.index') }}" class="mr-1 grid size-11 shrink-0 place-items-center rounded-full bg-[#e4eee9] text-[24px] text-[#00523f] transition hover:bg-[#d6e6de] focus-visible:outline-2 focus-visible:outline-[#0b8f6c] lg:hidden" aria-label="Kembali ke daftar pesan">‹</a>
             <x-profile-link :user="$other" plain class="shrink-0">
     @include('chat._avatar', ['user' => $other, 'size' => 'size-12'])
 </x-profile-link>
@@ -102,7 +102,7 @@
             </div>
         </div>
         @if (! $isWishlistConversation && $product)
-            <a href="{{ route('products.show', $product) }}" class="inline-flex h-10 shrink-0 items-center rounded-full bg-white px-3.5 text-[13px] font-bold text-[#00523f] transition-colors hover:bg-[#f3f8f5]">Lihat produk ›</a>
+            <a href="{{ route('products.show', $product) }}" class="inline-flex h-10 shrink-0 items-center rounded-full bg-white px-3.5 text-[13px] font-bold text-[#00523f] transition hover:bg-[#f3f8f5]">Lihat produk ›</a>
         @endif
     </div>
     @endunless
@@ -179,7 +179,7 @@
                                             @if ($wishlistIsOpen && (($offer->product_id === null && $offer->offered_item_name) || ($offerProduct && $offerProduct->status === 'tersedia' && $offerProduct->stock > 0)))
                                                 <form method="POST" action="{{ route('wishlist-deals.accept', $offer) }}">
                                                     @csrf
-                                                    <button type="submit" class="min-h-11 max-w-full cursor-pointer rounded-full bg-[#00523f] px-5 py-2 text-left text-[14px] font-bold leading-5 text-white transition-colors hover:bg-[#006c52]">Setujui &amp; lanjut transaksi</button>
+                                                    <button type="submit" class="min-h-11 max-w-full cursor-pointer rounded-full bg-[#00523f] px-5 py-2 text-left text-[14px] font-bold leading-5 text-white transition hover:bg-[#006c52]">Setujui &amp; lanjut transaksi</button>
                                                 </form>
                                             @else
                                                 <p class="self-center text-[12px] text-[#5b6770]">Wishlist atau barang ini sudah tidak aktif.</p>

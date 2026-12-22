@@ -6,6 +6,7 @@
         <title>Daftar Transaksi — Seklov</title>
         <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <x-page-transition />
     </head>
     <body class="min-h-screen bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
         <header class="px-4 pt-4 sm:px-6 sm:pt-6">
@@ -50,9 +51,9 @@
                         </div>
 
                         <div class="flex w-full rounded-full bg-white/14 p-1.5 sm:w-fit" role="tablist" aria-label="Jenis transaksi">
-                            <a href="{{ route('transactions.index', ['tab' => 'pembelian']) }}" role="tab" aria-selected="{{ $currentTab === 'pembelian' ? 'true' : 'false' }}"
+                            <a href="{{ route('transactions.index', ['tab' => 'pembelian']) }}" role="tab" aria-selected="{{ $currentTab === 'pembelian' ? 'true' : 'false' }}" @if ($currentTab === 'pembelian') style="view-transition-name: tab-transaksi" @endif
                                 class="flex h-10 flex-1 items-center justify-center rounded-full px-5 text-[14px] font-bold transition sm:flex-none {{ $tabClass($currentTab === 'pembelian') }}">Pembelian Saya</a>
-                            <a href="{{ route('transactions.index', ['tab' => 'penjualan']) }}" role="tab" aria-selected="{{ $currentTab === 'penjualan' ? 'true' : 'false' }}"
+                            <a href="{{ route('transactions.index', ['tab' => 'penjualan']) }}" role="tab" aria-selected="{{ $currentTab === 'penjualan' ? 'true' : 'false' }}" @if ($currentTab === 'penjualan') style="view-transition-name: tab-transaksi" @endif
                                 class="flex h-10 flex-1 items-center justify-center rounded-full px-5 text-[14px] font-bold transition sm:flex-none {{ $tabClass($currentTab === 'penjualan') }}">Penjualan Saya</a>
                         </div>
                     </div>

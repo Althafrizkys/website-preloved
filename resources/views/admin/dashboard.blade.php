@@ -56,6 +56,7 @@
     <title>Dashboard admin · {{ $sections[$bagian][0] }} | Seklov</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-page-transition />
 </head>
 <body class="m-0 min-h-screen bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased lg:flex">
     {{-- Sidebar (desktop) / bar atas (HP & tablet) --}}

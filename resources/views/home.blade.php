@@ -9,7 +9,7 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-        <style>@view-transition { navigation: auto; }</style>
+        <x-page-transition />
     </head>
     <body class="m-0 flex min-h-screen flex-col bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
         <header class="px-4 pt-4 sm:px-6 sm:pt-6">

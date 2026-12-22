@@ -137,7 +137,7 @@
                         <circle cx="18" cy="20" r="1.2" fill="currentColor"/>
                     </svg>
                     @if (($cartCount ?? 0) > 0)
-                        <span class="{{ $countBadge }}">{{ $cartCount > 9 ? '9+' : $cartCount }}</span>
+                        <span data-cart-badge class="{{ $countBadge }}">{{ $cartCount > 9 ? '9+' : $cartCount }}</span>
                     @endif
                 </a>
             @endauth

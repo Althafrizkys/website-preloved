@@ -1,4 +1,5 @@
 import './bootstrap';
+import './animations';
 import './forms';
 import './product-upload';
 import './negotiation';

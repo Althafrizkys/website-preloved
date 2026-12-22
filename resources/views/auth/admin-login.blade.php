@@ -6,6 +6,7 @@
     <title>Login Admin - {{ config('app.name', 'Seklov') }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-page-transition />
 </head>
 <body class="relative flex min-h-screen flex-col items-center justify-center overflow-x-hidden bg-gradient-to-br from-[#063f2e] via-[#0a5b43] to-[#118260] px-4 py-12 font-jakarta text-[#1e293b] antialiased">
 
