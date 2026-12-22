@@ -9,6 +9,7 @@ use App\Models\Conversation;
 use App\Models\Negotiation;
 use App\Models\Product;
 use App\Models\Rating;
+use App\Models\RewardRecord;
 use App\Models\Transaction;
 use App\Services\RewardService;
 use App\Services\TransactionService;
@@ -479,7 +480,7 @@ class TransactionController extends Controller
 
         // Tambah poin reward untuk penjual dan pembeli
         // Tambah poin reward untuk penjual dan pembeli
-        $pointsEarned = 25;
+        $pointsEarned = RewardRecord::RATING_POINTS;
 
         $rewardService->giveReward(
             userId: $userId,

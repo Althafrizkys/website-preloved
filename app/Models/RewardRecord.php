@@ -13,6 +13,9 @@ class RewardRecord extends Model
     // Karena di tabel hanya ada kolom created_at (tidak ada updated_at)
     const UPDATED_AT = null;
 
+    /** Poin untuk pemberi dan penerima rating. */
+    public const RATING_POINTS = 25;
+
     protected $fillable = [
         'user_id',
         'points',

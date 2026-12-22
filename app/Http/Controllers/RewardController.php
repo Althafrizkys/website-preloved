@@ -11,6 +11,7 @@ class RewardController extends Controller
         $user = $request->user();
         $rewards = $user->rewardRecords()
             ->orderByDesc('created_at')
+            ->orderByDesc('reward_id')
             ->paginate(10);
 
         $totalPoints = $user->total_points;
