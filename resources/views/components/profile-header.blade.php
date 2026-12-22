@@ -39,13 +39,16 @@
         @if ($isOwner)
             <a href="{{ route('profile.edit') }}" class="inline-flex h-12 items-center justify-center rounded-full bg-[#e4eee9] px-6 text-[15px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">Edit Profil</a>
             <a href="{{ route('products.create') }}" class="inline-flex h-12 items-center justify-center rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] px-7 text-[15px] font-bold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110">+ Jual Barang</a>
-        @else
-            <button type="button" disabled title="Chat dari profil segera hadir" class="inline-flex h-12 cursor-not-allowed items-center justify-center gap-2 rounded-full bg-[#00523f] px-7 text-[15px] font-bold text-white opacity-60">
-                <svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
-                </svg>
-                Chat Sekarang
-            </button>
+        @elsecan('startDirect', [App\Models\Conversation::class, $user])
+            <form method="POST" action="{{ route('chat.direct.start', $user) }}">
+                @csrf
+                <button type="submit" class="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] px-7 text-[15px] font-bold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+                    </svg>
+                    Chat Sekarang
+                </button>
+            </form>
         @endif
     </div>
 </section>

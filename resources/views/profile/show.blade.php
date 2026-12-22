@@ -5,6 +5,9 @@
         <span class="font-semibold text-[#1f2933]">{{ $isOwner ? 'Profil Saya' : 'Profil Penjual' }}</span>
     </nav>
 
+    @if (session('error'))
+        <div role="alert" class="mb-4 rounded-[18px] bg-[#fdecec] px-4 py-3 text-[14px] font-medium text-[#9b3434]">{{ session('error') }}</div>
+    @endif
     @if (session('success'))
         <div role="status" class="mb-4 rounded-[18px] bg-[#dcefe6] px-4 py-3 text-[14px] font-medium text-[#00523f]">{{ session('success') }}</div>
     @endif

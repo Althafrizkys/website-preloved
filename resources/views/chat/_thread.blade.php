@@ -5,6 +5,11 @@
     $product = $active->product;
     $isWishlistConversation = $active->wishlist_request_id !== null;
     $wishlist = $active->wishlistRequest;
+    $roleLabel = match (true) {
+        $active->isDirect() => null,
+        $isWishlistConversation => $iAmSeller ? 'Pemilik wishlist' : 'Calon penjual',
+        default => $iAmSeller ? 'Pembeli' : 'Penjual',
+    };
     $photo = $product?->media->first();
     $lastId = $active->messages->max('message_id') ?? 0;
     $latestOffer = $active->negotiations->last();
@@ -36,9 +41,9 @@
 </p>
                 <p class="mt-0.5 text-[12px]">
                     @if ($other?->campus)
-                        <span class="inline-block max-w-full truncate rounded-full bg-[#dcefe6] px-2.5 py-0.5 align-bottom font-bold text-[#00523f]">{{ $other->campus }} · {{ $isWishlistConversation ? ($iAmSeller ? 'Pemilik wishlist' : 'Calon penjual') : ($iAmSeller ? 'Pembeli' : 'Penjual') }}</span>
+                        <span class="inline-block max-w-full truncate rounded-full bg-[#dcefe6] px-2.5 py-0.5 align-bottom font-bold text-[#00523f]">{{ implode(' · ', array_filter([$other->campus, $roleLabel])) }}</span>
                     @else
-                        <span class="text-[#5b6770]">{{ $isWishlistConversation ? ($iAmSeller ? 'Pemilik wishlist' : 'Calon penjual') : ($iAmSeller ? 'Pembeli' : 'Penjual') }}</span>
+                        <span class="text-[#5b6770]">{{ $roleLabel }}</span>
                     @endif
                 </p>
             </div>
@@ -58,7 +63,7 @@
                             <button type="submit" class="flex h-11 w-full cursor-pointer items-center rounded-[14px] px-3 text-left text-[14px] font-semibold text-[#1f2933] hover:bg-[#f3f8f5]">Buka blokir</button>
                         </form>
                     @else
-                        <form method="POST" action="{{ route('users.block', $other) }}" data-confirm="Blokir {{ $other->name }}? Kalian tidak bisa saling mengirim pesan sampai blokir dibuka." onsubmit="return confirm(this.dataset.confirm)">
+                        <form method="POST" action="{{ route('users.block', $other) }}" data-confirm="Blokir {{ $other->name }}? Kalian tidak bisa saling mengirim pesan sampai blokir dibuka.">
                             @csrf
                             <button type="submit" class="flex h-11 w-full cursor-pointer items-center rounded-[14px] px-3 text-left text-[14px] font-semibold text-[#a12b2b] hover:bg-[#fdecec]">Blokir pengguna</button>
                         </form>
@@ -68,6 +73,7 @@
         @endif
     </header>
 
+    @unless ($active->isDirect())
     <div class="mx-3 mt-3 flex min-w-0 items-center justify-between gap-2 rounded-[20px] bg-[#dcefe6] p-2.5 sm:mx-5 sm:gap-3">
         <div class="flex min-w-0 items-center gap-3">
             @if ($isWishlistConversation && $latestWishlistPhoto)
@@ -99,6 +105,7 @@
             <a href="{{ route('products.show', $product) }}" class="inline-flex h-10 shrink-0 items-center rounded-full bg-white px-3.5 text-[13px] font-bold text-[#00523f] transition-colors hover:bg-[#f3f8f5]">Lihat produk ›</a>
         @endif
     </div>
+    @endunless
 
     <div data-chat-thread
          data-messages-url="{{ route('chat.messages', $active) }}"
@@ -112,7 +119,7 @@
             @if ($isWishlistConversation)
                 Percakapan untuk wishlist {{ $wishlist?->item_name }}.<br>Diskusikan detail barang sebelum menyepakati transaksi.
             @else
-                Percakapan dengan {{ $other?->name ?? 'Pengguna' }} dimulai.<br>Tanyakan ketersediaan dan detail produk sebelum membeli.
+                Percakapan dengan {{ $other?->name ?? 'Pengguna' }} dimulai.<br>{{ $active->isDirect() ? 'Sebutkan barang yang kamu maksud supaya tidak salah paham.' : 'Tanyakan ketersediaan dan detail produk sebelum membeli.' }}
             @endif
         </p>
 

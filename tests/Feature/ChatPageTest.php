@@ -8,6 +8,7 @@ use App\Models\Message;
 use App\Models\Negotiation;
 use App\Models\Product;
 use App\Models\User;
+use App\Models\UserBlock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -159,6 +160,49 @@ class ChatPageTest extends TestCase
             $this->assertSame(route('chat.show', $conversation), $notification->fresh()->target_url);
         }
     }
+    public function test_chat_dari_profil_dipakai_bersama_oleh_kedua_pihak(): void
+    {
+        $me = $this->createUser('Pencari Barang');
+        $other = $this->createUser('Pemilik Toko');
+        $start = route('chat.direct.start', $other);
+
+        $this->actingAs($me)->get(route('store.show', $other))->assertOk()->assertSee($start, false);
+        $this->post($start)->assertRedirect(route('chat.show', $conversation = Conversation::query()->firstOrFail()));
+        $this->postJson(route('chat.store', $conversation), ['message_text' => 'Masih jual buku?'])->assertCreated();
+        $this->get(route('chat.show', $conversation))->assertOk()
+            ->assertSee('Kembali ke profil')
+            ->assertSee(route('store.show', $other), false)
+            ->assertDontSee('Kamu sedang membahas produk ini');
+
+        // Pemilik toko yang membalas dari profil lawan bicaranya masuk ke percakapan yang sama.
+        $this->actingAs($other)->post(route('chat.direct.start', $me))->assertRedirect(route('chat.show', $conversation));
+        $this->get(route('chat.index'))->assertSee('Chat dari profil')->assertSee('Masih jual buku?');
+        $this->assertDatabaseCount('conversations', 1);
+    }
+
+    public function test_chat_dari_profil_ditolak_untuk_diri_sendiri_admin_nonaktif_dan_yang_diblokir(): void
+    {
+        $me = $this->createUser('Pencari Barang');
+        $admin = $this->createUser('Admin');
+        $admin->forceFill(['role' => 'admin'])->save();
+        $inactive = $this->createUser('Nonaktif');
+        $inactive->forceFill(['is_active' => false])->save();
+        $blocker = $this->createUser('Pemblokir');
+        UserBlock::create(['blocker_id' => $blocker->user_id, 'blocked_id' => $me->user_id]);
+
+        $this->post(route('chat.direct.start', $blocker))->assertRedirect(route('login'));
+        $this->actingAs($me);
+        foreach ([$me, $admin, $inactive] as $user) {
+            $this->post(route('chat.direct.start', $user))->assertForbidden();
+        }
+        $profile = route('store.show', $blocker);
+        $this->from($profile)->post(route('chat.direct.start', $blocker))->assertRedirect($profile);
+        $this->get($profile)->assertSee('Kamu tidak bisa mengirim pesan ke pengguna ini.');
+        $this->actingAs($admin)->get($profile)->assertOk()->assertDontSee('Chat Sekarang');
+
+        $this->assertDatabaseCount('conversations', 0);
+    }
+
     /**
      * @return array{0: User, 1: User, 2: Product, 3: Conversation}
      */

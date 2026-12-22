@@ -14,7 +14,7 @@
                 <p class="shrink-0 text-[12px] text-[#6b7a82]">{{ $last->sent_at?->format('H.i') }}</p>
             @endif
         </div>
-        <p class="truncate text-[12px] font-semibold text-[#00523f]">{{ $conversation->product?->product_name ?? $conversation->wishlistRequest?->item_name ?? 'Percakapan' }}</p>
+        <p class="truncate text-[12px] font-semibold text-[#00523f]">{{ $conversation->product?->product_name ?? $conversation->wishlistRequest?->item_name ?? 'Chat dari profil' }}</p>
         <div class="mt-0.5 flex items-center justify-between gap-2">
         <p class="truncate text-[13px] text-[#5b6770]">
             @if ($last)

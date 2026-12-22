@@ -6,6 +6,7 @@ use App\Http\Requests\StoreMessageRequest;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\Product;
+use App\Models\User;
 use App\Models\UserBlock;
 use App\Models\WishlistRequest;
 use Illuminate\Http\JsonResponse;
@@ -66,6 +67,17 @@ class ChatController extends Controller
         ]);
 
         return redirect()->route('chat.show', $conversation);
+    }
+
+    public function startDirect(Request $request, User $user): RedirectResponse
+    {
+        Gate::authorize('startDirect', [Conversation::class, $user]);
+
+        if (UserBlock::existsBetween((int) $request->user()->user_id, (int) $user->user_id)) {
+            return back()->with('error', 'Kamu tidak bisa mengirim pesan ke pengguna ini.');
+        }
+
+        return redirect()->route('chat.show', Conversation::findOrStartDirect($request->user(), $user));
     }
 
     public function messages(Request $request, Conversation $conversation): JsonResponse
