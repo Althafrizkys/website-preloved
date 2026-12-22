@@ -16,7 +16,7 @@ use RuntimeException;
  *  - 3 akun: admin, penjual, pembeli (semua dengan password PASSWORD di bawah)
  *  - 30 produk beserta 1 foto per produk (dibuat dengan PHP GD, tanpa Faker/internet)
  *  - 30 transaksi "Penjualan Saya" + 30 transaksi "Pembelian Saya" untuk akun penjual demo
- *  - rating dan poin reward untuk transaksi yang selesai
+ *  - rating untuk transaksi yang selesai
  *
  * Jalankan (jangan lewat db:seed tanpa --class):
  *   php artisan db:seed --class=DemoSeeder --force
@@ -300,7 +300,7 @@ class DemoSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------
-    // Transaksi + item + rating + reward
+    // Transaksi + item + rating
     // ------------------------------------------------------------------
 
     /**
@@ -390,23 +390,6 @@ class DemoSeeder extends Seeder
                 'created_at' => $waktu,
             ]);
 
-            // Sama seperti TransactionController::storeRating: pemberi dan penerima masing-masing +25 poin.
-            DB::table('reward_records')->insert([
-                [
-                    'user_id' => $pemberi->user_id,
-                    'points' => 25,
-                    'reward_type' => 'poin',
-                    'description' => "Memberikan rating pada Transaksi #{$idTransaksi}",
-                    'created_at' => $waktu,
-                ],
-                [
-                    'user_id' => $penerima->user_id,
-                    'points' => 25,
-                    'reward_type' => 'poin',
-                    'description' => "Transaksi #{$idTransaksi} selesai dan menerima rating",
-                    'created_at' => $waktu,
-                ],
-            ]);
         }
     }
 

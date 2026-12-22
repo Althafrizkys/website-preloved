@@ -9,9 +9,7 @@ use App\Models\Conversation;
 use App\Models\Negotiation;
 use App\Models\Product;
 use App\Models\Rating;
-use App\Models\RewardRecord;
 use App\Models\Transaction;
-use App\Services\RewardService;
 use App\Services\TransactionService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -439,7 +437,7 @@ class TransactionController extends Controller
             ->with('success', 'Pesanan COD berhasil dibatalkan.');
     }
 
-    public function storeRating(Request $request, Transaction $transaction, RewardService $rewardService): RedirectResponse
+    public function storeRating(Request $request, Transaction $transaction): RedirectResponse
     {
         if (! in_array($transaction->transaction_status, ['selesai', 'completed'])) {
             return back()->with('error', 'Rating hanya dapat diberikan setelah transaksi selesai.');
@@ -460,7 +458,7 @@ class TransactionController extends Controller
             ? (int) $transaction->seller_id
             : (int) $transaction->buyer_id;
 
-        // Baris transaksi dikunci supaya dua klik bersamaan tidak menghasilkan rating dan poin ganda.
+        // Baris transaksi dikunci supaya dua klik bersamaan tidak menghasilkan rating ganda.
         $rating = DB::transaction(function () use ($transaction, $userId, $reviewedUserId, $validated): Rating {
             Transaction::query()->whereKey($transaction->getKey())->lockForUpdate()->first();
 
@@ -478,30 +476,8 @@ class TransactionController extends Controller
             return back()->with('error', 'Kamu sudah memberikan rating untuk transaksi ini.');
         }
 
-        // Tambah poin reward untuk penjual dan pembeli
-        // Tambah poin reward untuk penjual dan pembeli
-        $pointsEarned = RewardRecord::RATING_POINTS;
-
-        $rewardService->giveReward(
-            userId: $userId,
-            points: $pointsEarned,
-            type: 'poin',
-            description: "Memberikan rating pada Transaksi #{$transaction->transaction_id}"
-        );
-
-        $rewardService->giveReward(
-            userId: $reviewedUserId,
-            points: $pointsEarned,
-            type: 'poin',
-            description: "Transaksi #{$transaction->transaction_id} selesai dan menerima rating"
-        );
-
         return redirect()
             ->route('transactions.show', $transaction)
-            ->with('reward_popup', [
-                'points'  => $pointsEarned,
-                'title'   => 'Selamat! Kamu Mendapat Poin Reward!',
-                'message' => "Rating berhasil dikirim! Baik penjual maupun pembeli mendapatkan +{$pointsEarned} poin reward.",
-            ]);
+            ->with('success', 'Rating berhasil dikirim. Terima kasih!');
     }
 }

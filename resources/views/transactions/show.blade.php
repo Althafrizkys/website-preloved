@@ -122,12 +122,12 @@
                         {{ $isSeller ? 'Beri Rating untuk Pembeli' : 'Beri Rating untuk Penjual' }}
                     </h2>
                     <p class="mt-1 text-[14px] text-[#3f5249]">
-                        Bagikan pengalaman COD kamu dan dapatkan <span class="font-bold text-[#00523f]">+25 Poin Reward</span> untuk penjual &amp; pembeli!
+                        Bagikan pengalaman COD kamu. Ulasanmu membantu mahasiswa lain bertransaksi dengan aman.
                     </p>
 
                     @if ($hasRated)
                         <p class="mt-4 rounded-[18px] bg-white px-4 py-3 text-[14px] font-semibold text-[#00523f]">
-                            ✓ Terima kasih! Kamu sudah memberikan rating dan mengklaim poin reward untuk transaksi ini.
+                            ✓ Terima kasih! Kamu sudah memberikan rating untuk transaksi ini.
                         </p>
                     @else
                         <form action="{{ route('transactions.rating', $transaction->transaction_id) }}" method="POST" class="mt-4">
@@ -152,7 +152,7 @@
                                 class="mt-1.5 w-full rounded-[20px] border-2 border-transparent bg-white px-4 py-3 text-[14px] outline-none focus:border-[#00523f]"></textarea>
 
                             <button type="submit" class="mt-3 h-12 w-full cursor-pointer rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-[15px] font-extrabold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110">
-                                Kirim Rating & Klaim Poin
+                                Kirim Rating
                             </button>
                         </form>
 
@@ -253,24 +253,5 @@
             </div>
         </main>
 
-        {{-- Pop-up poin reward --}}
-        @if (session('reward_popup'))
-            <div id="rewardModal" class="fixed inset-0 z-[9999] flex items-center justify-center bg-[#001e16]/55 p-4" role="dialog" aria-modal="true" aria-labelledby="reward-title">
-                <div class="max-h-[calc(100vh-2rem)] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-[28px] bg-white px-6 py-7 text-center shadow-[0_20px_50px_rgba(0,30,22,0.3)]">
-                    <div class="mx-auto flex size-16 items-center justify-center rounded-full bg-[#dcefe6] text-[#00523f]">
-                        <svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h2a2 2 0 0 1 0 4h-2M7 5H5a2 2 0 0 0 0 4h2"/></svg>
-                    </div>
-                    <h3 id="reward-title" class="mt-4 text-[19px] font-extrabold text-[#00382a]">{{ session('reward_popup.title') }}</h3>
-                    <p class="mt-3 inline-block rounded-full bg-[#dcefe6] px-5 py-1.5 text-[16px] font-extrabold text-[#00523f]">+{{ session('reward_popup.points') }} Poin Reward</p>
-                    <p class="mt-3 text-[14px] leading-relaxed text-[#5b6770]">{{ session('reward_popup.message') }}</p>
-                    <div class="mt-6 flex gap-2.5">
-                        <a href="{{ route('rewards.index') }}"
-                            class="flex h-12 flex-1 items-center justify-center rounded-full bg-[#00523f] text-[14px] font-bold text-white transition hover:bg-[#006c52]">Lihat Poin Saya</a>
-                        <button type="button" onclick="document.getElementById('rewardModal').remove()"
-                            class="h-12 flex-1 cursor-pointer rounded-full bg-[#e4eee9] text-[14px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">Tutup</button>
-                    </div>
-                </div>
-            </div>
-        @endif
     </body>
 </html>

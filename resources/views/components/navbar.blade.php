@@ -96,7 +96,6 @@
                     </div>
                     <a href="{{ route('profile.me') }}" class="{{ $menuItem }}">Profil saya</a>
                     <a href="{{ route('profile.me', ['tab' => 'favorit']) }}" class="{{ $menuItem }}">Favorit saya</a>
-                    <a href="{{ route('rewards.index') }}" class="{{ $menuItem }}">Poin reward</a>
                     <a href="{{ route('profile.edit') }}" class="{{ $menuItem }}">Edit profil</a>
                     @if (auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="{{ $menuItem }}">Dashboard Admin</a>
@@ -216,10 +215,6 @@
                     <a href="{{ route('transactions.index') }}" data-mobile-navigation-close class="{{ $drawerItem }}">
                         <span class="{{ $drawerIcon }}"><svg class="size-[19px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.5h9l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.9"/><path d="M9 12h6M9 16h6" stroke="currentColor" stroke-linecap="round" stroke-width="1.9"/></svg></span>
                         <span class="flex-1">Daftar Transaksi</span>
-                    </a>
-                    <a href="{{ route('rewards.index') }}" data-mobile-navigation-close class="{{ $drawerItem }}">
-                        <span class="{{ $drawerIcon }}"><svg class="size-[19px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM17 5h2a2 2 0 0 1 0 4h-2M7 5H5a2 2 0 0 0 0 4h2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg></span>
-                        <span class="flex-1">Poin reward</span>
                     </a>
                     <a href="{{ route('wishlist.index') }}" data-mobile-navigation-close class="{{ $drawerItem }}">
                         <span class="{{ $drawerIcon }}"><svg class="size-[19px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5s-8-4.6-8-11A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 6.4-8 11-8 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg></span>

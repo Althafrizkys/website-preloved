@@ -407,6 +407,33 @@ class TransactionCodTest extends TestCase
         $this->assertSame(2, $product->fresh()->stock);
     }
 
+    public function test_rating_tersimpan_tanpa_memberi_poin(): void
+    {
+        $buyer = $this->createUser('Pembeli');
+        $seller = $this->createUser('Penjual');
+        $transaction = Transaction::forceCreate([
+            'buyer_id' => $buyer->user_id,
+            'seller_id' => $seller->user_id,
+            'total_price' => 50000,
+            'transaction_status' => 'selesai',
+        ]);
+
+        $this->actingAs($buyer)
+            ->followingRedirects()
+            ->post(route('transactions.rating', $transaction), ['rating' => 5, 'review' => 'Ramah'])
+            ->assertOk()
+            ->assertSee('Rating berhasil dikirim')
+            ->assertDontSee('Poin');
+
+        $this->assertDatabaseHas('ratings', [
+            'transaction_id' => $transaction->transaction_id,
+            'reviewer_id' => $buyer->user_id,
+            'reviewed_user_id' => $seller->user_id,
+            'stars' => 5,
+        ]);
+        $this->assertDatabaseCount('reward_records', 0);
+    }
+
     public function test_penjual_dapat_mengonfirmasi_jadwal_cod(): void
     {
         $seller = $this->createUser('Penjual');
@@ -561,7 +588,6 @@ class TransactionCodTest extends TestCase
         $this->actingAs($buyer)->post(route('transactions.rating', $transaction), ['rating' => 1]);
 
         $this->assertDatabaseCount('ratings', 0);
-        $this->assertDatabaseCount('reward_records', 0);
     }
 
     public function test_pesanan_dapat_dibatalkan_dan_produk_kembali_tersedia(): void

@@ -36,7 +36,7 @@ Jual beli barang bekas antar mahasiswa **UNSIKA** dan **UBP** dengan sistem **CO
 - Chat penjual dan pembeli
 - Nego harga (tawaran dan tawaran balik)
 - Transaksi COD di titik temu kampus
-- Rating, poin reward, dan badge
+- Rating dan ulasan
 - Wishlist: minta barang yang dicari
 - Notifikasi nego dan transaksi
 
@@ -138,7 +138,7 @@ php artisan storage:link
 | Akun uji | 3 | Admin, penjual, pembeli *(bukan production)* |
 | Produk demo | 30 | Masing-masing 1 foto *(bukan production)* |
 | Transaksi demo | 60 | 30 Penjualan Saya + 30 Pembelian Saya *(bukan production)* |
-| Rating dan reward | ± 48 | Untuk transaksi yang selesai *(bukan production)* |
+| Rating | ± 48 | Untuk transaksi yang selesai *(bukan production)* |
 
 </details>
 
