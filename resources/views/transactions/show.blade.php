@@ -50,6 +50,9 @@
                     @if ($mp?->address_description)
                         <p class="mt-1.5 text-[14px] text-white/85">{{ $mp->address_description }}</p>
                     @endif
+                    @if ($transaction->transaction_status === 'dijadwalkan' && $transaction->schedule_label)
+                        <p class="mt-3 text-[15px] font-bold text-[#b7f0dc]">{{ $transaction->schedule_label }}</p>
+                    @endif
                     <p class="mt-3 text-[12px] text-white/70">Dibuat pada {{ $transaction->created_at?->format('d M Y, H:i') }} WIB</p>
                 </header>
 
@@ -210,10 +213,12 @@
             {{-- Tombol aksi sesuai status --}}
             <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
                 @if ($isSeller && $transaction->transaction_status === 'menunggu')
-                    <form method="POST" action="{{ route('transactions.confirm', $transaction) }}" class="sm:col-span-2">
-                        @csrf
-                        <button type="submit" class="h-[52px] w-full cursor-pointer rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-[15px] font-extrabold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110">Konfirmasi Jadwal COD</button>
-                    </form>
+                    @include('transactions._schedule-form', [
+                        'action' => route('transactions.confirm', $transaction),
+                        'heading' => 'Kapan ketemuannya?',
+                        'button' => 'Konfirmasi Jadwal COD',
+                        'primary' => true,
+                    ])
                 @endif
 
                 @if ($transaction->transaction_status === 'dijadwalkan')
@@ -221,6 +226,15 @@
                         @csrf
                         <button type="submit" class="h-[52px] w-full cursor-pointer rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-[15px] font-extrabold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110">Tandai COD Selesai</button>
                     </form>
+                @endif
+
+                @if ($isSeller && $transaction->transaction_status === 'dijadwalkan')
+                    @include('transactions._schedule-form', [
+                        'action' => route('transactions.reschedule', $transaction),
+                        'heading' => 'Ubah jadwal',
+                        'button' => 'Simpan Jadwal Baru',
+                        'primary' => false,
+                    ])
                 @endif
 
                 <a href="{{ route('transactions.chat', $transaction) }}" class="flex h-12 items-center justify-center rounded-full bg-[#e4eee9] text-[15px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">

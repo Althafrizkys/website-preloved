@@ -22,6 +22,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class TransactionController extends Controller
 {
+    public const MAX_SCHEDULE_DAYS = 60;
+
     public function __construct(
         protected TransactionService $transactionService
     ) {}
@@ -386,11 +388,35 @@ class TransactionController extends Controller
     }
     public function confirm(Request $request, Transaction $transaction): RedirectResponse
     {
-        $this->transactionService->confirmSchedule($request->user(), $transaction);
+        $this->transactionService->confirmSchedule($request->user(), $transaction, $this->validatedSchedule($request));
 
         return redirect()
             ->route('transactions.show', $transaction)
             ->with('success', 'Jadwal COD berhasil dikonfirmasi.');
+    }
+
+    public function reschedule(Request $request, Transaction $transaction): RedirectResponse
+    {
+        $this->transactionService->reschedule($request->user(), $transaction, $this->validatedSchedule($request));
+
+        return redirect()
+            ->route('transactions.show', $transaction)
+            ->with('success', 'Jadwal COD berhasil diubah.');
+    }
+
+    private function validatedSchedule(Request $request): Carbon
+    {
+        $data = $request->validate([
+            'jadwal' => ['required', 'string', 'date', 'after:now', 'before:+'.self::MAX_SCHEDULE_DAYS.' days'],
+        ], [
+            'jadwal.required' => 'Pilih tanggal dan jam COD.',
+            'jadwal.string' => 'Tanggal dan jam COD tidak valid.',
+            'jadwal.date' => 'Tanggal dan jam COD tidak valid.',
+            'jadwal.after' => 'Jadwal COD harus waktu yang akan datang.',
+            'jadwal.before' => 'Jadwal COD paling lama '.self::MAX_SCHEDULE_DAYS.' hari dari sekarang.',
+        ]);
+
+        return Carbon::parse($data['jadwal']);
     }
 
     public function complete(Request $request, Transaction $transaction): RedirectResponse

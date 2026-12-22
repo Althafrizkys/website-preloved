@@ -10,6 +10,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Models\WishlistRequest;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -320,7 +321,7 @@ class TransactionService
         });
     }
 
-    public function confirmSchedule(User $user, Transaction $transaction, ?string $scheduledAt = null): Transaction
+    public function confirmSchedule(User $user, Transaction $transaction, CarbonInterface $scheduledAt): Transaction
     {
         if ((int) $transaction->seller_id !== (int) $user->user_id && ! $user->isAdmin()) {
             throw new AccessDeniedHttpException('Hanya penjual yang dapat mengonfirmasi jadwal COD.');
@@ -329,9 +330,33 @@ class TransactionService
         // Status dicek di server, bukan hanya disembunyikan di tampilan.
         $this->transitionStatus($transaction, 'menunggu', [
             'transaction_status' => 'dijadwalkan',
-            'scheduled_at' => $scheduledAt ? now()->parse($scheduledAt) : now(),
+            'scheduled_at' => $scheduledAt,
         ], 'Jadwal COD hanya dapat dikonfirmasi untuk pesanan yang masih menunggu.');
 
+        $this->notifySchedule($transaction, 'Jadwal COD dikonfirmasi', 'Penjual telah mengonfirmasi jadwal COD');
+
+        return $transaction;
+    }
+
+    public function reschedule(User $user, Transaction $transaction, CarbonInterface $scheduledAt): Transaction
+    {
+        if ((int) $transaction->seller_id !== (int) $user->user_id && ! $user->isAdmin()) {
+            throw new AccessDeniedHttpException('Hanya penjual yang dapat mengubah jadwal COD.');
+        }
+
+        // Penanda pengingat dikosongkan supaya pengingat dikirim lagi untuk jadwal yang baru.
+        $this->transitionStatus($transaction, 'dijadwalkan', [
+            'scheduled_at' => $scheduledAt,
+            'cod_reminder_sent_at' => null,
+        ], 'Jadwal COD hanya dapat diubah untuk pesanan yang sudah dijadwalkan.');
+
+        $this->notifySchedule($transaction, 'Jadwal COD diubah', 'Penjual mengubah jadwal COD');
+
+        return $transaction;
+    }
+
+    private function notifySchedule(Transaction $transaction, string $title, string $action): void
+    {
         $item = $transaction->items()->with('product')->first();
         $productName = $item?->item_name_snapshot ?? $item?->product?->product_name ?? 'Barang';
 
@@ -342,11 +367,9 @@ class TransactionService
             'transaction_id' => $transaction->transaction_id,
             'role' => 'pembeli',
             'notification_type' => 'transaksi',
-            'title' => 'Jadwal COD dikonfirmasi — '.$productName,
-            'message' => 'Penjual telah mengonfirmasi jadwal COD untuk "'.$productName.'". Siapkan uang tunai saat bertemu di titik COD.',
+            'title' => $title.' — '.$productName,
+            'message' => $action.' untuk "'.$productName.'": '.$transaction->schedule_label.'. Siapkan uang tunai saat bertemu di titik COD.',
         ]);
-
-        return $transaction;
     }
 
     public function completeTransaction(User $user, Transaction $transaction): Transaction

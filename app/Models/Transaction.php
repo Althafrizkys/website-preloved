@@ -32,6 +32,7 @@ class Transaction extends Model
         'transaction_status',
         'buyer_notes',
         'scheduled_at',
+        'cod_reminder_sent_at',
         'completed_at',
     ];
 
@@ -73,6 +74,14 @@ class Transaction extends Model
         return $query
             ->when($start, fn (Builder $q) => $q->where('created_at', '>=', $start))
             ->when($end, fn (Builder $q) => $q->where('created_at', '<=', $end));
+    }
+
+    /** Contoh: "Kamis, 24 Desember 2026 pukul 13.30 WIB". */
+    public function getScheduleLabelAttribute(): ?string
+    {
+        $at = $this->scheduled_at?->locale('id');
+
+        return $at ? $at->translatedFormat('l, j F Y').' pukul '.$at->format('H.i').' WIB' : null;
     }
 
     public function getStatusLabelAttribute(): string
