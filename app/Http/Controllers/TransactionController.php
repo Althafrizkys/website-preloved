@@ -237,6 +237,11 @@ class TransactionController extends Controller
             $agreedOffer = $conversation?->agreedOffer();
         }
 
+        // Harga nego hanya untuk jumlah yang disepakati. Lebih dari itu memakai harga normal.
+        if ($agreedOffer && $requestedQuantity > $agreedOffer->quantity) {
+            $agreedOffer = null;
+        }
+
         $unitPrice = $agreedOffer ? (int) $agreedOffer->offered_price : (int) $product->price;
 
         $defaultQuantity = $requestedQuantity;
@@ -254,6 +259,7 @@ class TransactionController extends Controller
             'defaultCampus' => $defaultCampus,
             'unitPrice' => $unitPrice,
             'defaultQuantity' => $defaultQuantity,
+            'maxQuantity' => $agreedOffer ? min($product->stock, $agreedOffer->quantity) : $product->stock,
             'subtotal' => $subtotal,
             'totalPrice' => $totalPrice,
             'agreedOffer' => $agreedOffer,

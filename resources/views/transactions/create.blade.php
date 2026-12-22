@@ -55,14 +55,14 @@
                 action="{{ route('transactions.store') }}"
                 data-checkout-form
                 data-unit-price="{{ $unitPrice }}"
-                data-stock-max="{{ $product?->stock ?? 1 }}"
+                data-stock-max="{{ $maxQuantity ?? 1 }}"
                 class="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6"
             >
                 @csrf
                 @if ($product)
                     <input type="hidden" name="product_id" value="{{ $product->product_id }}">
                 @endif
-                <input type="hidden" name="negotiation_id" value="{{ $wishlistDeal?->negotiation_id ?? request('negotiation_id', $agreedOffer?->negotiation_id) }}">
+                <input type="hidden" name="negotiation_id" value="{{ $wishlistDeal?->negotiation_id ?? $agreedOffer?->negotiation_id }}">
                 <input type="hidden" name="campus" id="selected_campus" value="{{ $defaultCampus }}">
 
                 {{-- Kolom Kiri: Form Detail COD --}}
@@ -197,6 +197,9 @@
                                         </p>
                                         @if ($product)
                                             <p class="mt-0.5 text-[13px] text-[#5b6770]">Stok tersedia: {{ $product->stock }} unit</p>
+                                            @if ($agreedOffer)
+                                                <p class="mt-0.5 text-[13px] font-bold text-[#00523f]">Harga nego berlaku untuk {{ $agreedOffer->quantity }} unit</p>
+                                            @endif
                                         @else
                                             <p class="mt-0.5 text-[13px] text-[#5b6770]">Barang baru untuk memenuhi wishlist</p>
                                         @endif
@@ -224,7 +227,7 @@
                                             name="quantity"
                                             value="{{ old('quantity', $defaultQuantity) }}"
                                             min="1"
-                                            max="{{ $product->stock }}"
+                                            max="{{ $maxQuantity }}"
                                             data-qty-input
                                             aria-label="Jumlah produk"
                                             class="h-8 w-10 border-0 bg-transparent p-0 text-center text-[15px] font-extrabold text-[#1f2933] outline-none focus:ring-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"

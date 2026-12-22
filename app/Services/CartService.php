@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\CampusMeetingPoint;
 use App\Models\CartItem;
-use App\Models\Conversation;
 use App\Models\Negotiation;
 use App\Models\Product;
 use App\Models\Transaction;
@@ -71,23 +70,40 @@ class CartService
     }
 
     /**
-     * Harga satuan untuk pembeli: harga nego yang sudah diterima, atau harga normal.
+     * Isi harga satuan tiap barang: harga nego kalau ada tawaran yang diterima, belum dipakai,
+     * dan jumlahnya tidak melebihi tawaran. Selain itu harga normal.
+     *
+     * @param  Collection<int, CartItem>  $items
      */
-    public function unitPrice(User $buyer, Product $product): int
+    public function applyPrices(User $buyer, Collection $items): void
     {
-        return (int) ($this->agreedOffer($buyer, $product)?->offered_price ?? $product->price);
+        $offers = $this->agreedOffers($buyer, $items->pluck('product_id')->all());
+
+        foreach ($items as $item) {
+            $offer = $offers->get($item->product_id);
+            $item->agreed_offer = $offer && $item->quantity <= $offer->quantity ? $offer : null;
+            $item->unit_price = (int) ($item->agreed_offer?->offered_price ?? $item->product->price);
+        }
     }
 
-    private function agreedOffer(User $buyer, Product $product): ?Negotiation
+    /**
+     * @param  array<int, int>  $productIds
+     * @return Collection<int, Negotiation> tawaran terbaru per product_id
+     */
+    private function agreedOffers(User $buyer, array $productIds): Collection
     {
-        $conversation = Conversation::query()
-            ->where('product_id', $product->product_id)
-            ->where('buyer_id', $buyer->user_id)
-            ->where('seller_id', $product->seller_id)
-            ->whereNull('wishlist_request_id')
-            ->first();
-
-        return $conversation?->agreedOffer();
+        return Negotiation::query()
+            ->where('status', 'diterima')
+            ->whereDoesntHave('transactionItem')
+            ->whereHas('conversation', fn ($query) => $query
+                ->where('buyer_id', $buyer->user_id)
+                ->whereIn('product_id', $productIds)
+                ->whereNull('wishlist_request_id'))
+            ->with('conversation:conversation_id,product_id')
+            ->orderBy('created_at')
+            ->orderBy('negotiation_id')
+            ->get()
+            ->keyBy('conversation.product_id');
     }
 
     /**
@@ -157,14 +173,18 @@ class CartService
             $discount = 0;
 
             foreach ($items as $item) {
-                $product = $products->get($item->product_id);
+                $item->setRelation('product', $products->get($item->product_id));
+            }
+            $this->applyPrices($buyer, $items);
+
+            foreach ($items as $item) {
+                $product = $item->product;
                 $this->assertPurchasable($buyer, $product, $item->quantity);
 
-                $agreedOffer = $this->agreedOffer($buyer, $product);
-                $unitPrice = (int) ($agreedOffer?->offered_price ?? $product->price);
+                $unitPrice = $item->unit_price;
                 $lineSubtotal = $unitPrice * $item->quantity;
 
-                $lines[] = [$product, $item->quantity, $unitPrice, $lineSubtotal, $agreedOffer?->negotiation_id];
+                $lines[] = [$product, $item->quantity, $unitPrice, $lineSubtotal, $item->agreed_offer?->negotiation_id];
                 $subtotal += $lineSubtotal;
                 $discount += max(0, (int) $product->price - $unitPrice) * $item->quantity;
             }

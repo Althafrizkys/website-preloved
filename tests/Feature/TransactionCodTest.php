@@ -305,6 +305,7 @@ class TransactionCodTest extends TestCase
     public function test_potongan_nego_dihitung_untuk_semua_unit(): void
     {
         [$buyer, $product, $meetingPoint, $offer] = $this->createAcceptedOffer();
+        $offer->update(['quantity' => 2]);
 
         $this->actingAs($buyer)->post(route('transactions.store'), [
             'product_id' => $product->product_id,
@@ -316,6 +317,28 @@ class TransactionCodTest extends TestCase
         $transaction = Transaction::firstOrFail();
         $this->assertSame(160000, (int) $transaction->total_price);
         $this->assertSame(40000, (int) $transaction->agreed_discount);
+    }
+
+    public function test_harga_nego_ditolak_untuk_jumlah_di_atas_tawaran(): void
+    {
+        [$buyer, $product, $meetingPoint, $offer] = $this->createAcceptedOffer();
+
+        $this->actingAs($buyer)->post(route('transactions.store'), [
+            'product_id' => $product->product_id,
+            'meeting_point_id' => $meetingPoint->meeting_point_id,
+            'quantity' => 2,
+            'negotiation_id' => $offer->negotiation_id,
+        ])->assertSessionHasErrors('quantity');
+        $this->assertDatabaseCount('transactions', 0);
+
+        // Halaman checkout: 1 unit memakai harga nego, 2 unit memakai harga normal.
+        $this->get(route('transactions.create', ['product' => $product, 'quantity' => 1]))
+            ->assertSee('Harga nego berlaku untuk 1 unit')
+            ->assertViewHas('unitPrice', 80000);
+        $this->get(route('transactions.create', ['product' => $product, 'quantity' => 2, 'negotiation_id' => $offer->negotiation_id]))
+            ->assertDontSee('Harga nego berlaku')
+            ->assertDontSee('name="negotiation_id" value="'.$offer->negotiation_id.'"', false)
+            ->assertViewHas('unitPrice', 100000);
     }
 
     /** @return array{0: User, 1: Product, 2: CampusMeetingPoint, 3: Negotiation} */
