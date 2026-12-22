@@ -93,6 +93,22 @@ class CodReminderTest extends TestCase
             ->assertSee(route('transactions.chat', $transaction), false);
     }
 
+    public function test_pengingat_terkirim_untuk_jadwal_yang_dipilih_penjual(): void
+    {
+        [$transaction, $seller] = $this->transaction('menunggu', null);
+
+        $this->actingAs($seller)->post(route('transactions.confirm', $transaction), [
+            'jadwal' => now()->addDays(3)->format('Y-m-d\TH:i'),
+        ])->assertSessionHasNoErrors();
+
+        $this->artisan('seklov:pengingat-cod');
+        Mail::assertNothingOutgoing();
+
+        $this->travel(50)->hours();
+        $this->artisan('seklov:pengingat-cod');
+        Mail::assertQueued(CodReminderMail::class, 2);
+    }
+
     public function test_cadangan_web_mengirim_pengingat_saat_website_dibuka(): void
     {
         config(['seklov.cod_reminder.web_fallback' => true]);

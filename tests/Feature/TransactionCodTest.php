@@ -21,6 +21,7 @@ class TransactionCodTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
+        $this->travelTo('2026-12-22 10:00:00');
     }
 
     public function test_tamu_diarahkan_ke_login_saat_membuka_checkout_cod(): void
@@ -407,10 +408,65 @@ class TransactionCodTest extends TestCase
         ]);
 
         $this->actingAs($seller)
-            ->post(route('transactions.confirm', $transaction))
-            ->assertRedirect(route('transactions.show', $transaction));
+            ->post(route('transactions.confirm', $transaction), ['jadwal' => '2026-12-24T13:30'])
+            ->assertRedirect(route('transactions.show', $transaction))
+            ->assertSessionHasNoErrors();
 
         $this->assertSame('dijadwalkan', $transaction->fresh()->transaction_status);
+        $this->assertSame('2026-12-24 13:30', $transaction->fresh()->scheduled_at->format('Y-m-d H:i'));
+        $this->assertStringContainsString(
+            'Kamis, 24 Desember 2026 pukul 13.30 WIB',
+            UserNotification::where('user_id', $buyer->user_id)->firstOrFail()->message,
+        );
+        $this->actingAs($buyer)->get(route('transactions.show', $transaction))
+            ->assertSee('Kamis, 24 Desember 2026 pukul 13.30 WIB')
+            ->assertDontSee('Ubah jadwal');
+    }
+
+    public function test_jadwal_cod_wajib_diisi_dan_harus_waktu_yang_akan_datang(): void
+    {
+        [$transaction, $seller] = $this->createTransactionWithStatus('menunggu');
+
+        foreach ([null, 'besok sore', ['x'], '2026-12-22T09:00', '2027-06-01T09:00'] as $schedule) {
+            $this->actingAs($seller)
+                ->from(route('transactions.show', $transaction))
+                ->post(route('transactions.confirm', $transaction), ['jadwal' => $schedule])
+                ->assertRedirect(route('transactions.show', $transaction))
+                ->assertSessionHasErrors('jadwal');
+        }
+
+        $this->assertSame('menunggu', $transaction->fresh()->transaction_status);
+    }
+
+    public function test_penjual_dapat_mengubah_jadwal_dan_pengingat_dikirim_ulang(): void
+    {
+        [$transaction, $seller, $buyer] = $this->createTransactionWithStatus('dijadwalkan');
+        $transaction->forceFill(['scheduled_at' => now()->addHour(), 'cod_reminder_sent_at' => now()])->save();
+
+        $this->actingAs($buyer)
+            ->post(route('transactions.reschedule', $transaction), ['jadwal' => '2026-12-26T10:00'])
+            ->assertForbidden();
+        $this->actingAs($seller)
+            ->post(route('transactions.reschedule', $transaction), ['jadwal' => '2026-12-26T10:00'])
+            ->assertRedirect(route('transactions.show', $transaction))
+            ->assertSessionHasNoErrors();
+
+        $transaction->refresh();
+        $this->assertSame('2026-12-26 10:00', $transaction->scheduled_at->format('Y-m-d H:i'));
+        $this->assertNull($transaction->cod_reminder_sent_at);
+        $this->assertDatabaseHas('notifications', ['user_id' => $buyer->user_id, 'transaction_id' => $transaction->transaction_id]);
+        $this->get(route('transactions.show', $transaction))->assertSee('Ubah jadwal');
+    }
+
+    public function test_jadwal_pesanan_yang_belum_dikonfirmasi_atau_selesai_tidak_bisa_diubah(): void
+    {
+        foreach (['menunggu', 'dibatalkan', 'selesai'] as $status) {
+            [$transaction, $seller] = $this->createTransactionWithStatus($status);
+
+            $this->actingAs($seller)
+                ->post(route('transactions.reschedule', $transaction), ['jadwal' => '2026-12-26T10:00'])
+                ->assertSessionHasErrors('transaction');
+        }
     }
 
     public function test_penjual_atau_pembeli_dapat_menyelesaikan_transaksi_cod(): void
@@ -467,7 +523,7 @@ class TransactionCodTest extends TestCase
 
             $this->actingAs($seller)
                 ->from(route('transactions.show', $transaction))
-                ->post(route('transactions.confirm', $transaction))
+                ->post(route('transactions.confirm', $transaction), ['jadwal' => '2026-12-24T13:30'])
                 ->assertSessionHasErrors('transaction');
 
             $this->assertSame($status, $transaction->fresh()->transaction_status);
@@ -644,7 +700,7 @@ class TransactionCodTest extends TestCase
     public function test_notifikasi_transaksi_menyimpan_transaksinya_sendiri(): void
     {
         [$seller, $buyer, , $transaction] = $this->buatTransaksiLewatCheckout();
-        $this->actingAs($seller)->post(route('transactions.confirm', $transaction));
+        $this->actingAs($seller)->post(route('transactions.confirm', $transaction), ['jadwal' => '2026-12-24T13:30']);
         $this->actingAs($buyer)->post(route('transactions.complete', $transaction));
 
         $this->assertSame(

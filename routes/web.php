@@ -218,6 +218,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/transaksi/{transaction}/konfirmasi', [TransactionController::class, 'confirm'])
         ->whereNumber('transaction')
         ->name('transactions.confirm');
+    Route::post('/transaksi/{transaction}/ubah-jadwal', [TransactionController::class, 'reschedule'])
+        ->whereNumber('transaction')
+        ->name('transactions.reschedule');
     Route::post('/transaksi/{transaction}/selesai', [TransactionController::class, 'complete'])
         ->whereNumber('transaction')
         ->name('transactions.complete');
