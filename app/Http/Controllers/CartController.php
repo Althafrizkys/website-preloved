@@ -8,6 +8,7 @@ use App\Models\CampusMeetingPoint;
 use App\Models\CartItem;
 use App\Models\Product;
 use App\Services\CartService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,11 +36,11 @@ class CartController extends Controller
             ->get()
             ->filter(fn (CartItem $item) => $item->product !== null)
             ->each(function (CartItem $item) use ($user): void {
-                $item->unit_price = $this->cartService->unitPrice($user, $item->product);
                 $item->is_available = $item->product->isAvailable()
                     && $item->product->stock >= $item->quantity
                     && (int) $item->product->seller_id !== (int) $user->user_id;
             });
+        $this->cartService->applyPrices($user, $items);
 
         return view('cart.index', [
             'groups' => $items->groupBy(fn (CartItem $item) => $item->product->seller_id),
@@ -77,7 +78,11 @@ class CartController extends Controller
         }
 
         if ($request->expectsJson()) {
+            // Harga satuan bisa berubah karena harga nego hanya berlaku sampai jumlah yang disepakati.
+            $this->cartService->applyPrices($request->user(), new Collection([$cartItem]));
+
             return response()->json([
+                'unit_price' => $cartItem->unit_price,
                 'quantity' => $cartItem->quantity,
                 'stock' => (int) $cartItem->product->stock,
             ]);
@@ -121,9 +126,7 @@ class CartController extends Controller
             return redirect()->route('cart.index')->with('error', $exception->validator->errors()->first());
         }
 
-        $items->each(function (CartItem $item) use ($user): void {
-            $item->unit_price = $this->cartService->unitPrice($user, $item->product);
-        });
+        $this->cartService->applyPrices($user, $items);
 
         $meetingPoints = CampusMeetingPoint::active()
             ->orderBy('campus')

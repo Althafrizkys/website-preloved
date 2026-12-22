@@ -127,6 +127,9 @@
                                                     @endif
                                                     <span class="text-[13px] font-normal text-[#6b7a82]">/ unit</span>
                                                 </p>
+                                                @if ($item->agreed_offer)
+                                                    <p class="text-[12px] font-semibold text-[#00523f]">Harga nego untuk {{ $item->agreed_offer->quantity }} unit</p>
+                                                @endif
                                                 @unless ($item->is_available)
                                                     <span class="rounded-full bg-[#fdecec] px-2.5 py-0.5 text-[12px] font-bold text-[#9b3434]">
                                                         {{ ! $product->seller?->is_active ? 'Penjual tidak aktif' : ($product->status !== 'tersedia' || $product->stock < 1 ? 'Stok habis / sudah terjual' : 'Melebihi stok ('.$product->stock.' unit)') }}

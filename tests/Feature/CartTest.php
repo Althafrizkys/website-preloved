@@ -13,6 +13,7 @@ use App\Models\TransactionItem;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class CartTest extends TestCase
@@ -280,6 +281,61 @@ class CartTest extends TestCase
             [$offer->negotiation_id, null],
             TransactionItem::query()->orderBy('transaction_item_id')->pluck('negotiation_id')->all(),
         );
+    }
+
+    public function test_keranjang_memakai_harga_normal_kalau_jumlah_melebihi_tawaran(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($seller, ['price' => 100000, 'stock' => 5]);
+        $conversation = Conversation::create([
+            'product_id' => $product->product_id,
+            'buyer_id' => $buyer->user_id,
+            'seller_id' => $seller->user_id,
+        ]);
+        $offer = Negotiation::create([
+            'conversation_id' => $conversation->conversation_id,
+            'sender_id' => $buyer->user_id,
+            'offered_price' => 80000,
+            'quantity' => 1,
+            'status' => 'diterima',
+        ]);
+        $item = $this->addToCart($buyer, $product);
+        $this->actingAs($buyer);
+
+        $this->get(route('cart.index'))->assertSee('data-unit-price="80000"', false)->assertSee('Harga nego untuk 1 unit');
+        $this->patchJson(route('cart.update', $item), ['quantity' => 2])->assertOk()->assertJson(['unit_price' => 100000]);
+        $this->get(route('cart.index'))->assertSee('data-unit-price="100000"', false);
+
+        $this->post(route('cart.place-order'), [
+            'items' => [$item->cart_item_id],
+            'meeting_point_id' => $this->createMeetingPoint()->meeting_point_id,
+        ]);
+        $this->assertSame(200000, (int) Transaction::firstOrFail()->total_price);
+        $this->assertNull(TransactionItem::firstOrFail()->negotiation_id);
+        $this->assertNotNull($offer->conversation->agreedOffer());
+    }
+
+    public function test_jumlah_query_keranjang_tidak_bertambah_per_barang(): void
+    {
+        $buyer = $this->createUser('Pembeli');
+        $seller = $this->createUser('Penjual');
+        $this->addToCart($buyer, $this->createProduct($seller));
+        $count = function () use ($buyer): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->actingAs($buyer)->get(route('cart.index'))->assertOk();
+            DB::disableQueryLog();
+
+            return count(DB::getQueryLog());
+        };
+
+        $before = $count();
+        foreach (range(1, 8) as $i) {
+            $this->addToCart($buyer, $this->createProduct($seller));
+        }
+
+        $this->assertSame($before, $count());
     }
 
     private function addToCart(User $user, Product $product, int $quantity = 1): CartItem

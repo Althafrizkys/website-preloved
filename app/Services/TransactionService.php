@@ -97,15 +97,14 @@ class TransactionService
                     ]);
                 }
 
+                if ($quantity > $offer->quantity) {
+                    throw ValidationException::withMessages([
+                        'quantity' => 'Harga nego hanya berlaku untuk '.$offer->quantity.' unit.',
+                    ]);
+                }
+
                 $conversation = $offerConversation;
                 $agreedOffer = $offer;
-            } else {
-                $conversation = Conversation::query()
-                    ->where('product_id', $lockedProduct->product_id)
-                    ->where('buyer_id', $buyer->user_id)
-                    ->where('seller_id', $lockedProduct->seller_id)
-                    ->first();
-                $agreedOffer = $conversation?->agreedOffer();
             }
 
             if ($agreedOffer) {

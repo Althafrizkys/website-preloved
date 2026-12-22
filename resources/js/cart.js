@@ -148,6 +148,11 @@ const initCartPage = () => {
                 const { data } = await window.axios.patch(form.action, { quantity: nextQuantity }, {
                     headers: { Accept: 'application/json' },
                 });
+                // Harga nego punya batas jumlah. Kalau harganya berubah, muat ulang supaya labelnya ikut benar.
+                if (Number(item.dataset.unitPrice) !== data.unit_price) {
+                    window.location.reload();
+                    return;
+                }
                 item.dataset.quantity = String(data.quantity);
                 item.querySelector('[data-cart-qty]').textContent = String(data.quantity);
                 item.querySelector('[data-cart-line-total]').textContent = formatRupiah(Number(item.dataset.unitPrice) * data.quantity);
