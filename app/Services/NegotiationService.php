@@ -73,8 +73,8 @@ class NegotiationService
                 ->lockForUpdate()
                 ->get();
 
-            if ($history->contains('status', 'diterima')) {
-                $this->fail('Tawaran sudah diterima; negosiasi ini telah selesai.');
+            if ($conversation->agreedOffer()) {
+                $this->fail('Tawaran sudah diterima. Pakai harga itu dulu sebelum menawar lagi.');
             }
 
             if ($history->contains('status', 'menunggu')) {

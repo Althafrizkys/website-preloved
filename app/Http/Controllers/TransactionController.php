@@ -215,6 +215,12 @@ class TransactionController extends Controller
                     ->with('error', 'Tawaran nego tidak berlaku untuk barang ini.');
             }
 
+            if ($requestedOffer->transactionItem()->exists()) {
+                return redirect()
+                    ->route('products.show', $product)
+                    ->with('error', 'Harga nego ini sudah dipakai untuk pesanan lain.');
+            }
+
             $conversation = $offerConversation;
             $agreedOffer = $requestedOffer;
         } else {

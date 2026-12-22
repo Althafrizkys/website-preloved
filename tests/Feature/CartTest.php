@@ -9,6 +9,7 @@ use App\Models\Conversation;
 use App\Models\Negotiation;
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Models\TransactionItem;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -244,6 +245,41 @@ class CartTest extends TestCase
         $transaction = Transaction::firstOrFail();
         $this->assertSame(80000, (int) $transaction->total_price);
         $this->assertSame(20000, (int) $transaction->agreed_discount);
+    }
+
+    public function test_harga_nego_hanya_berlaku_untuk_satu_checkout_keranjang(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($seller, ['price' => 100000, 'stock' => 5]);
+        $conversation = Conversation::create([
+            'product_id' => $product->product_id,
+            'buyer_id' => $buyer->user_id,
+            'seller_id' => $seller->user_id,
+        ]);
+        $offer = Negotiation::create([
+            'conversation_id' => $conversation->conversation_id,
+            'sender_id' => $buyer->user_id,
+            'offered_price' => 80000,
+            'quantity' => 1,
+            'status' => 'diterima',
+        ]);
+        $meetingPoint = $this->createMeetingPoint();
+
+        foreach ([80000, 100000] as $expectedPrice) {
+            $item = $this->addToCart($buyer, $product);
+            $this->actingAs($buyer)->post(route('cart.place-order'), [
+                'items' => [$item->cart_item_id],
+                'meeting_point_id' => $meetingPoint->meeting_point_id,
+            ]);
+
+            $this->assertSame($expectedPrice, (int) Transaction::query()->latest('transaction_id')->firstOrFail()->total_price);
+        }
+
+        $this->assertSame(
+            [$offer->negotiation_id, null],
+            TransactionItem::query()->orderBy('transaction_item_id')->pluck('negotiation_id')->all(),
+        );
     }
 
     private function addToCart(User $user, Product $product, int $quantity = 1): CartItem
