@@ -25,7 +25,7 @@ class OtpFlowTest extends TestCase
         ])->assertRedirect('/otp');
 
         $code = null;
-        Mail::assertSent(OtpMail::class, function (OtpMail $mail) use (&$code) {
+        Mail::assertQueued(OtpMail::class, function (OtpMail $mail) use (&$code) {
             $code = $mail->code;
 
             return $mail->hasTo('2410631170172@student.unsika.ac.id');
@@ -83,12 +83,12 @@ class OtpFlowTest extends TestCase
         $this->daftar();
 
         $this->post('/otp/resend')->assertSessionHasErrors('code');
-        Mail::assertSent(OtpMail::class, 1);
+        Mail::assertQueued(OtpMail::class, 1);
 
         $this->travel(61)->seconds();
 
         $this->post('/otp/resend')->assertSessionHasNoErrors();
-        Mail::assertSent(OtpMail::class, 2);
+        Mail::assertQueued(OtpMail::class, 2);
     }
 
     public function test_halaman_otp_menampilkan_email_dan_enam_kotak(): void

@@ -106,7 +106,7 @@ class LoginTest extends TestCase
 
         $this->assertGuest();
         $this->assertSame($user->user_id, session('otp_user_id'));
-        Mail::assertSent(OtpMail::class, 1);
+        Mail::assertQueued(OtpMail::class, 1);
     }
 
     public function test_user_belum_verifikasi_tidak_dikirimi_kode_baru_sebelum_60_detik(): void
@@ -121,6 +121,6 @@ class LoginTest extends TestCase
         $this->post('/login', $data)->assertRedirect('/otp');
         $this->post('/login', $data)->assertRedirect('/otp');
 
-        Mail::assertSent(OtpMail::class, 1);
+        Mail::assertQueued(OtpMail::class, 1);
     }
 }

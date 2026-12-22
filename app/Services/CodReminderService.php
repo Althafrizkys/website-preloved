@@ -75,7 +75,14 @@ class CodReminderService
             ]);
 
             try {
-                Mail::to($party['user']->email)->send(new CodReminderMail($transaction, $party['user'], $party['other'], $itemLabel, $party['tip']));
+                $mail = new CodReminderMail($transaction, $party['user'], $party['other'], $itemLabel, $party['tip']);
+
+                // Pengingat sudah berjalan di belakang layar (cron atau setelah halaman terkirim), jadi tidak perlu ditunda lagi.
+                if (config('seklov.mail_queue') === 'deferred') {
+                    $mail->onConnection('sync');
+                }
+
+                Mail::to($party['user']->email)->send($mail);
             } catch (Throwable $exception) {
                 // Email gagal tidak boleh menggagalkan notifikasi di website.
                 report($exception);

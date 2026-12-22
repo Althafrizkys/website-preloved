@@ -45,6 +45,9 @@ return [
         'Bekas',
         ],
     ],
+    // Jalur pengiriman email. 'deferred': dikirim sesudah halaman tampil, tanpa worker.
+    // 'database': lewat tabel jobs dan dicoba ulang kalau gagal, tetapi butuh `php artisan queue:work database` yang selalu berjalan.
+    'mail_queue' => env('SEKLOV_MAIL_QUEUE', 'deferred'),
     // Pengingat COD H-1: dikirim saat jadwal COD tinggal 24 jam lagi atau kurang.
     'cod_reminder' => [
         'hours_before' => 24,

@@ -42,7 +42,7 @@ class PasswordResetFlowTest extends TestCase
             ->assertRedirect('/lupa-password/otp');
 
             $code = '';
-            Mail::assertSent(PasswordResetMail::class, function (PasswordResetMail $mail) use (&$code) {
+            Mail::assertQueued(PasswordResetMail::class, function (PasswordResetMail $mail) use (&$code) {
             $code = $mail->code;
 
             return $mail->hasTo(self::EMAIL);
@@ -88,7 +88,7 @@ class PasswordResetFlowTest extends TestCase
         $this->post('/lupa-password', ['email' => '  2410631170172@STUDENT.unsika.ac.id '])
             ->assertRedirect('/lupa-password/otp');
 
-        Mail::assertSent(PasswordResetMail::class, 1);
+        Mail::assertQueued(PasswordResetMail::class, 1);
     }
 
     public function test_email_tidak_terdaftar_diperlakukan_sama_tanpa_kirim_email(): void
@@ -98,7 +98,7 @@ class PasswordResetFlowTest extends TestCase
         $this->post('/lupa-password', ['email' => '9999999999999@student.unsika.ac.id'])
             ->assertRedirect('/lupa-password/otp');
 
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
         $this->assertSame(0, PasswordReset::count());
     }
 
@@ -119,7 +119,7 @@ class PasswordResetFlowTest extends TestCase
         $this->post('/lupa-password', ['email' => self::EMAIL])->assertRedirect('/lupa-password/otp');
         $this->post('/lupa-password', ['email' => self::EMAIL])->assertRedirect('/lupa-password/otp');
 
-        Mail::assertSent(PasswordResetMail::class, 1);
+        Mail::assertQueued(PasswordResetMail::class, 1);
     }
 
     public function test_halaman_otp_tanpa_session_diarahkan_ke_lupa_password(): void
@@ -216,12 +216,12 @@ class PasswordResetFlowTest extends TestCase
         $this->mintaKode();
 
         $this->post('/lupa-password/otp/resend')->assertSessionHasErrors('code');
-        Mail::assertSent(PasswordResetMail::class, 1);
+        Mail::assertQueued(PasswordResetMail::class, 1);
 
         $this->travel(61)->seconds();
 
         $this->post('/lupa-password/otp/resend')->assertSessionHas('status', 'Kode baru sudah dikirim.');
-        Mail::assertSent(PasswordResetMail::class, 2);
+        Mail::assertQueued(PasswordResetMail::class, 2);
     }
 
     public function test_kirim_ulang_untuk_email_tidak_terdaftar_tidak_mengirim_email(): void
@@ -231,7 +231,7 @@ class PasswordResetFlowTest extends TestCase
 
         $this->post('/lupa-password/otp/resend')->assertSessionHas('status', 'Kode baru sudah dikirim.');
 
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
     }
 
     public function test_password_baru_tanpa_verifikasi_diarahkan_ke_lupa_password(): void

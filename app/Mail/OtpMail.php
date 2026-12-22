@@ -2,11 +2,10 @@
 
 namespace App\Mail;
 
-use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
-class OtpMail extends Mailable
+class OtpMail extends QueuedMail
 {
     public function __construct(public string $code) {}
 
