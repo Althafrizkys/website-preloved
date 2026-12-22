@@ -166,6 +166,9 @@ class GoogleAuthController extends Controller
             'google_id' => $user->google_id ?? $googleId,
             'is_verified' => $user->is_verified ? null : true,
             'email_verified_at' => $user->email_verified_at ? null : now(),
+            // Password dari pendaftaran yang belum OTP bisa saja dibuat orang lain yang memakai email ini.
+            // Pemilik email dapat membuat password sendiri lewat "Lupa Password".
+            'password' => $user->is_verified ? null : Str::random(40),
         ], fn ($value) => $value !== null))->save();
 
         Auth::login($user);
