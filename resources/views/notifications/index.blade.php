@@ -6,6 +6,7 @@
         <title>Pusat Notifikasi — Seklov</title>
         <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <x-page-transition />
     </head>
     <body class="flex min-h-screen flex-col bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
         <header class="px-4 pt-4 sm:px-6 sm:pt-6">
@@ -48,7 +49,7 @@
 
                 <div class="flex w-fit shrink-0 gap-1 rounded-full bg-[#e4eee9] p-1 whitespace-nowrap" role="group" aria-label="Tampilkan notifikasi sebagai">
                     @foreach (['penjual' => 'Sebagai Penjual', 'pembeli' => 'Sebagai Pembeli'] as $value => $label)
-                        <a href="{{ $filterUrl(['peran' => $value]) }}" @if ($filters['peran'] === $value) aria-current="true" @endif class="{{ $filters['peran'] === $value ? $segmentOn : $segment }}">{{ $label }}</a>
+                        <a href="{{ $filterUrl(['peran' => $value]) }}" @if ($filters['peran'] === $value) aria-current="true" style="view-transition-name: tab-peran" @endif class="{{ $filters['peran'] === $value ? $segmentOn : $segment }}">{{ $label }}</a>
                     @endforeach
                 </div>
             </div>

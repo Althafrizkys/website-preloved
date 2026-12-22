@@ -1,3 +1,5 @@
+import { slideIn } from './animations';
+
 function formatRupiah(value) {
     const amount = Number(String(value).replace(/\D/g, ''));
 
@@ -561,11 +563,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const galleryThumbs = Array.from(document.querySelectorAll('[data-gallery-thumb]'));
+    let activePhoto = 0;
     galleryThumbs.forEach((button, index) => {
         button.addEventListener('click', () => {
             const image = document.querySelector('[data-gallery-main]');
-            if (image && button.dataset.galleryThumb) {
+            if (image && button.dataset.galleryThumb && index !== activePhoto) {
+                const direction = index > activePhoto ? 1 : -1;
+                activePhoto = index;
                 image.src = button.dataset.galleryThumb;
+                // Tunggu fotonya siap, supaya yang bergeser bukan foto lama.
+                image.decode().catch(() => {}).then(() => {
+                    if (activePhoto === index) {
+                        slideIn(image, direction);
+                    }
+                });
             }
 
             const counter = document.querySelector('[data-gallery-counter]');

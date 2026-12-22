@@ -8,6 +8,7 @@
         <x-meta-tags :title="$title.' | Seklov'" :description="$description ?? 'Jual-beli barang preloved khusus mahasiswa UNSIKA & UBP. Nego lewat chat, COD di titik resmi kampus.'" :image="$image" />
         <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <x-page-transition />
     </head>
     <body class="m-0 flex min-h-screen flex-col bg-[#f3f8f5] font-jakarta text-[#1f2933] antialiased">
         <header class="px-4 pt-4 sm:px-6 sm:pt-6">

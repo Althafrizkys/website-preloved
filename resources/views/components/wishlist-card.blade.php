@@ -5,7 +5,7 @@
     $daysLeft = $isOpen ? (int) ceil(now()->floatDiffInDays($wishlist->expired_at)) : null;
 @endphp
 
-<article class="flex h-full flex-col rounded-[24px] border border-[#e1ece6] bg-white p-2 font-jakarta text-[#1f2933] shadow-[0_6px_18px_rgba(0,47,35,0.05)] sm:p-2.5">
+<article class="flex h-full flex-col rounded-[24px] border border-[#e1ece6] bg-white p-2 font-jakarta text-[#1f2933] shadow-[0_6px_18px_rgba(0,47,35,0.05)] transition motion-safe:hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(0,47,35,0.10)] sm:p-2.5">
     <div class="relative aspect-[4/3] overflow-hidden rounded-[16px] bg-[#e4eee9] sm:rounded-[18px]">
         @if ($wishlist->image)
             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($wishlist->image) }}" alt="{{ $wishlist->item_name }}" loading="lazy" class="size-full object-cover">

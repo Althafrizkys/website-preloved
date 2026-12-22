@@ -1,3 +1,5 @@
+import { slideIn } from './animations';
+
 document.addEventListener('DOMContentLoaded', () => {
     const dialogs = document.querySelectorAll('[data-notification-dialog]');
     const triggers = document.querySelectorAll('[data-notification-trigger]');
@@ -77,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const tabButtons = context.querySelectorAll('[data-notification-tab]');
         const roleRadios = context.querySelectorAll('[data-notification-role-radio]');
         const items = context.querySelectorAll('[data-notification-item]');
+        const list = context.querySelector('[data-notification-list]');
         const emptyState = context.querySelector('[data-notification-empty]');
         const emptyInitial = context.querySelector('[data-notification-empty-initial]');
 
@@ -128,6 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 applyFilter();
+                slideIn(list, currentTab === 'semua' ? -1 : 1);
             });
         });
 
@@ -157,6 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
 
                     applyFilter();
+                    slideIn(list, currentRole === 'penjual' ? -1 : 1);
                 }
             });
         });
