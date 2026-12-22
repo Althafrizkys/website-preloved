@@ -2,7 +2,7 @@
     $tabActive = 'flex h-9 flex-1 cursor-pointer items-center justify-center rounded-full bg-white text-[13px] font-bold text-[#00523f] shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition';
     $tabInactive = 'flex h-9 flex-1 cursor-pointer items-center justify-center rounded-full text-[13px] font-bold text-[#3f5249] transition hover:text-[#00523f]';
     $roleChip = 'flex h-8 cursor-pointer items-center rounded-full bg-[#e4eee9] px-3.5 text-[12px] font-bold text-[#1f2933] transition peer-checked:bg-[#00523f] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#00523f]/40';
-    $unread = $notifications->where('is_read', false)->count();
+    $unread = $unreadNotificationCount;
 @endphp
 
 {{-- Popup notifikasi navbar. Layar lebar (lg): dropdown di bawah lonceng (diposisikan notification.js). HP/tablet: lembar dari bawah. --}}

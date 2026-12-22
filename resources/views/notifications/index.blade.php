@@ -13,13 +13,14 @@
         </header>
 
         @php
-            $unreadCount = $notifications->where('is_read', false)->count();
             $pillOn = 'inline-flex h-10 cursor-pointer items-center rounded-full bg-[#00523f] px-4 text-[14px] font-bold text-white transition';
             $pillOff = 'inline-flex h-10 cursor-pointer items-center rounded-full bg-[#e4eee9] px-4 text-[14px] font-bold text-[#1f2933] transition hover:bg-[#d6e6de]';
-            $segment = 'flex h-9 cursor-pointer items-center rounded-full px-4 text-[13px] font-bold text-[#3f5249] transition has-[:checked]:bg-white has-[:checked]:text-[#00382a] has-[:checked]:shadow-[0_2px_6px_rgba(0,47,35,0.12)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#00523f]';
+            $segment = 'flex h-9 cursor-pointer items-center rounded-full px-4 text-[13px] font-bold text-[#3f5249] transition hover:text-[#00382a]';
+            $segmentOn = 'flex h-9 items-center rounded-full bg-white px-4 text-[13px] font-bold text-[#00382a] shadow-[0_2px_6px_rgba(0,47,35,0.12)] transition';
+            $filterUrl = fn (array $change) => route('notifications.index', array_filter([...$filters, ...$change], fn ($value) => $value !== 'semua'));
         @endphp
 
-        <main class="mx-auto w-full flex-1 max-w-[900px] px-4 pt-6 pb-16 sm:px-6" data-notification-page>
+        <main class="mx-auto w-full flex-1 max-w-[900px] px-4 pt-6 pb-16 sm:px-6">
             <nav class="flex items-center gap-2 text-[13px] text-[#5b6770] sm:text-[14px]" aria-label="Breadcrumb">
                 <a href="{{ route('home') }}" class="font-medium text-[#00523f] hover:underline">Beranda</a>
                 <span aria-hidden="true">›</span>
@@ -36,41 +37,35 @@
 
             <div class="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div class="flex flex-wrap gap-2" role="group" aria-label="Filter notifikasi">
-                    <button type="button" data-notification-tab="semua" data-active-class="{{ $pillOn }}" data-inactive-class="{{ $pillOff }}" class="{{ $pillOn }}">Semua</button>
-                    <button type="button" data-notification-tab="belum_dibaca" data-active-class="{{ $pillOn }}" data-inactive-class="{{ $pillOff }}" class="{{ $pillOff }}">Belum dibaca</button>
+                    @foreach (['semua' => 'Semua', 'belum_dibaca' => 'Belum dibaca'] as $value => $label)
+                        <a href="{{ $filterUrl(['status' => $value]) }}" @if ($filters['status'] === $value) aria-current="true" @endif class="{{ $filters['status'] === $value ? $pillOn : $pillOff }}">{{ $label }}</a>
+                    @endforeach
                     <span class="mx-1 hidden w-px self-stretch bg-[#cfe0d7] sm:block" aria-hidden="true"></span>
-                    <button type="button" data-notification-type-filter="semua" data-active-class="{{ $pillOn }}" data-inactive-class="{{ $pillOff }}" class="{{ $pillOn }}">Semua jenis</button>
-                    <button type="button" data-notification-type-filter="negosiasi" data-active-class="{{ $pillOn }}" data-inactive-class="{{ $pillOff }}" class="{{ $pillOff }}">Tawaran</button>
-                    <button type="button" data-notification-type-filter="transaksi" data-active-class="{{ $pillOn }}" data-inactive-class="{{ $pillOff }}" class="{{ $pillOff }}">Transaksi</button>
-                    <button type="button" data-notification-type-filter="favorit" data-active-class="{{ $pillOn }}" data-inactive-class="{{ $pillOff }}" class="{{ $pillOff }}">Favorit</button>
+                    @foreach (['semua' => 'Semua jenis', 'negosiasi' => 'Tawaran', 'transaksi' => 'Transaksi', 'favorit' => 'Favorit'] as $value => $label)
+                        <a href="{{ $filterUrl(['jenis' => $value]) }}" @if ($filters['jenis'] === $value) aria-current="true" @endif class="{{ $filters['jenis'] === $value ? $pillOn : $pillOff }}">{{ $label }}</a>
+                    @endforeach
                 </div>
 
-                <fieldset class="flex w-fit shrink-0 gap-1 rounded-full bg-[#e4eee9] p-1 whitespace-nowrap">
-                    <legend class="sr-only">Tampilkan notifikasi sebagai</legend>
-                    <label class="{{ $segment }}">
-                        <input type="radio" name="page_notification_role" value="penjual" checked data-notification-role-radio class="sr-only">
-                        Sebagai Penjual
-                    </label>
-                    <label class="{{ $segment }}">
-                        <input type="radio" name="page_notification_role" value="pembeli" data-notification-role-radio class="sr-only">
-                        Sebagai Pembeli
-                    </label>
-                </fieldset>
+                <div class="flex w-fit shrink-0 gap-1 rounded-full bg-[#e4eee9] p-1 whitespace-nowrap" role="group" aria-label="Tampilkan notifikasi sebagai">
+                    @foreach (['penjual' => 'Sebagai Penjual', 'pembeli' => 'Sebagai Pembeli'] as $value => $label)
+                        <a href="{{ $filterUrl(['peran' => $value]) }}" @if ($filters['peran'] === $value) aria-current="true" @endif class="{{ $filters['peran'] === $value ? $segmentOn : $segment }}">{{ $label }}</a>
+                    @endforeach
+                </div>
             </div>
 
             <div data-notification-list class="mt-4 flex flex-col gap-3">
                 @forelse ($notifications as $notification)
                     @include('notifications._card', ['notification' => $notification])
                 @empty
-                    <div data-notification-empty-initial class="rounded-[28px] border-2 border-dashed border-[#cfe0d7] bg-white py-14 text-center text-[14px] text-[#5b6770]">
-                        Belum ada notifikasi saat ini.
+                    <div class="rounded-[28px] border-2 border-dashed border-[#cfe0d7] bg-white py-14 text-center text-[14px] text-[#5b6770]">
+                        Belum ada notifikasi untuk pilihan ini.
                     </div>
                 @endforelse
-
-                <div data-notification-empty class="hidden rounded-[28px] border-2 border-dashed border-[#cfe0d7] bg-white py-14 text-center text-[14px] text-[#5b6770]">
-                    Tidak ada notifikasi yang sesuai.
-                </div>
             </div>
+
+            @if ($notifications->hasPages())
+                <div class="mt-6">{{ $notifications->links() }}</div>
+            @endif
         </main>
 
         <x-site-footer />

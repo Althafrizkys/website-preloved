@@ -82,6 +82,21 @@ class UserNotification extends Model
         return $query->where('is_read', false);
     }
 
+    /** Relasi yang dipakai kartu notifikasi. */
+    public function scopeWithCardRelations(Builder $query): Builder
+    {
+        return $query->with([
+            'product.media' => fn ($media) => $media->where('media_type', 'foto'),
+            'negotiation',
+            'transaction',
+        ]);
+    }
+
+    public function scopeLatestFirst(Builder $query): Builder
+    {
+        return $query->orderByDesc('created_at')->orderByDesc('notification_id');
+    }
+
     public function getTitleAttribute(?string $title): ?string
     {
         return $title === null
@@ -135,6 +150,10 @@ class UserNotification extends Model
             return route('chat.show', $this->negotiation->conversation_id);
         }
 
+        if ($this->transaction_id) {
+            return route('transactions.chat', $this->transaction_id);
+        }
+
         if (! $this->product_id) {
             return route('home');
         }
@@ -143,6 +162,7 @@ class UserNotification extends Model
             return route('products.show', $this->product_id);
         }
 
+        // Notifikasi lama yang belum menyimpan transaction_id.
         if ($this->notification_type === 'transaksi') {
             $transaction = Transaction::query()
                 ->where(fn (Builder $query) => $query
