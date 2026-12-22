@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\WishlistRequest;
+use App\Rules\PhotoResolution;
+use App\Services\PhotoService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,7 +49,7 @@ public function create(): View
         return view('wishlist.create', $this->formData());
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, PhotoService $photos): RedirectResponse
     {
         $data = $request->validate($this->rules() + [
             'durasi' => ['required', 'in:7,14,30'],
@@ -57,7 +59,7 @@ public function create(): View
         unset($data['durasi'], $data['image']);
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('wishlists', 'public');
+            $data['image'] = $photos->store($request->file('image'), 'wishlists');
         }
 
         $request->user()->wishlistRequests()->create($data + [
@@ -76,7 +78,7 @@ public function create(): View
         return view('wishlist.edit', $this->formData() + ['wishlist' => $wishlist]);
     }
 
-    public function update(Request $request, WishlistRequest $wishlist): RedirectResponse
+    public function update(Request $request, WishlistRequest $wishlist, PhotoService $photos): RedirectResponse
     {
         $this->authorizeOwner($request, $wishlist);
 
@@ -87,7 +89,7 @@ public function create(): View
             if ($wishlist->image) {
                 Storage::disk('public')->delete($wishlist->image);
             }
-            $data['image'] = $request->file('image')->store('wishlists', 'public');
+            $data['image'] = $photos->store($request->file('image'), 'wishlists');
         }
 
         $wishlist->update($data);
@@ -117,7 +119,7 @@ public function create(): View
             'condition' => ['required', Rule::in(config('seklov.products.conditions'))],
             'budget' => ['required', 'numeric', 'min:0', 'max:9999999999'],
             'description' => ['nullable', 'string', 'max:500'],
-            'image' => ['nullable', 'image', 'max:2048'],
+            'image' => ['nullable', 'image', 'max:2048', new PhotoResolution],
         ];
     }
 

@@ -178,7 +178,7 @@
                                     <div class="size-16 shrink-0 overflow-hidden rounded-[16px] bg-[#e4eee9]">
                                         @if ($cover)
                                             <img
-                                                src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover->media_url) }}"
+                                                src="{{ $cover->small_url }}"
                                                 alt="{{ $checkoutItemName }}"
                                                 class="size-full object-cover"
                                             >

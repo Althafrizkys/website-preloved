@@ -113,7 +113,7 @@
                                             >
                                             <a href="{{ route('products.show', $product) }}" class="size-[76px] shrink-0 overflow-hidden rounded-[18px] bg-[#e4eee9] sm:size-[84px]">
                                                 @if ($cover)
-                                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover->media_url) }}" alt="{{ $product->product_name }}" class="size-full object-cover">
+                                                    <img src="{{ $cover->small_url }}" alt="{{ $product->product_name }}" class="size-full object-cover">
                                                 @else
                                                     <span class="flex size-full items-center justify-center text-[12px] font-medium text-[#5b6770]">Foto</span>
                                                 @endif

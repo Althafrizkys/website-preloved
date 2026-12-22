@@ -89,7 +89,7 @@
                             <div class="flex items-center gap-3.5 border-b border-[#eef4f1] py-3 last:border-b-0">
                                 <div class="size-14 shrink-0 overflow-hidden rounded-[16px] bg-[#e4eee9]">
                                     @if ($cover)
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover->media_url) }}" alt="" class="size-full object-cover">
+                                        <img src="{{ $cover->small_url }}" alt="" class="size-full object-cover">
                                     @endif
                                 </div>
                                 <div class="min-w-0 flex-1">

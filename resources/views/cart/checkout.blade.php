@@ -166,7 +166,7 @@
                                     <div class="flex items-center gap-3">
                                         <div class="size-16 shrink-0 overflow-hidden rounded-[16px] bg-[#e4eee9]">
                                             @if ($cover)
-                                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover->media_url) }}" alt="{{ $item->product->product_name }}" class="size-full object-cover">
+                                                <img src="{{ $cover->small_url }}" alt="{{ $item->product->product_name }}" class="size-full object-cover">
                                             @else
                                                 <div class="flex size-full items-center justify-center text-[12px] font-medium text-[#5b6770]">Foto</div>
                                             @endif

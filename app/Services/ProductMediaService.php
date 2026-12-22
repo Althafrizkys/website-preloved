@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Product;
+use App\Models\ProductMedia;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -11,6 +13,8 @@ use Throwable;
 
 class ProductMediaService
 {
+    public function __construct(private readonly PhotoService $photos) {}
+
     /**
      * Simpan media baru dan hapus catatan media yang dipilih dalam transaksi pemanggil.
      *
@@ -30,7 +34,7 @@ class ProductMediaService
         $mediaToDelete = $product->media()
             ->whereIn('media_id', array_unique(array_map('intval', $deleteIds)))
             ->get();
-        $oldPaths = $mediaToDelete->pluck('media_url')->all();
+        $oldPaths = $this->paths($mediaToDelete);
         $writtenPaths = [];
 
         try {
@@ -41,11 +45,11 @@ class ProductMediaService
             }
 
             foreach ($photos as $photo) {
-                $writtenPaths[] = $this->storeFile($product, $photo, 'foto');
+                array_push($writtenPaths, ...$this->storePhoto($product, $photo));
             }
 
             if ($video !== null) {
-                $writtenPaths[] = $this->storeFile($product, $video, 'video');
+                $writtenPaths[] = $this->storeVideo($product, $video);
             }
 
             $this->reorder($product);
@@ -70,7 +74,7 @@ class ProductMediaService
      */
     public function pathsForProduct(Product $product): array
     {
-        return $product->media()->pluck('media_url')->all();
+        return $this->paths($product->media()->get());
     }
 
     /**
@@ -83,7 +87,44 @@ class ProductMediaService
         }
     }
 
-    private function storeFile(Product $product, UploadedFile $file, string $mediaType): string
+    /**
+     * @param  Collection<int, ProductMedia>  $media
+     * @return list<string>
+     */
+    private function paths(Collection $media): array
+    {
+        return $media->flatMap(fn (ProductMedia $item) => [$item->media_url, $item->thumbnail_url])->filter()->values()->all();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function storePhoto(Product $product, UploadedFile $file): array
+    {
+        $written = [$path = $this->photos->store($file, 'products/'.$product->product_id)];
+
+        try {
+            if ($thumbnailPath = $this->photos->createThumbnail($path)) {
+                $written[] = $thumbnailPath;
+            }
+
+            $product->media()->create([
+                'media_type' => 'foto',
+                'media_url' => $path,
+                'thumbnail_url' => $thumbnailPath,
+                'file_size' => Storage::disk('public')->size($path),
+                'display_order' => 1,
+            ]);
+        } catch (Throwable $exception) {
+            $this->deleteFiles($written);
+
+            throw $exception;
+        }
+
+        return $written;
+    }
+
+    private function storeVideo(Product $product, UploadedFile $file): string
     {
         $directory = 'products/'.$product->product_id;
         $extension = strtolower((string) $file->extension());
@@ -96,7 +137,7 @@ class ProductMediaService
 
         try {
             $product->media()->create([
-                'media_type' => $mediaType,
+                'media_type' => 'video',
                 'media_url' => $path,
                 'file_size' => (int) $file->getSize(),
                 'display_order' => 1,
