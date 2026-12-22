@@ -20,6 +20,9 @@ class Transaction extends Model
 
     const UPDATED_AT = null;
 
+    /** COD boleh ditandai selesai sedikit lebih awal, karena pembeli dan penjual bisa datang sebelum jadwal. */
+    private const EARLY_COMPLETE_MINUTES = 60;
+
     protected $fillable = [
         'buyer_id',
         'seller_id',
@@ -74,6 +77,17 @@ class Transaction extends Model
         return $query
             ->when($start, fn (Builder $q) => $q->where('created_at', '>=', $start))
             ->when($end, fn (Builder $q) => $q->where('created_at', '<=', $end));
+    }
+
+    /** Waktu paling awal COD boleh ditandai selesai. Null kalau transaksi lama tidak punya jadwal. */
+    public function completableAt(): ?CarbonInterface
+    {
+        return $this->scheduled_at?->copy()->subMinutes(self::EARLY_COMPLETE_MINUTES);
+    }
+
+    public function canBeCompleted(): bool
+    {
+        return $this->transaction_status === 'dijadwalkan' && ! $this->completableAt()?->isFuture();
     }
 
     /** Contoh: "Kamis, 24 Desember 2026 pukul 13.30 WIB". */
