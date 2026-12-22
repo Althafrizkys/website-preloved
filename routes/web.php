@@ -16,7 +16,6 @@ use App\Http\Controllers\NegotiationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductReportController;
-use App\Http\Controllers\RewardController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserSafetyController;
@@ -232,7 +231,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/transaksi/{transaction}/batal', [TransactionController::class, 'cancel'])
         ->whereNumber('transaction')
         ->name('transactions.cancel');
-    Route::get('/rewards', [RewardController::class, 'index'])->name('rewards.index');
 
     // ===== Profil toko & wishlist (Akmal) =====
 Route::get('/toko/{user}', [\App\Http\Controllers\ProfileController::class, 'show'])
