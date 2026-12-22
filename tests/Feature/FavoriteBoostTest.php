@@ -110,6 +110,34 @@ class FavoriteBoostTest extends TestCase
         $this->assertTrue($product->fresh()->activeBoost->ends_at->between(now()->addDays(10)->subMinute(), now()->addDays(10)->addMinute()));
     }
 
+    public function test_total_masa_boost_paling_lama_14_hari(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $product = $this->createProduct($seller);
+        $this->actingAs($seller);
+
+        $this->post(route('products.boost.store', $product), ['days' => 7])->assertSessionHasNoErrors();
+        $this->post(route('products.boost.store', $product), ['days' => 7])->assertSessionHasNoErrors();
+        $this->post(route('products.boost.store', $product), ['days' => 3])->assertSessionHasErrors('days');
+        $this->assertDatabaseCount('product_boosts', 2);
+
+        $this->travel(4)->days();
+        $this->post(route('products.boost.store', $product), ['days' => 3])->assertSessionHasNoErrors();
+    }
+
+    public function test_barang_yang_diarsipkan_tidak_bisa_difavoritkan_tapi_bisa_dilepas(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($seller);
+        $this->actingAs($buyer)->postJson(route('products.favorite', $product))->assertOk();
+        $product->update(['status' => 'diarsipkan']);
+
+        $this->postJson(route('products.favorite', $product))->assertOk()->assertJson(['favorited' => false]);
+        $this->postJson(route('products.favorite', $product))->assertForbidden();
+        $this->assertDatabaseCount('product_favorites', 0);
+    }
+
     public function test_boost_hanya_untuk_pemilik_dan_paket_yang_ada(): void
     {
         $seller = $this->createUser('Penjual');
