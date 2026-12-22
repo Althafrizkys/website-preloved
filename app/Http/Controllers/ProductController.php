@@ -55,7 +55,7 @@ class ProductController extends Controller
         ]);
 
         $relatedProducts = Product::query()
-            ->where('status', 'tersedia')
+            ->available()
             ->where('product_id', '!=', $product->product_id)
             ->where('category_id', $product->category_id)
             ->with([

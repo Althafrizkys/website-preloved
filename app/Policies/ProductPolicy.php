@@ -32,10 +32,10 @@ class ProductPolicy
         return $this->isOwner($user, $product) && $product->status === 'tersedia';
     }
 
-    /** Barang yang diarsipkan hanya bisa dilihat pemilik dan admin. */
+    /** Barang yang diarsipkan atau milik akun nonaktif hanya bisa dilihat pemilik dan admin. */
     public function view(?User $user, Product $product): bool
     {
-        return ! $this->isArchived($product) || ($user && ($user->isAdmin() || $this->isOwner($user, $product)));
+        return (! $this->isArchived($product) && $product->seller?->is_active) || ($user && ($user->isAdmin() || $this->isOwner($user, $product)));
     }
 
     private function isArchived(Product $product): bool

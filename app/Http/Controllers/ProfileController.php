@@ -59,6 +59,9 @@ class ProfileController extends Controller
             return redirect()->route('profile.me', $request->query());
         }
 
+        // Toko akun yang dinonaktifkan hanya terbuka untuk admin.
+        abort_unless($user->is_active || $request->user()?->isAdmin(), 404);
+
         return $this->render($request, $user);
     }
 
@@ -71,11 +74,13 @@ class ProfileController extends Controller
             ? $request->query('tab')
             : 'shop';
 
-        $productsQuery = fn () => $user->products()->where('status', 'tersedia');
+        $productsQuery = fn () => $user->products()->available();
         $wishlistsQuery = fn () => $user->wishlistRequests()
             ->when(! $isOwner, fn ($q) => $q->where('status', 'aktif')->where('expired_at', '>', now()));
         $ratingsQuery = fn () => $user->receivedRatings();
-        $favoritesQuery = fn () => $user->favoriteProducts()->where('products.status', '!=', 'diarsipkan');
+        $favoritesQuery = fn () => $user->favoriteProducts()
+            ->where('products.status', '!=', 'diarsipkan')
+            ->whereHas('seller', fn ($seller) => $seller->where('is_active', true));
 
         $counts = [
             'shop' => $productsQuery()->count(),

@@ -17,6 +17,7 @@ class ConversationPolicy
     public function start(User $user, Product $product): bool
     {
         return ! $user->isAdmin()
-            && (int) $product->seller_id !== (int) $user->user_id;
+            && (int) $product->seller_id !== (int) $user->user_id
+            && (bool) $product->seller?->is_active;
     }
 }

@@ -13,8 +13,7 @@ class NegotiationPolicy
     {
         return ! $user->isAdmin()
             && (int) $product->seller_id !== (int) $user->user_id
-            && $product->status === 'tersedia'
-            && $product->stock > 0
+            && $product->isAvailable()
             && $product->is_negotiable;
     }
 

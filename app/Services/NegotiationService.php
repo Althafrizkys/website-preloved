@@ -21,8 +21,8 @@ class NegotiationService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($lockedProduct->status !== 'tersedia' || $lockedProduct->stock < 1) {
-                $this->fail('Stok barang sudah habis; negosiasi tidak lagi tersedia.');
+            if (! $lockedProduct->isAvailable()) {
+                $this->fail('Barang sudah tidak tersedia; negosiasi ditutup.');
             }
 
             if (! $lockedProduct->is_negotiable) {

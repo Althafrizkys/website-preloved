@@ -47,7 +47,7 @@ class ChatController extends Controller
     public function startWishlist(Request $request, WishlistRequest $wishlist): RedirectResponse
     {
         abort_if((int) $wishlist->user_id === (int) $request->user()->user_id, 403);
-        abort_unless($wishlist->status === 'aktif' && $wishlist->expired_at?->isFuture(), 404);
+        abort_unless($wishlist->status === 'aktif' && $wishlist->expired_at?->isFuture() && $wishlist->user?->is_active, 404);
 
         if (UserBlock::existsBetween((int) $request->user()->user_id, (int) $wishlist->user_id)) {
             return back()->with('error', 'Kamu tidak bisa mengirim pesan ke pengguna ini.');

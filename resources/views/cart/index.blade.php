@@ -129,7 +129,7 @@
                                                 </p>
                                                 @unless ($item->is_available)
                                                     <span class="rounded-full bg-[#fdecec] px-2.5 py-0.5 text-[12px] font-bold text-[#9b3434]">
-                                                        {{ $product->status !== 'tersedia' || $product->stock < 1 ? 'Stok habis / sudah terjual' : 'Melebihi stok ('.$product->stock.' unit)' }}
+                                                        {{ ! $product->seller?->is_active ? 'Penjual tidak aktif' : ($product->status !== 'tersedia' || $product->stock < 1 ? 'Stok habis / sudah terjual' : 'Melebihi stok ('.$product->stock.' unit)') }}
                                                     </span>
                                                 @endunless
                                             </div>

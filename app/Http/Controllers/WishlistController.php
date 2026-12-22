@@ -25,6 +25,7 @@ class WishlistController extends Controller
         $wishlists = WishlistRequest::query()
             ->where('status', 'aktif')
             ->where('expired_at', '>', now())
+            ->whereHas('user', fn ($user) => $user->where('is_active', true))
             ->with(['category', 'user:user_id,name,campus,profile_photo'])
             ->when($search !== '', fn ($q) => $q->where('item_name', 'like', '%'.$search.'%'))
             ->when($selectedCategory !== '', fn ($q) => $q->where('category_id', (int) $selectedCategory))

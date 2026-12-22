@@ -27,7 +27,7 @@ class CartController extends Controller
         $items = CartItem::query()
             ->where('user_id', $user->user_id)
             ->with([
-                'product.seller:user_id,name,campus',
+                'product.seller:user_id,name,campus,is_active',
                 'product.media' => fn ($query) => $query->where('media_type', 'foto')->orderBy('display_order'),
             ])
             ->orderByDesc('updated_at')
@@ -36,7 +36,7 @@ class CartController extends Controller
             ->filter(fn (CartItem $item) => $item->product !== null)
             ->each(function (CartItem $item) use ($user): void {
                 $item->unit_price = $this->cartService->unitPrice($user, $item->product);
-                $item->is_available = $item->product->status === 'tersedia'
+                $item->is_available = $item->product->isAvailable()
                     && $item->product->stock >= $item->quantity
                     && (int) $item->product->seller_id !== (int) $user->user_id;
             });
