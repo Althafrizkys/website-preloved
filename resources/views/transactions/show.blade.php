@@ -264,7 +264,7 @@
                     <p class="mt-3 inline-block rounded-full bg-[#dcefe6] px-5 py-1.5 text-[16px] font-extrabold text-[#00523f]">+{{ session('reward_popup.points') }} Poin Reward</p>
                     <p class="mt-3 text-[14px] leading-relaxed text-[#5b6770]">{{ session('reward_popup.message') }}</p>
                     <div class="mt-6 flex gap-2.5">
-                        <a href="{{ \Illuminate\Support\Facades\Route::has('profile.index') ? route('profile.index') : route('rewards.index') }}"
+                        <a href="{{ route('rewards.index') }}"
                             class="flex h-12 flex-1 items-center justify-center rounded-full bg-[#00523f] text-[14px] font-bold text-white transition hover:bg-[#006c52]">Lihat Poin Saya</a>
                         <button type="button" onclick="document.getElementById('rewardModal').remove()"
                             class="h-12 flex-1 cursor-pointer rounded-full bg-[#e4eee9] text-[14px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">Tutup</button>
