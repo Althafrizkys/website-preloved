@@ -142,6 +142,7 @@ Route::middleware('auth')->group(function () {
         ->name('negotiations.show');
     Route::post('/barang/{product}/nego', [NegotiationController::class, 'store'])
         ->whereNumber('product')
+        ->middleware('throttle:kirim-tawaran')
         ->name('negotiations.store');
     Route::post('/nego/{negotiation}/terima', [NegotiationController::class, 'accept'])
         ->whereNumber('negotiation')
@@ -160,9 +161,11 @@ Route::middleware('auth')->group(function () {
     // Chat
     Route::post('/chat/mulai/{product}', [ChatController::class, 'start'])
         ->whereNumber('product')
+        ->middleware('throttle:kirim-pesan')
         ->name('chat.start');
     Route::post('/chat/wishlist/{wishlist}/mulai', [ChatController::class, 'startWishlist'])
         ->whereNumber('wishlist')
+        ->middleware('throttle:kirim-pesan')
         ->name('chat.wishlist.start');
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/{conversation}', [ChatController::class, 'show'])
@@ -170,6 +173,7 @@ Route::middleware('auth')->group(function () {
         ->name('chat.show');
     Route::post('/chat/{conversation}/wishlist-offers', [WishlistDealController::class, 'store'])
         ->whereNumber('conversation')
+        ->middleware('throttle:kirim-tawaran')
         ->name('wishlist-deals.store');
     Route::post('/wishlist-offers/{negotiation}/terima', [WishlistDealController::class, 'accept'])
         ->whereNumber('negotiation')
@@ -182,6 +186,7 @@ Route::middleware('auth')->group(function () {
         ->name('chat.messages');
     Route::post('/chat/{conversation}/pesan', [ChatController::class, 'store'])
         ->whereNumber('conversation')
+        ->middleware('throttle:kirim-pesan')
         ->name('chat.store');
 
     // Transaksi & COD
@@ -189,7 +194,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
     Route::delete('/keranjang', [CartController::class, 'destroySelected'])->name('cart.destroy-selected');
     Route::get('/keranjang/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
-    Route::post('/keranjang/checkout', [CartController::class, 'placeOrder'])->name('cart.place-order');
+    Route::post('/keranjang/checkout', [CartController::class, 'placeOrder'])->middleware('throttle:buat-pesanan')->name('cart.place-order');
     Route::patch('/keranjang/{cartItem}', [CartController::class, 'update'])
         ->whereNumber('cartItem')
         ->name('cart.update');
@@ -205,7 +210,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/transaksi/buat-wishlist/{negotiation}', [TransactionController::class, 'createWishlist'])
         ->whereNumber('negotiation')
         ->name('transactions.create-wishlist');
-    Route::post('/transaksi', [TransactionController::class, 'store'])->name('transactions.store');
+    Route::post('/transaksi', [TransactionController::class, 'store'])->middleware('throttle:buat-pesanan')->name('transactions.store');
     Route::get('/transaksi/{transaction}', [TransactionController::class, 'show'])
         ->whereNumber('transaction')
         ->name('transactions.show');

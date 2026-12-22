@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,6 +29,19 @@ class AppServiceProvider extends ServiceProvider
     {
         // Semua ->links() memakai tampilan pagination bergaya Seklov.
         Paginator::defaultView('pagination::seklov');
+
+        // Batas kiriman per pengguna. Angkanya jauh di atas pemakaian wajar.
+        foreach (['kirim-pesan' => 30, 'kirim-tawaran' => 10, 'buat-pesanan' => 10] as $name => $perMinute) {
+            RateLimiter::for($name, fn (Request $request) => Limit::perMinute($perMinute)
+                ->by($name.':'.$request->user()?->user_id)
+                ->response(function (Request $request, array $headers) {
+                    $message = 'Terlalu banyak kiriman. Tunggu sebentar lalu coba lagi.';
+
+                    return $request->expectsJson()
+                        ? response()->json(['message' => $message], 429, $headers)
+                        : back()->with('error', $message);
+                }));
+        }
 
         // Popup notifikasi disertakan dari navbar, jadi datanya cukup dimuat sekali di sini.
         View::composer('components.navbar', function ($view) {

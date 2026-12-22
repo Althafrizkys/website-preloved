@@ -6,6 +6,7 @@ use App\Models\Conversation;
 use App\Models\Negotiation;
 use App\Models\Product;
 use App\Models\User;
+use App\Models\UserBlock;
 use App\Models\UserNotification;
 use App\Models\WishlistRequest;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +41,10 @@ class WishlistDealService
 
             if ($wishlist->status !== 'aktif' || $wishlist->expired_at?->isPast()) {
                 $this->fail('Permintaan wishlist ini sudah tidak aktif.');
+            }
+
+            if (UserBlock::existsBetween((int) $lockedConversation->buyer_id, (int) $lockedConversation->seller_id)) {
+                $this->fail('Kamu tidak bisa mengirim penawaran ke pengguna ini.');
             }
 
             $offers = $lockedConversation->negotiations()

@@ -35,7 +35,7 @@ class ChatController extends Controller
             return back()->with('error', 'Kamu tidak bisa mengirim pesan ke penjual ini.');
         }
 
-        $conversation = Conversation::firstOrCreate([
+        $conversation = Conversation::findOrStart([
             'product_id' => $product->product_id,
             'buyer_id' => $request->user()->user_id,
             'seller_id' => $product->seller_id,
@@ -53,7 +53,7 @@ class ChatController extends Controller
             return back()->with('error', 'Kamu tidak bisa mengirim pesan ke pengguna ini.');
         }
 
-        $conversation = Conversation::firstOrCreate([
+        $conversation = Conversation::findOrStart([
             'product_id' => null,
             'wishlist_request_id' => $wishlist->request_id,
             'buyer_id' => $wishlist->user_id,

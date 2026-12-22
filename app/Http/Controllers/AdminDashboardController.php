@@ -6,11 +6,11 @@ use App\Models\CampusMeetingPoint;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\ProductService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -220,31 +220,15 @@ class AdminDashboardController extends Controller
             ->with('success', 'Titik COD kampus berhasil dihapus.');
     }
 
-    public function destroyProduct(Product $product): RedirectResponse
+    public function destroyProduct(Product $product, ProductService $productService): RedirectResponse
     {
-        $productName =$product->product_name;
-
-        if ($product->transactionItems()->exists()) {$product->update([
-                'status' => 'diarsipkan',
-                'stock' => 0,
-            ]);
-
-            return redirect()
-                ->route('admin.dashboard', ['bagian' => 'produk'])
-                ->with('success', "Produk \"{$productName}\" sudah memiliki riwayat transaksi sehingga diarsipkan dan disembunyikan dari katalog.");
-        }
-
-        foreach ($product->media as $media) {$path = $media->media_url ?? $media->file_path ?? null;
-            if ($path && ! str_starts_with($path, 'http')) {
-                Storage::disk('public')->delete(ltrim($path, '/'));
-            }
-        }
-
-        $product->media()->delete();$product->delete();
+        $productName = $product->product_name;
 
         return redirect()
             ->route('admin.dashboard', ['bagian' => 'produk'])
-            ->with('success', "Produk \"{$productName}\" berhasil dihapus dari marketplace.");
+            ->with('success', $productService->delete($product)
+                ? "Produk \"{$productName}\" berhasil dihapus dari marketplace."
+                : "Produk \"{$productName}\" punya riwayat transaksi, chat, atau laporan, jadi diarsipkan dan disembunyikan dari katalog.");
     }
 
     public function toggleUserStatus(User $user): RedirectResponse
