@@ -14,7 +14,7 @@
     ]],
     ['Transaksi dan COD', [
         'Semua transaksi dibayar tunai saat bertemu (COD) di titik COD yang dipilih. Pembeli sebaiknya memeriksa barang sebelum membayar.',
-        'Harga yang disepakati lewat nego berlaku untuk transaksi tersebut. Pembatalan sebaiknya dikabarkan lewat chat sebelum jadwal COD.',
+        'Harga yang disepakati lewat nego berlaku untuk transaksi tersebut. Pesanan dapat dibatalkan oleh pembeli atau penjual selama belum ditandai selesai, dan sebaiknya dikabarkan lewat chat sebelum jadwal COD.',
         'Seklov tidak menjamin kualitas barang dan tidak bertanggung jawab atas kerugian dari transaksi antar pengguna, namun akan menindak akun yang terbukti menipu.',
     ]],
     ...(config('seklov.boost.enabled') ? [['Boost', [
