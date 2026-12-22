@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class GoogleLoginTest extends TestCase
@@ -170,6 +171,53 @@ class GoogleLoginTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->assertSame('google-123', $user->fresh()->google_id);
         $this->assertTrue((bool) $user->fresh()->is_verified);
+    }
+
+    public function test_password_dari_pendaftaran_yang_belum_otp_tidak_berlaku_setelah_masuk_google(): void
+    {
+        Mail::fake();
+        $email = '2410631170172@student.unsika.ac.id';
+
+        // Orang lain mendaftar memakai email korban, tanpa bisa memverifikasi OTP.
+        $this->post(route('register'), [
+            'name' => 'Penyerang',
+            'email' => $email,
+            'npm' => '2410631170172',
+            'password' => 'password-penyerang',
+            'password_confirmation' => 'password-penyerang',
+        ])->assertRedirect(route('otp.show'));
+
+        // Pemilik email yang asli masuk lewat Google.
+        $this->fakeGoogle($email);
+        $this->googleCallback()->assertRedirect('/');
+        $this->assertAuthenticated();
+        $this->post(route('logout'));
+
+        $this->post(route('login'), ['email' => $email, 'password' => 'password-penyerang'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_password_akun_yang_sudah_terverifikasi_tetap_berlaku_setelah_masuk_google(): void
+    {
+        $email = '2410631170172@student.unsika.ac.id';
+        User::forceCreate([
+            'name' => 'Althaf',
+            'email' => $email,
+            'npm' => '2410631170172',
+            'password' => bcrypt('rahasia123'),
+            'campus' => 'UNSIKA',
+            'cohort' => '2024',
+            'is_verified' => true,
+            'role' => 'user',
+        ]);
+
+        $this->fakeGoogle($email);
+        $this->googleCallback()->assertRedirect('/');
+        $this->post(route('logout'));
+
+        $this->post(route('login'), ['email' => $email, 'password' => 'rahasia123'])->assertRedirect('/');
+        $this->assertAuthenticated();
     }
 
     public function test_akun_nonaktif_ditolak(): void
