@@ -35,11 +35,6 @@
                 <h2 class="text-[18px] font-extrabold text-[#00382a]">Bagaimana menjaga keamanan transaksi?</h2>
                 <p class="mt-2 text-[15px] leading-relaxed text-[#3f5249]">Gunakan titik COD resmi, cek barang sebelum membayar, hindari transfer sebelum menerima barang, dan selesaikan transaksi melalui aplikasi. Pengguna dapat melaporkan barang atau pengguna lewat fitur yang tersedia.</p>
             </section>
-
-            <section class="rounded-[22px] border border-[#e1ece6] bg-white p-5 sm:p-6">
-                <h2 class="text-[18px] font-extrabold text-[#00382a]">Informasi tambahan yang belum tersedia</h2>
-                <p class="mt-2 text-[15px] leading-relaxed text-[#3f5249]">TODO: Pemilik perlu melengkapi kebijakan pengembalian, batas waktu pembayaran, penanganan sengketa, jadwal dukungan, dan akun media sosial resmi.</p>
-            </section>
         </div>
     </div>
 </x-layouts.app>

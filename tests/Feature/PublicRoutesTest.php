@@ -53,7 +53,49 @@ class PublicRoutesTest extends TestCase
             ->assertSee('Jaket Tersedia')
             ->assertDontSee('Jaket Terjual')
             ->assertDontSee('privat@example.test')
-            ->assertDontSee('Email');
+            ->assertDontSee('Email')
+            ->assertSee('Login untuk chat')
+            ->assertSee(route('store.show', ['user' => $seller, 'tab' => 'reviews']), false);
+    }
+
+    public function test_pengunjung_yang_login_melihat_profil_toko_lengkap(): void
+    {
+        [$seller, $visitor] = array_map(fn (string $name) => User::forceCreate([
+            'name' => $name,
+            'email' => strtolower($name).'@example.test',
+            'password' => bcrypt('password'),
+            'campus' => 'UNSIKA',
+            'is_verified' => true,
+            'role' => 'user',
+            'is_active' => true,
+        ]), ['Penjual', 'Pengunjung']);
+
+        $this->actingAs($visitor)->get(route('store.show', $seller))
+            ->assertOk()
+            ->assertSee('Chat Sekarang')
+            ->assertSee('Universitas Singaperbangsa Karawang')
+            ->assertSeeInOrder(['Tab profil', 'Barang dijual', 'Wishlist', 'Ulasan'])
+            ->assertDontSee(route('store.show', ['user' => $seller, 'tab' => 'favorit']), false);
+
+        foreach (['wishlist' => 'Permintaan Barang', 'reviews' => 'Belum ada ulasan'] as $tab => $text) {
+            $this->get(route('store.show', ['user' => $seller, 'tab' => $tab]))->assertOk()->assertSee($text);
+        }
+    }
+
+    public function test_wishlist_dan_ulasan_toko_perlu_login(): void
+    {
+        $seller = User::forceCreate([
+            'name' => 'Penjual',
+            'email' => 'penjual@example.test',
+            'password' => bcrypt('password'),
+            'is_verified' => true,
+            'role' => 'user',
+            'is_active' => true,
+        ]);
+
+        foreach (['wishlist', 'reviews'] as $tab) {
+            $this->get(route('store.show', ['user' => $seller, 'tab' => $tab]))->assertRedirect(route('login'));
+        }
     }
 
     public function test_rute_tentang_dan_faq_publik_tersedia(): void
@@ -64,7 +106,8 @@ class PublicRoutesTest extends TestCase
 
         $this->get(route('faq'))
             ->assertOk()
-            ->assertSee('FAQ Seklov');
+            ->assertSee('FAQ Seklov')
+            ->assertDontSee('TODO');
     }
 
     public function test_rute_privat_tetap_memerlukan_login(): void
@@ -72,6 +115,6 @@ class PublicRoutesTest extends TestCase
         $this->get(route('profile.me'))->assertRedirect(route('login'));
         $this->get(route('chat.index'))->assertRedirect(route('login'));
         $this->get(route('transactions.index'))->assertRedirect(route('login'));
-        $this->get('/admin')->assertRedirect(route('login'));
+        $this->get('/admin')->assertRedirect(route('admin.login'));
     }
 }

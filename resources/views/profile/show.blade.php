@@ -1,4 +1,7 @@
-<x-layouts.app :title="$user->name">
+<x-layouts.app
+    :title="$isOwner ? $user->name : $user->name.' - Toko Seklov'"
+    :description="'Toko '.$user->name.' di Seklov, marketplace preloved mahasiswa Karawang.'"
+>
     <nav class="mb-5 flex items-center gap-2 text-[13px] text-[#5b6770] sm:text-[14px]" aria-label="Breadcrumb">
         <a href="{{ route('home') }}" class="font-medium text-[#00523f] hover:underline">Beranda</a>
         <span aria-hidden="true">›</span>

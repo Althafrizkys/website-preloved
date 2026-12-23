@@ -57,22 +57,12 @@ class ProfileController extends Controller
         // Toko akun yang dinonaktifkan hanya terbuka untuk admin.
         abort_unless($user->is_active || $request->user()?->isAdmin(), 404);
 
-        $items = $user->products()
-            ->available()
-            ->with([
-                'media' => fn ($q) => $q->where('media_type', 'foto'),
-                'category',
-                'seller:user_id,name,campus',
-            ])
-            ->withBoostFlag()
-            ->latest('created_at')
-            ->paginate(12)
-            ->withQueryString();
+        // Tamu bisa melihat profil dan barangnya. Wishlist dan ulasan memuat nama pengguna lain, jadi perlu login.
+        if (! $request->user() && in_array($request->query('tab'), ['wishlist', 'reviews'], true)) {
+            return redirect()->guest(route('login'));
+        }
 
-        return view('profile.public-store', [
-            'user' => $user,
-            'items' => $items,
-        ]);
+        return $this->render($request, $user);
     }
 
     private function render(Request $request, User $user): View
