@@ -5,6 +5,25 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Seklov — Marketplace Preloved Mahasiswa</title>
         <x-meta-tags />
+        <script type="application/ld+json">
+        {
+            "@context":"https://schema.org",
+            "@graph":[
+                {
+                    "@type":"WebSite",
+                    "name":"Seklov",
+                    "alternateName":["Seklov Marketplace","Seklov Preloved"],
+                    "url":"https://seklov-marketplace.my.id/"
+                },
+                {
+                    "@type":"Organization",
+                    "name":"Seklov",
+                    "url":"https://seklov-marketplace.my.id/",
+                    "logo":"https://seklov-marketplace.my.id/images/logo-seklov.png"
+                }
+            ]
+        }
+        </script>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
@@ -26,7 +45,7 @@
                 <div class="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(255,255,255,0.10)_1px,transparent_1px)] [background-size:18px_18px]" aria-hidden="true"></div>
                 <div class="relative flex flex-col gap-2 px-[22px] pt-[26px] sm:px-10 sm:pt-10 lg:flex-row lg:items-end lg:px-12 lg:pt-12">
                     <div class="lg:flex-1 lg:pb-12">
-                        <h1 class="max-w-[560px] text-[30px] leading-[1.12] font-extrabold tracking-[-0.03em] sm:text-[40px] lg:text-[48px] lg:leading-[1.08]">Dari Mahasiswa Untuk Mahasiswa!</h1>
+                        <h1 class="max-w-[560px] text-[30px] leading-[1.12] font-extrabold tracking-[-0.03em] sm:text-[40px] lg:text-[48px] lg:leading-[1.08]">Seklov, marketplace preloved untuk mahasiswa UNSIKA dan UBP Karawang. Jual beli barang bekas dengan COD di titik temu kampus.</h1>
                         <p class="mt-3 max-w-[470px] text-[15px] leading-relaxed text-white/88 sm:mt-4 sm:text-[17px]">Transaksi aman bisa COD di Kampus.</p>
                         <div class="mt-5 flex gap-2 sm:mt-7 sm:gap-3">
                             <x-sell-button label="Mulai Jual" class="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-[#f3f8f5] px-6 text-[15px] font-bold text-[#00382a] shadow-[0_8px_20px_rgba(0,30,22,0.25)] transition hover:bg-white sm:h-[50px] sm:flex-none sm:px-[26px]" />

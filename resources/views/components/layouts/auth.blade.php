@@ -10,7 +10,13 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title>{{ $title }} - {{ config('app.name', 'Seklov') }}</title>
-        <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">
+        <x-meta-tags
+            :title="$title.' | Seklov'"
+            description="Halaman akun Seklov untuk mahasiswa UNSIKA dan UBP Karawang."
+            :noindex="true"
+        />
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
