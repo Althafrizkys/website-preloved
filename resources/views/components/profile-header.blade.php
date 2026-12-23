@@ -49,6 +49,8 @@
                     Chat Sekarang
                 </button>
             </form>
+        @elseif (auth()->guest())
+            <a href="{{ route('login') }}" class="inline-flex h-12 items-center justify-center rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] px-7 text-[15px] font-bold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110">Login untuk chat</a>
         @endif
     </div>
 </section>

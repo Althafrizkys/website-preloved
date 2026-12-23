@@ -43,7 +43,7 @@
         />
         <meta property="product:price:amount" content="{{ (int) $product->price }}">
         <meta property="product:price:currency" content="IDR">
-        <script type="application/ld+json">
+        <script type="application/ld+json" nonce="{{ Vite::cspNonce() }}">
             {!! json_encode($skema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
         </script>
         <link rel="preconnect" href="https://fonts.googleapis.com">
