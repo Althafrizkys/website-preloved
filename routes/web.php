@@ -20,14 +20,23 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserSafetyController;
 use App\Http\Controllers\WishlistDealController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::view('/tentang-kami', 'about')->name('about');
+Route::view('/tentang', 'about')->name('about');
+Route::redirect('/tentang-kami', '/tentang', 301);
+Route::view('/faq', 'faq')->name('faq');
 Route::get('/bantuan', [HelpController::class, 'index'])->name('help.index');
 Route::get('/bantuan/{topic}', [HelpController::class, 'show'])->name('help.show');
+
+Route::get('/toko/{user}', [\App\Http\Controllers\ProfileController::class, 'show'])
+    ->whereNumber('user')
+    ->name('store.show');
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Halaman untuk yang belum login. Yang sudah login dialihkan keluar dari sini.
 // Batas per IP untuk semua form tamu (login, daftar, OTP, lupa password): 20 kiriman per menit.
@@ -237,10 +246,6 @@ Route::middleware('auth')->group(function () {
         ->name('transactions.cancel');
 
     // ===== Profil toko & wishlist (Akmal) =====
-Route::get('/toko/{user}', [\App\Http\Controllers\ProfileController::class, 'show'])
-    ->whereNumber('user')
-    ->name('store.show');
-
     Route::get('/wishlist', [\App\Http\Controllers\WishlistController::class, 'index'])->name('wishlist.index');
 
 

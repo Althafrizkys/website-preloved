@@ -6,6 +6,7 @@
         ['Beranda', route('home')],
         ['Permintaan barang', route('wishlist.index')],
         ['Tentang kami', route('about')],
+        ['FAQ', route('faq')],
     ];
     $help = collect(\App\Http\Controllers\HelpController::TOPICS)->map(fn ($topic, $slug) => [$topic[0], route('help.show', $slug)]);
 @endphp

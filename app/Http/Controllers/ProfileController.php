@@ -57,7 +57,22 @@ class ProfileController extends Controller
         // Toko akun yang dinonaktifkan hanya terbuka untuk admin.
         abort_unless($user->is_active || $request->user()?->isAdmin(), 404);
 
-        return $this->render($request, $user);
+        $items = $user->products()
+            ->available()
+            ->with([
+                'media' => fn ($q) => $q->where('media_type', 'foto'),
+                'category',
+                'seller:user_id,name,campus',
+            ])
+            ->withBoostFlag()
+            ->latest('created_at')
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('profile.public-store', [
+            'user' => $user,
+            'items' => $items,
+        ]);
     }
 
     private function render(Request $request, User $user): View

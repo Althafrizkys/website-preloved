@@ -1,3 +1,31 @@
+@php
+    $foto = $product->media->firstWhere('media_type', 'foto');
+    $fotoUrl = $foto
+        ? \Illuminate\Support\Facades\Storage::disk('public')->url($foto->media_url)
+        : null;
+    $deskripsi = \Illuminate\Support\Str::limit(trim(strip_tags($product->description ?? '')), 155);
+    $skema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->product_name,
+        'description' => $deskripsi,
+        'itemCondition' => $product->condition === 'Baru'
+            ? 'https://schema.org/NewCondition'
+            : 'https://schema.org/UsedCondition',
+        'offers' => [
+            '@type' => 'Offer',
+            'url' => route('products.show', $product),
+            'priceCurrency' => 'IDR',
+            'price' => (int) $product->price,
+            'availability' => $product->status === 'tersedia' && $product->stock > 0
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/SoldOut',
+        ],
+    ];
+    if ($fotoUrl) {
+        $skema['image'] = [$fotoUrl];
+    }
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -15,6 +43,9 @@
         />
         <meta property="product:price:amount" content="{{ (int) $product->price }}">
         <meta property="product:price:currency" content="IDR">
+        <script type="application/ld+json">
+            {!! json_encode($skema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        </script>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="icon" type="image/png" href="{{ asset('images/logo-seklov.png') }}">

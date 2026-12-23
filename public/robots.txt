@@ -1,2 +1,15 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /chat
+Disallow: /keranjang
+Disallow: /transaksi
+Disallow: /notifikasi
+Disallow: /jual
+Disallow: /profil-saya
+Disallow: /wishlist
+Disallow: /rewards
+Disallow: /nego
+Disallow: /barang/*/nego
+Disallow: /barang/*/edit
+
+Sitemap: https://seklov-marketplace.my.id/sitemap.xml
