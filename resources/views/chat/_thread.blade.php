@@ -107,7 +107,7 @@
     </div>
     @endunless
 
-    <div data-chat-thread
+    <div data-chat-thread data-conversation-id="{{ $active->conversation_id }}"
          data-messages-url="{{ route('chat.messages', $active) }}"
          data-store-url="{{ route('chat.store', $active) }}"
          data-me="{{ $me->user_id }}"

@@ -203,6 +203,66 @@ class ChatPageTest extends TestCase
         $this->assertDatabaseCount('conversations', 0);
     }
 
+    public function test_ikon_chat_menampilkan_jumlah_pesan_belum_dibaca(): void
+    {
+        [$buyer, $seller, , $conversation] = $this->createChat();
+        $conversation->messages()->create(['sender_id' => $seller->user_id, 'message_text' => 'Halo']);
+        $conversation->messages()->create(['sender_id' => $seller->user_id, 'message_text' => 'Masih minat?']);
+        $conversation->messages()->create(['sender_id' => $buyer->user_id, 'message_text' => 'Masih kak']);
+
+        $this->assertSame(['2', '2', '2'], $this->chatBadges($buyer, route('home')));
+        $this->assertSame(['1', '1', '1'], $this->chatBadges($seller, route('home')));
+        $this->assertSame(['', '', ''], $this->chatBadges($this->createUser('Orang Luar'), route('home')));
+
+        // Membuka percakapan langsung menghapus angkanya di halaman yang sama.
+        $this->assertSame(['', '', ''], $this->chatBadges($buyer, route('chat.show', $conversation)));
+    }
+
+    public function test_ikon_chat_menampilkan_9_plus_untuk_pesan_yang_banyak(): void
+    {
+        [$buyer, $seller, , $conversation] = $this->createChat();
+        foreach (range(1, 10) as $i) {
+            $conversation->messages()->create(['sender_id' => $seller->user_id, 'message_text' => 'Pesan '.$i]);
+        }
+
+        $this->assertSame(['9+', '9+', '9+'], $this->chatBadges($buyer, route('home')));
+    }
+
+    public function test_jumlah_pesan_belum_dibaca_bisa_dicek_tanpa_menandai_dibaca(): void
+    {
+        [$buyer, $seller, , $conversation] = $this->createChat();
+        $message = $conversation->messages()->create(['sender_id' => $seller->user_id, 'message_text' => 'Halo']);
+
+        $this->getJson('/chat/belum-dibaca')->assertUnauthorized();
+        $this->actingAs($buyer)->getJson('/chat/belum-dibaca')->assertOk()->assertExactJson(['unread_count' => 1]);
+        $this->assertNull($message->fresh()->read_at);
+    }
+
+    public function test_percakapan_yang_sedang_terbuka_tidak_ikut_dihitung(): void
+    {
+        [$buyer, $seller, , $conversation] = $this->createChat();
+        $other = Conversation::create(['buyer_id' => $buyer->user_id, 'seller_id' => $seller->user_id]);
+        $conversation->messages()->create(['sender_id' => $seller->user_id, 'message_text' => 'Halo']);
+        $other->messages()->create(['sender_id' => $seller->user_id, 'message_text' => 'Halo juga']);
+
+        $this->actingAs($buyer)
+            ->getJson('/chat/belum-dibaca?terbuka='.$conversation->conversation_id)
+            ->assertExactJson(['unread_count' => 1]);
+    }
+
+    /**
+     * Isi angka di ikon chat (navbar desktop, navbar HP, menu HP). Kosong kalau disembunyikan.
+     *
+     * @return list<string>
+     */
+    private function chatBadges(User $user, string $url): array
+    {
+        $html = $this->actingAs($user)->get($url)->assertOk()->getContent();
+        preg_match_all('/<span data-chat-badge class="([^"]*)"[^>]*>([^<]*)<\/span>/', $html, $found, PREG_SET_ORDER);
+
+        return array_map(fn (array $badge) => str_starts_with($badge[1], 'hidden ') ? '' : trim($badge[2]), $found);
+    }
+
     /**
      * @return array{0: User, 1: User, 2: Product, 3: Conversation}
      */

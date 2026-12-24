@@ -7,6 +7,7 @@ import './negotiation';
 import './notification';
 import './transaction';
 import './chat';
+import './chat-badge';
 import './mobile-navigation';
 import './cart';
 import './favorite';
