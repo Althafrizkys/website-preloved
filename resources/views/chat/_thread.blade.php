@@ -23,6 +23,7 @@
         'ditolak' => 'Penawaran ditolak',
         default => 'Harga penawaran',
     };
+    $agreedOffer = $isWishlistConversation ? null : $active->agreedOffer();
     $wishlistIsOpen = $wishlist?->status === 'aktif' && $wishlist->expired_at?->isFuture();
 @endphp
 <section class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] border border-[#e1ece6] bg-white sm:rounded-[28px]" aria-label="Percakapan">
@@ -112,8 +113,8 @@
          data-store-url="{{ route('chat.store', $active) }}"
          data-me="{{ $me->user_id }}"
          data-last-id="{{ $lastId }}"
-         data-offer-state="{{ $isWishlistConversation ? $offerState : '' }}"
-         data-watch-offers="{{ $isWishlistConversation ? 'true' : 'false' }}"
+         data-offer-state="{{ $offerState }}"
+         data-wishlist="{{ $isWishlistConversation ? 'true' : 'false' }}"
          class="min-h-0 min-w-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5 sm:py-5">
         <p class="mx-auto max-w-lg rounded-[18px] bg-[#f3f8f5] px-4 py-3 text-center text-[12px] leading-5 text-[#5b6770]">
             @if ($isWishlistConversation)
@@ -128,6 +129,10 @@
         @endif
 
         @foreach ($timeline as $entry)
+            @if ($entry['type'] === 'offer_response')
+                @include('chat._offer-response', ['offer' => $entry['item']])
+                @continue
+            @endif
             @php $mine = (int) $entry['item']->sender_id === (int) $me->user_id; @endphp
             <div class="flex {{ $mine ? 'justify-end' : 'justify-start' }}">
                 @if ($entry['type'] === 'message')

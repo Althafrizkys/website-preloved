@@ -126,26 +126,24 @@ class NegotiationController extends Controller
     public function accept(Negotiation $negotiation, NegotiationService $negotiationService): RedirectResponse
     {
         Gate::authorize('respond', $negotiation);
-        $negotiation->loadMissing('conversation.product');
-        $product = $negotiation->conversation->product;
-
         $negotiationService->acceptOffer(request()->user(), $negotiation);
 
-        return redirect()
-            ->route('products.edit', $product)
+        return $this->backToOffer($negotiation)
             ->with('success', 'Tawaran berhasil diterima.');
     }
 
     public function reject(Negotiation $negotiation, NegotiationService $negotiationService): RedirectResponse
     {
         Gate::authorize('respond', $negotiation);
-        $negotiation->loadMissing('conversation.product');
-        $product = $negotiation->conversation->product;
-
         $negotiationService->rejectOffer(request()->user(), $negotiation);
 
-        return redirect()
-            ->route('products.edit', $product)
+        return $this->backToOffer($negotiation)
             ->with('success', 'Tawaran berhasil ditolak.');
+    }
+
+    /** Penjual bisa menjawab dari chat atau dari halaman kelola barang, dan tetap di halaman itu. */
+    private function backToOffer(Negotiation $negotiation): RedirectResponse
+    {
+        return redirect()->back(fallback: route('chat.show', $negotiation->conversation_id));
     }
 }

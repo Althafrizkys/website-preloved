@@ -283,13 +283,13 @@ class NotificationTest extends TestCase
         $titles = fn (array $query) => $this->get(route('notifications.index', $query))->assertOk()
             ->viewData('notifications')->pluck('title')->countBy()->all();
 
-        $this->assertSame(['Kabar tawaran' => 1, 'Kabar transaksi' => 19], $titles([]));
-        $this->assertSame(['Kabar transaksi' => 6], $titles(['page' => 2]));
-        $this->assertSame(['Kabar tawaran' => 1], $titles(['jenis' => 'negosiasi']));
-        $this->assertSame(['Kabar tawaran' => 1], $titles(['status' => 'belum_dibaca']));
+        $this->assertSame(['Kabar tawaran' => 1, 'Kabar transaksi' => 19], $titles(['peran' => 'penjual']));
+        $this->assertSame(['Kabar transaksi' => 6], $titles(['peran' => 'penjual', 'page' => 2]));
+        $this->assertSame(['Kabar tawaran' => 1], $titles(['peran' => 'penjual', 'jenis' => 'negosiasi']));
+        $this->assertSame(['Kabar tawaran' => 1], $titles(['peran' => 'penjual', 'status' => 'belum_dibaca']));
         $this->assertSame(['Kabar pembelian' => 1], $titles(['peran' => 'pembeli']));
         // Parameter ngawur diabaikan, tidak membuat halaman error.
-        $this->assertSame(['Kabar tawaran' => 1, 'Kabar transaksi' => 19], $titles(['peran' => ['x'], 'jenis' => 'x']));
+        $this->assertSame(['Kabar pembelian' => 1], $titles(['peran' => ['x'], 'jenis' => 'x']));
     }
 
     public function test_halaman_notifikasi_membuka_peran_pembeli_kalau_belum_pernah_berjualan(): void

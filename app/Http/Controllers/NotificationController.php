@@ -16,7 +16,8 @@ class NotificationController extends Controller
 
         $role = in_array($request->query('peran'), ['penjual', 'pembeli'], true)
             ? $request->query('peran')
-            : ($user->notifications()->where('role', 'penjual')->exists() ? 'penjual' : 'pembeli');
+            // Buka sisi yang punya notifikasi terbaru, yang belum dibaca lebih dulu.
+            : ($user->notifications()->whereNotNull('role')->orderBy('is_read')->latestFirst()->value('role') ?? 'pembeli');
         $type = in_array($request->query('jenis'), ['negosiasi', 'transaksi', 'favorit'], true)
             ? $request->query('jenis')
             : 'semua';
@@ -33,7 +34,8 @@ class NotificationController extends Controller
             ->withCardRelations()
             ->latestFirst()
             ->paginate(20)
-            ->withQueryString();
+            ->withQueryString()
+            ->appends('peran', $role);
         $unreadCount = $user->notifications()->unread()->count();
 
         if ($request->ajax() && ! $request->hasHeader('X-Requested-Full-Page')) {
