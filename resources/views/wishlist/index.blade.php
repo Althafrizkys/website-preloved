@@ -14,7 +14,7 @@
             <h1 class="text-[26px] leading-tight font-extrabold tracking-[-0.02em] text-[#00382a] sm:text-[30px]">Permintaan Barang</h1>
             <p class="mt-2 text-[14px] leading-relaxed text-[#3f5249] sm:text-[15px]">Barang yang sedang dicari mahasiswa. Punya barangnya? Mulai chat dari kartu wishlist untuk menawarkan barangmu.</p>
         </div>
-        <a href="{{ auth()->check() ? route('wishlist.create') : route('login') }}" class="inline-flex h-12 shrink-0 items-center justify-center rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] px-7 text-[15px] font-bold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110 sm:h-[52px]">+ Minta Barang</a>
+        <a href="{{ auth()->check() ? route('wishlist.create') : route('login') }}" class="inline-flex h-12 shrink-0 items-center justify-center rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] px-7 text-[15px] font-bold text-white shadow-[0_8px_20px_rgba(0,82,63,0.28)] transition hover:brightness-110 sm:h-[52px]">+ Buat Wishlist</a>
     </section>
 
     <form method="GET" action="{{ route('wishlist.index') }}" role="search" class="mt-5 flex flex-wrap items-center gap-2.5">

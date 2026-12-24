@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Product;
 use App\Rules\PhotoResolution;
+use App\Support\Rupiah;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,11 +13,7 @@ class StoreProductRequest extends FormRequest
     public function validationData(): array
     {
         $data = $this->all();
-        $price = $data['price'] ?? null;
-
-        if (is_string($price)) {
-            $data['price'] = str_replace(['.', ' '], '', trim($price));
-        }
+        $data['price'] = Rupiah::parse($data['price'] ?? null);
 
         // Lama pemakaian diisi dari angka + satuan, lalu disimpan sebagai "6 bulan".
         if (array_key_exists('usage_period_amount', $data) || array_key_exists('usage_period_unit', $data)) {

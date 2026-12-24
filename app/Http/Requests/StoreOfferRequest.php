@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Negotiation;
 use App\Models\Product;
+use App\Support\Rupiah;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -11,13 +12,7 @@ class StoreOfferRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
-        $price = $this->input('offered_price');
-
-        if (is_string($price)) {
-            $this->merge([
-                'offered_price' => str_replace(['.', ' '], '', trim($price)),
-            ]);
-        }
+        $this->merge(['offered_price' => Rupiah::parse($this->input('offered_price'))]);
     }
 
     public function authorize(): bool

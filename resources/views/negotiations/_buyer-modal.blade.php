@@ -54,19 +54,20 @@
                 <input
                     id="offered_price"
                     name="offered_price"
-                    type="number"
+                    type="text"
                     inputmode="numeric"
-                    min="{{ $minimumOffer }}"
-                    max="{{ (int) $product->price }}"
-                    step="1"
-                    value="{{ old('offered_price') }}"
+                    autocomplete="off"
+                    data-rupiah
+                    data-rupiah-min="{{ $minimumOffer }}"
+                    data-rupiah-max="{{ (int) $product->price }}"
+                    value="{{ \App\Support\Rupiah::format(old('offered_price')) }}"
                     data-offer-price
                     data-product-price="{{ (int) $product->price }}"
                     data-minimum-offer="{{ $minimumOffer }}"
                     required
-                    placeholder="Contoh: 120000"
+                    placeholder="Contoh: 120.000"
                     aria-describedby="offer-help"
-                    class="min-w-0 flex-1 border-0 bg-transparent p-0 text-[22px] font-extrabold text-[#1f2933] outline-none placeholder:text-[16px] placeholder:font-medium placeholder:text-[#8a979e] focus:ring-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    class="min-w-0 flex-1 border-0 bg-transparent p-0 text-[22px] font-extrabold text-[#1f2933] outline-none placeholder:text-[16px] placeholder:font-medium placeholder:text-[#8a979e] focus:ring-0"
                     @error('offered_price') aria-invalid="true" @enderror
                 >
             </div>

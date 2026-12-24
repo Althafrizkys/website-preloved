@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\Rupiah;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -16,8 +17,8 @@ class HomeController extends Controller
         $categoryId = $request->query('kategori');
         $condition = $request->query('kondisi');
         $nego = $request->query('nego');
-        $minPrice = $request->query('harga_min');
-        $maxPrice = $request->query('harga_max');
+        $minPrice = Rupiah::parse($request->query('harga_min'));
+        $maxPrice = Rupiah::parse($request->query('harga_max'));
 
         $selectedCategory = is_string($categoryId) && ctype_digit($categoryId) ? $categoryId : '';
         $selectedCondition = in_array($condition, config('seklov.products.conditions'), true) ? $condition : '';

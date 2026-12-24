@@ -3,6 +3,8 @@ import './animations';
 import './swap';
 import './home-banner';
 import './forms';
+import './rupiah';
+import './textarea';
 import './product-upload';
 import './negotiation';
 import './notification';

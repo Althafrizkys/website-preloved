@@ -244,7 +244,7 @@
                     </label>
                     <label class="w-full text-[13px] font-bold text-[#1f2933] sm:w-44">
                         Harga yang ditawarkan (Rp)
-                        <input type="number" name="offered_price" min="1" max="9999999999" step="1" required value="{{ old('offered_price', (int) $wishlist?->budget) }}" class="mt-1 h-11 w-full rounded-full border-2 border-transparent bg-white px-4 text-[14px] text-[#1f2933] outline-none focus:border-[#00523f]">
+                        <input type="text" name="offered_price" inputmode="numeric" autocomplete="off" data-rupiah data-rupiah-min="1" data-rupiah-max="9999999999" required value="{{ \App\Support\Rupiah::format(old('offered_price', (int) $wishlist?->budget)) }}" class="mt-1 h-11 w-full rounded-full border-2 border-transparent bg-white px-4 text-[14px] text-[#1f2933] outline-none focus:border-[#00523f]">
                     </label>
                     <button type="submit" class="h-11 w-full cursor-pointer rounded-full bg-[#00523f] px-5 text-[14px] font-bold text-white hover:bg-[#006c52] sm:w-auto">Kirim penawaran</button>
                 </form>

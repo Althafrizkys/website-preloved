@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\WishlistRequest;
 use App\Rules\PhotoResolution;
 use App\Services\PhotoService;
+use App\Support\Rupiah;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,7 +52,7 @@ public function create(): View
 
     public function store(Request $request, PhotoService $photos): RedirectResponse
     {
-        $data = $request->validate($this->rules() + [
+        $data = $this->parseBudget($request)->validate($this->rules() + [
             'durasi' => ['required', 'in:7,14,30'],
         ]);
 
@@ -82,7 +83,7 @@ public function create(): View
     {
         $this->authorizeOwner($request, $wishlist);
 
-        $data = $request->validate($this->rules());
+        $data = $this->parseBudget($request)->validate($this->rules());
         unset($data['image']);
 
         if ($request->hasFile('image')) {
@@ -111,13 +112,18 @@ public function create(): View
             ->with('success', 'Permintaan barang dihapus.');
     }
 
+    private function parseBudget(Request $request): Request
+    {
+        return $request->merge(['budget' => Rupiah::parse($request->input('budget'))]);
+    }
+
     private function rules(): array
     {
         return [
             'item_name' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'integer', 'exists:categories,category_id'],
             'condition' => ['required', Rule::in(config('seklov.products.conditions'))],
-            'budget' => ['required', 'numeric', 'min:0', 'max:9999999999'],
+            'budget' => ['required', 'integer', 'min:0', 'max:9999999999'],
             'description' => ['nullable', 'string', 'max:500'],
             'image' => ['nullable', 'image', 'max:2048', new PhotoResolution],
         ];

@@ -6,7 +6,7 @@
     <div class="flex flex-wrap items-center gap-3">
         <p class="text-[13px] text-[#5b6770]">{{ $items->total() }} Barang Dicari</p>
         @if ($isOwner)
-            <a href="{{ route('wishlist.create') }}" class="inline-flex h-11 items-center rounded-full bg-[#00523f] px-5 text-[14px] font-bold text-white transition hover:bg-[#006c52]">+ Tambah Wishlist</a>
+            <a href="{{ route('wishlist.create') }}" class="inline-flex h-11 items-center rounded-full bg-[#00523f] px-5 text-[14px] font-bold text-white transition hover:bg-[#006c52]">+ Buat Wishlist</a>
         @endif
     </div>
 </div>

@@ -122,14 +122,14 @@
                                     <label for="harga_min" class="text-[13px] font-medium text-[#5b6770]">Harga minimum</label>
                                     <div class="mt-1 flex h-11 items-center overflow-hidden rounded-full border-2 border-transparent bg-[#e4eee9] transition focus-within:border-[#00523f] focus-within:bg-white">
                                         <span class="flex h-full items-center pl-3.5 pr-1 text-[14px] font-medium text-[#5b6770]">Rp</span>
-                                        <input id="harga_min" type="number" name="harga_min" min="0" inputmode="numeric" value="{{ $minPrice }}" placeholder="0" class="h-full w-full min-w-0 border-0 bg-transparent px-2.5 text-[14px] text-[#1f2933] outline-none placeholder:text-[#6b7a82] focus:ring-0">
+                                        <input id="harga_min" type="text" name="harga_min" inputmode="numeric" autocomplete="off" data-rupiah value="{{ \App\Support\Rupiah::format($minPrice) }}" placeholder="0" class="h-full w-full min-w-0 border-0 bg-transparent px-2.5 text-[14px] text-[#1f2933] outline-none placeholder:text-[#6b7a82] focus:ring-0">
                                     </div>
                                 </div>
                                 <div>
                                     <label for="harga_max" class="text-[13px] font-medium text-[#5b6770]">Harga maksimum</label>
                                     <div class="mt-1 flex h-11 items-center overflow-hidden rounded-full border-2 border-transparent bg-[#e4eee9] transition focus-within:border-[#00523f] focus-within:bg-white">
                                         <span class="flex h-full items-center pl-3.5 pr-1 text-[14px] font-medium text-[#5b6770]">Rp</span>
-                                        <input id="harga_max" type="number" name="harga_max" min="0" inputmode="numeric" value="{{ $maxPrice }}" placeholder="Bebas" class="h-full w-full min-w-0 border-0 bg-transparent px-2.5 text-[14px] text-[#1f2933] outline-none placeholder:text-[#6b7a82] focus:ring-0">
+                                        <input id="harga_max" type="text" name="harga_max" inputmode="numeric" autocomplete="off" data-rupiah value="{{ \App\Support\Rupiah::format($maxPrice) }}" placeholder="Bebas" class="h-full w-full min-w-0 border-0 bg-transparent px-2.5 text-[14px] text-[#1f2933] outline-none placeholder:text-[#6b7a82] focus:ring-0">
                                     </div>
                                 </div>
                             </div>
