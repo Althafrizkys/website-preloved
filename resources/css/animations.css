@@ -95,7 +95,7 @@
      * Banner Beranda. Garis di titik yang aktif sekaligus jadi penghitung waktu: begitu
      * penuh, home-banner.js pindah ke slide berikutnya. Karena itu tanpa animasi tidak ada geser otomatis.
      */
-    [data-banner-berjalan] [data-banner-dot][aria-current='true'] [data-banner-isi] {
+    [data-banner-siap] [data-banner-dot][aria-current='true'] [data-banner-isi] {
         animation: banner-isi 6s linear;
     }
 

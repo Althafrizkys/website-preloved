@@ -8,7 +8,6 @@ const setupBanner = (banner) => {
     const track = banner.querySelector('[data-banner-track]');
     const slides = [...banner.querySelectorAll('[data-banner-slide]')];
     const dots = [...banner.querySelectorAll('[data-banner-dot]')];
-    const toggle = banner.querySelector('[data-banner-toggle]');
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     let active = 0;
 
@@ -39,11 +38,6 @@ const setupBanner = (banner) => {
     dots.forEach((dot, index) => {
         dot.addEventListener('click', () => goTo(index));
         dot.addEventListener('animationend', () => goTo(active + 1));
-    });
-
-    toggle.addEventListener('click', () => {
-        const running = banner.toggleAttribute('data-banner-berjalan');
-        toggle.setAttribute('aria-label', running ? 'Hentikan geser otomatis' : 'Jalankan geser otomatis');
     });
 
     // Tarik dengan mouse. Sentuhan tidak ikut di sini karena sudah ditangani scroll bawaan.
@@ -128,7 +122,6 @@ const setupBanner = (banner) => {
     });
 
     banner.setAttribute('data-banner-siap', '');
-    banner.setAttribute('data-banner-berjalan', '');
 };
 
 document.querySelectorAll('[data-banner]').forEach(setupBanner);

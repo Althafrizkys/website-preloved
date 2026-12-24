@@ -45,7 +45,7 @@ class HomePageTest extends TestCase
         $this->assertSame(3, substr_count($html, 'data-banner-slide'));
         $this->assertSame(3, substr_count($html, 'data-banner-dot'));
 
-        foreach (['data-banner-prev', 'data-banner-next', 'data-banner-toggle', 'href="'.route('help.show', 'titik-cod').'"'] as $part) {
+        foreach (['data-banner-prev', 'data-banner-next', 'href="'.route('help.show', 'titik-cod').'"'] as $part) {
             $this->assertStringContainsString($part, $html);
         }
     }
