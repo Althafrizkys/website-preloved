@@ -36,24 +36,25 @@
                 <button type="button" data-mark-all-read class="inline-flex h-10 cursor-pointer items-center rounded-full bg-[#e4eee9] px-4 text-[14px] font-bold text-[#00523f] transition hover:bg-[#d6e6de]">Tandai semua dibaca</button>
             </div>
 
-            <div class="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div class="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between" data-swap-region="filter">
                 <div class="flex flex-wrap gap-2" role="group" aria-label="Filter notifikasi">
                     @foreach (['semua' => 'Semua', 'belum_dibaca' => 'Belum dibaca'] as $value => $label)
-                        <a href="{{ $filterUrl(['status' => $value]) }}" @if ($filters['status'] === $value) aria-current="true" @endif class="{{ $filters['status'] === $value ? $pillOn : $pillOff }}">{{ $label }}</a>
+                        <a data-swap-link href="{{ $filterUrl(['status' => $value]) }}" @if ($filters['status'] === $value) aria-current="true" @endif class="{{ $filters['status'] === $value ? $pillOn : $pillOff }}">{{ $label }}</a>
                     @endforeach
                     <span class="mx-1 hidden w-px self-stretch bg-[#cfe0d7] sm:block" aria-hidden="true"></span>
                     @foreach (['semua' => 'Semua jenis', 'negosiasi' => 'Tawaran', 'transaksi' => 'Transaksi', 'favorit' => 'Favorit'] as $value => $label)
-                        <a href="{{ $filterUrl(['jenis' => $value]) }}" @if ($filters['jenis'] === $value) aria-current="true" @endif class="{{ $filters['jenis'] === $value ? $pillOn : $pillOff }}">{{ $label }}</a>
+                        <a data-swap-link href="{{ $filterUrl(['jenis' => $value]) }}" @if ($filters['jenis'] === $value) aria-current="true" @endif class="{{ $filters['jenis'] === $value ? $pillOn : $pillOff }}">{{ $label }}</a>
                     @endforeach
                 </div>
 
                 <div class="flex w-fit shrink-0 gap-1 rounded-full bg-[#e4eee9] p-1 whitespace-nowrap" role="group" aria-label="Tampilkan notifikasi sebagai">
                     @foreach (['penjual' => 'Sebagai Penjual', 'pembeli' => 'Sebagai Pembeli'] as $value => $label)
-                        <a href="{{ $filterUrl(['peran' => $value]) }}" @if ($filters['peran'] === $value) aria-current="true" style="view-transition-name: tab-peran" @endif class="{{ $filters['peran'] === $value ? $segmentOn : $segment }}">{{ $label }}</a>
+                        <a data-swap-link href="{{ $filterUrl(['peran' => $value]) }}" @if ($filters['peran'] === $value) aria-current="true" style="view-transition-name: tab-peran" @endif class="{{ $filters['peran'] === $value ? $segmentOn : $segment }}">{{ $label }}</a>
                     @endforeach
                 </div>
             </div>
 
+            <div data-swap-region="isi" data-swap-content>
             <div data-notification-list class="mt-4 flex flex-col gap-3">
                 @forelse ($notifications as $notification)
                     @include('notifications._card', ['notification' => $notification])
@@ -67,6 +68,7 @@
             @if ($notifications->hasPages())
                 <div class="mt-6">{{ $notifications->links() }}</div>
             @endif
+            </div>
         </main>
 
         <x-site-footer />

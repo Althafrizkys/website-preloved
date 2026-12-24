@@ -1,3 +1,5 @@
+import { playAnimation } from './animations';
+
 const formatRupiah = (value) => 'Rp' + new Intl.NumberFormat('id-ID').format(value);
 
 const initCartPage = () => {
@@ -156,6 +158,7 @@ const initCartPage = () => {
                 item.dataset.quantity = String(data.quantity);
                 item.querySelector('[data-cart-qty]').textContent = String(data.quantity);
                 item.querySelector('[data-cart-line-total]').textContent = formatRupiah(Number(item.dataset.unitPrice) * data.quantity);
+                playAnimation(item.querySelector('[data-cart-qty]'), 'animasi-pantul');
                 item.querySelectorAll('[data-cart-qty-step]').forEach((stepButton) => {
                     const step = Number(stepButton.dataset.cartQtyStep);
                     stepButton.value = String(data.quantity + step);

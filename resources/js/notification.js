@@ -171,27 +171,26 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Handle mark as read saat klik chat link
-    document.querySelectorAll('[data-chat-link]').forEach((link) => {
-        link.addEventListener('click', async (e) => {
-            const notifId = link.dataset.notificationId;
-            const item = link.closest('[data-notification-item]');
-            if (!notifId || !item || item.dataset.read === 'true') {
-                return;
-            }
+    document.addEventListener('click', async (event) => {
+        const link = event.target instanceof Element ? event.target.closest('[data-chat-link]') : null;
+        const notifId = link?.dataset.notificationId;
+        const item = link?.closest('[data-notification-item]');
+        if (!notifId || !item || item.dataset.read === 'true') {
+            return;
+        }
 
-            try {
-                if (window.axios) {
-                    const response = await window.axios.patch(`/notifikasi/${notifId}/baca`);
-                    item.dataset.read = 'true';
-                    const dot = item.querySelector('[data-unread-dot]');
-                    if (dot) dot.remove();
+        try {
+            if (window.axios) {
+                const response = await window.axios.patch(`/notifikasi/${notifId}/baca`);
+                item.dataset.read = 'true';
+                const dot = item.querySelector('[data-unread-dot]');
+                if (dot) dot.remove();
 
-                    updateBadges(response.data?.unread_count);
-                }
-            } catch (err) {
-                console.error('Gagal menandai notifikasi dibaca', err);
+                updateBadges(response.data?.unread_count);
             }
-        });
+        } catch (err) {
+            console.error('Gagal menandai notifikasi dibaca', err);
+        }
     });
 
     // Handle Tandai Semua Dibaca

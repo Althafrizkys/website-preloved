@@ -18,7 +18,7 @@
     <x-profile-header :user="$user" :is-owner="$isOwner" :rating-avg="$ratingAvg" :rating-total="$counts['reviews']" :counts="$counts" />
     <x-profile-tabs :user="$user" :tab="$tab" :is-owner="$isOwner" :counts="$counts" />
 
-    <section class="mx-auto mt-6 max-w-[1184px] sm:mt-8">
+    <section class="mx-auto mt-6 max-w-[1184px] sm:mt-8" data-swap-region="isi" data-swap-content>
         @include('profile.tabs.'.$tab)
     </section>
 </x-layouts.app>
