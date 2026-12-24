@@ -38,11 +38,11 @@
             <legend class="sr-only">Tampilkan notifikasi sebagai</legend>
             <label class="cursor-pointer">
                 <input type="radio" name="modal_notification_role" value="penjual" @checked($openRole === 'penjual') data-notification-role-radio class="peer sr-only">
-                <span class="{{ $roleChip }}">Sebagai penjual</span>
+                <span class="{{ $roleChip }}">Sebagai penjual<span data-role-unread="penjual" class="ml-1.5 hidden h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#b7f0dc] px-1 text-[11px] font-extrabold text-[#00382a]"></span></span>
             </label>
             <label class="cursor-pointer">
                 <input type="radio" name="modal_notification_role" value="pembeli" @checked($openRole === 'pembeli') data-notification-role-radio class="peer sr-only">
-                <span class="{{ $roleChip }}">Sebagai pembeli</span>
+                <span class="{{ $roleChip }}">Sebagai pembeli<span data-role-unread="pembeli" class="ml-1.5 hidden h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#b7f0dc] px-1 text-[11px] font-extrabold text-[#00382a]"></span></span>
             </label>
         </fieldset>
 

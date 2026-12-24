@@ -15,9 +15,9 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class WishlistDealService
 {
-    public function createOffer(User $offerer, Conversation $conversation, int $offeredPrice): Negotiation
+    public function createOffer(User $offerer, Conversation $conversation, int $offeredPrice, ?string $message = null): Negotiation
     {
-        return DB::transaction(function () use ($offerer, $conversation, $offeredPrice): Negotiation {
+        return DB::transaction(function () use ($offerer, $conversation, $offeredPrice, $message): Negotiation {
             $lockedConversation = Conversation::query()
                 ->where('conversation_id', $conversation->conversation_id)
                 ->lockForUpdate()
@@ -78,6 +78,15 @@ class WishlistDealService
                 'quantity' => 1,
                 'status' => 'menunggu',
             ]);
+
+            // Pesan yang sudah diketik di kolom chat ikut terkirim bersama penawarannya.
+            if (filled($message)) {
+                $lockedConversation->messages()->create([
+                    'sender_id' => $offerer->user_id,
+                    'message_text' => $message,
+                ]);
+                $lockedConversation->touch();
+            }
 
             UserNotification::create([
                 'user_id' => $lockedConversation->buyer_id,
@@ -183,7 +192,7 @@ class WishlistDealService
                 'role' => 'penjual',
                 'notification_type' => 'negosiasi',
                 'title' => 'Penawaran wishlist '.$decision.' — '.$wishlist->item_name,
-                'message' => $wishlistOwner->name.' '.$decision.' penawaran untuk "'.($lockedOffer->offered_item_name ?? $product?->product_name ?? $wishlist->item_name).'" seharga Rp '.number_format((int) $lockedOffer->offered_price, 0, ',', '.').'.',
+                'message' => $wishlistOwner->name.($status === 'diterima' ? ' menerima' : ' menolak').' penawaranmu untuk "'.($lockedOffer->offered_item_name ?? $product?->product_name ?? $wishlist->item_name).'" seharga Rp '.number_format((int) $lockedOffer->offered_price, 0, ',', '.').'.',
                 'offered_price' => (int) $lockedOffer->offered_price,
                 'original_price' => (int) $wishlist->budget,
             ]);

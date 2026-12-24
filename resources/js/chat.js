@@ -126,6 +126,12 @@ if (thread && form) {
         }
     });
 
+    // Menekan "Kirim penawaran" juga mengirim pesan yang sudah diketik, supaya tidak hilang.
+    const offerForm = document.querySelector('[data-wishlist-offer-form]');
+    offerForm?.addEventListener('submit', () => {
+        offerForm.elements.message_text.value = input.value.trim();
+    });
+
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) return;
         delay = minDelay;

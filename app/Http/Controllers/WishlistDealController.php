@@ -20,6 +20,7 @@ class WishlistDealController extends Controller
             $request->user(),
             $conversation,
             (int) $request->validated('offered_price'),
+            $request->validated('message_text'),
         );
 
         return redirect()

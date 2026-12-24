@@ -209,6 +209,44 @@ class WishlistDealFlowTest extends TestCase
         $this->assertSame('diterima', $offer->fresh()->status);
     }
 
+    public function test_pesan_ikut_terkirim_bersama_penawaran_wishlist(): void
+    {
+        $owner = $this->createUser('Pemilik Wishlist');
+        $seller = $this->createUser('Calon Penjual');
+        $conversation = $this->startConversation($seller, $this->createWishlist($owner));
+        $chat = route('chat.show', $conversation);
+
+        // Penawaran gagal: pesannya tidak terkirim, tetapi tetap ada di kolom chat.
+        $this->actingAs($seller)->from($chat)
+            ->post(route('wishlist-deals.store', $conversation), ['offered_price' => '', 'message_text' => 'Kondisi masih mulus'])
+            ->assertSessionHasErrors('offered_price');
+        $this->get($chat)->assertSee('value="Kondisi masih mulus"', false);
+        $this->assertDatabaseCount('messages', 0);
+
+        $this->post(route('wishlist-deals.store', $conversation), ['offered_price' => 120000, 'message_text' => 'Kondisi masih mulus'])
+            ->assertRedirect($chat);
+        $this->assertDatabaseHas('messages', [
+            'conversation_id' => $conversation->conversation_id,
+            'sender_id' => $seller->user_id,
+            'message_text' => 'Kondisi masih mulus',
+        ]);
+        $this->actingAs($owner)->getJson(route('chat.unread'))->assertExactJson(['unread_count' => 1, 'notification_count' => 1]);
+        $this->get($chat)->assertSee('Kondisi masih mulus')->assertSee('Rp120.000');
+    }
+
+    public function test_penawaran_wishlist_tanpa_pesan_tidak_membuat_pesan_kosong(): void
+    {
+        $seller = $this->createUser('Calon Penjual');
+        $conversation = $this->startConversation($seller, $this->createWishlist($this->createUser('Pemilik Wishlist')));
+
+        $this->actingAs($seller)
+            ->post(route('wishlist-deals.store', $conversation), ['offered_price' => 120000, 'message_text' => ''])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('negotiations', 1);
+        $this->assertDatabaseCount('messages', 0);
+    }
+
     private function startConversation(User $seller, WishlistRequest $wishlist): Conversation
     {
         $this->actingAs($seller)
