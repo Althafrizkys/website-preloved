@@ -101,7 +101,7 @@
         <label for="price" class="text-[14px] font-bold text-[#1f2933]">Harga barang</label>
         <div class="mt-2 flex h-12 items-center rounded-full border-2 bg-[#e4eee9] px-5 transition focus-within:bg-white {{ $errors->has('price') ? 'border-[#dc2626]' : 'border-transparent focus-within:border-[#00523f]' }}">
             <span class="mr-2 text-[14px] font-bold text-[#5b6770]">Rp</span>
-            <input id="price" name="price" type="text" inputmode="numeric" value="{{ old('price', $product ? number_format((float) $product->price, 0, '', '.') : '') }}" placeholder="Contoh: 150.000" class="min-w-0 flex-1 border-0 bg-transparent text-[15px] outline-none focus:ring-0" @if ($errors->has('price')) aria-invalid="true" @endif>
+            <input id="price" name="price" type="text" inputmode="numeric" autocomplete="off" data-rupiah value="{{ \App\Support\Rupiah::format(old('price', $product ? (int) $product->price : '')) }}" placeholder="Contoh: 150.000" class="min-w-0 flex-1 border-0 bg-transparent text-[15px] outline-none focus:ring-0" @if ($errors->has('price')) aria-invalid="true" @endif>
         </div>
         <p class="mt-1 text-[12px] text-[#5b6770]">Masukkan harga dalam Rupiah. Batas Rp {{ number_format(config('seklov.products.price_min'), 0, ',', '.') }}–Rp {{ number_format(config('seklov.products.price_max'), 0, ',', '.') }}.</p>
         @error('price')

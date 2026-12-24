@@ -37,7 +37,7 @@ Jual beli barang bekas antar mahasiswa **UNSIKA** dan **UBP** dengan sistem **CO
 - Nego harga (tawaran dan tawaran balik)
 - Transaksi COD di titik temu kampus
 - Rating dan ulasan
-- Wishlist: minta barang yang dicari
+- Wishlist: buat wishlist untuk barang yang dicari
 - Notifikasi nego dan transaksi
 
     </td>

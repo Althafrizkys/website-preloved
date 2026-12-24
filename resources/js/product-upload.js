@@ -1,7 +1,8 @@
 import { slideIn } from './animations';
+import { rupiahDigits } from './rupiah';
 
 function formatRupiah(value) {
-    const amount = Number(String(value).replace(/\D/g, ''));
+    const amount = Number(rupiahDigits(value));
 
     return `Rp ${new Intl.NumberFormat('id-ID').format(Number.isFinite(amount) ? amount : 0)}`;
 }

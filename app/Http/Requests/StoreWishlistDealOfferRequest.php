@@ -3,10 +3,16 @@
 namespace App\Http\Requests;
 
 use App\Models\Conversation;
+use App\Support\Rupiah;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreWishlistDealOfferRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['offered_price' => Rupiah::parse($this->input('offered_price'))]);
+    }
+
     public function authorize(): bool
     {
         $conversation = $this->route('conversation');

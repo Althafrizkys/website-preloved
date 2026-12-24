@@ -46,7 +46,7 @@
         <label for="budget" class="{{ $label }}">Budget maksimal</label>
         <div class="flex h-12 items-center overflow-hidden rounded-full border-2 border-transparent bg-[#e4eee9] transition focus-within:border-[#00523f] focus-within:bg-white">
             <span class="flex h-full items-center pr-1 pl-5 text-[14px] font-bold text-[#5b6770]">Rp</span>
-            <input id="budget" type="number" name="budget" min="0" inputmode="numeric" value="{{ old('budget', $w ? (int) $w->budget : '') }}" placeholder="0" class="h-full w-full min-w-0 border-0 bg-transparent px-2 text-[15px] outline-none focus:ring-0">
+            <input id="budget" type="text" name="budget" inputmode="numeric" autocomplete="off" data-rupiah data-rupiah-max="9999999999" value="{{ \App\Support\Rupiah::format(old('budget', $w ? (int) $w->budget : '')) }}" placeholder="0" class="h-full w-full min-w-0 border-0 bg-transparent px-2 text-[15px] outline-none focus:ring-0">
         </div>
         @error('budget') <p class="{{ $error }}">{{ $message }}</p> @enderror
     </div>
