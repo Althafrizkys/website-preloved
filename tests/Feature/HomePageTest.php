@@ -22,8 +22,8 @@ class HomePageTest extends TestCase
             ->assertSee('Seklov')
             ->assertSee('Login')
             ->assertSee('Register')
-            ->assertSee('Seklov, marketplace preloved untuk mahasiswa UNSIKA dan UBP Karawang.')
-            ->assertSee('Jual beli barang bekas dengan COD di titik temu kampus.')
+            ->assertSee('Marketplace preloved mahasiswa UNSIKA dan UBP Karawang</h1>', false)
+            ->assertSee('Jual beli barang bekas, nego langsung, lalu COD di titik temu kampus.')
             ->assertSee('alt="Dua mahasiswa berbagi buku"', false)
             ->assertSee('Barang yang kamu cari belum ada?')
             ->assertSee(asset('images/karakter-mahasiswa.png'))
@@ -34,6 +34,20 @@ class HomePageTest extends TestCase
             ->assertDontSee('Daftar Transaksi')
             ->assertDontSee('Pusat Notifikasi')
             ->assertSee('href="'.route('register').'"', false);
+    }
+
+    public function test_banner_beranda_berisi_tiga_slide_dengan_tombol_manual(): void
+    {
+        $this->withoutVite();
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertSame(3, substr_count($html, 'data-banner-slide'));
+        $this->assertSame(3, substr_count($html, 'data-banner-dot'));
+
+        foreach (['data-banner-prev', 'data-banner-next', 'data-banner-toggle', 'href="'.route('help.show', 'titik-cod').'"'] as $part) {
+            $this->assertStringContainsString($part, $html);
+        }
     }
 
     public function test_ajakan_wishlist_tampil_setelah_section_barang_terbaru(): void
