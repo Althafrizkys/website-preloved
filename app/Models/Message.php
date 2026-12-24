@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -26,6 +27,18 @@ class Message extends Model
     protected function casts(): array
     {
         return ['sent_at' => 'datetime', 'read_at' => 'datetime'];
+    }
+
+    /** Pesan dari lawan bicara yang belum dibaca pengguna ini, di semua percakapannya. */
+    public function scopeUnreadFor(Builder $query, User $user): Builder
+    {
+        return $query
+            ->whereNull('read_at')
+            ->where('sender_id', '!=', $user->user_id)
+            ->whereHas('conversation', fn (Builder $conversation) => $conversation
+                ->where(fn (Builder $mine) => $mine
+                    ->where('buyer_id', $user->user_id)
+                    ->orWhere('seller_id', $user->user_id)));
     }
 
     public function conversation(): BelongsTo
