@@ -1,0 +1,116 @@
+/*
+ * Dropdown <select> dengan tampilan yang sama seperti menu filter di Beranda.
+ * Tetap <select> asli, jadi form, keyboard, dan pembaca layar bekerja seperti biasa.
+ * Browser yang belum mendukung base-select memakai daftar bawaannya sendiri.
+ */
+
+@supports (appearance: base-select) {
+    select,
+    ::picker(select) {
+        appearance: base-select;
+    }
+
+    select {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    select::picker-icon {
+        flex-shrink: 0;
+        width: 1rem;
+        height: 1rem;
+        content: '';
+        background: #00523f;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+            center / contain no-repeat;
+    }
+
+    select.block {
+        display: flex;
+    }
+
+    /* Dropdown yang sudah punya panah sendiri di sebelahnya. */
+    select.appearance-none::picker-icon {
+        display: none;
+    }
+
+    select:disabled::picker-icon {
+        opacity: 0.4;
+    }
+
+    select:open::picker-icon {
+        rotate: 180deg;
+    }
+
+    ::picker(select) {
+        box-sizing: border-box;
+        min-width: max(anchor-size(self-inline), 9rem);
+        max-width: calc(100vw - 2rem);
+        max-height: 19rem;
+        margin-block: 0.5rem;
+        padding: 0.5rem;
+        overflow-y: auto;
+        border: 1px solid #e1ece6;
+        border-radius: 20px;
+        background: #f3f8f5;
+        box-shadow: 0 16px 36px rgb(0 30 22 / 0.18);
+        scrollbar-width: thin;
+        scrollbar-color: #b9d3c7 transparent;
+    }
+
+    /* Pilihan yang disembunyikan (titik temu kampus lain) tidak boleh ikut tampil. */
+    option:not([hidden]) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 14px;
+        color: #1f2933;
+        font-size: 14px;
+        font-weight: 400;
+        white-space: normal;
+        cursor: pointer;
+    }
+
+    option:is(:hover, :focus-visible) {
+        background: #e4eee9;
+    }
+
+    option:focus-visible {
+        outline: 2px solid #00523f;
+        outline-offset: -2px;
+    }
+
+    option:checked {
+        background: #dcefe6;
+        color: #00523f;
+        font-weight: 600;
+    }
+
+    option::checkmark {
+        order: 1;
+        flex-shrink: 0;
+        width: 1rem;
+        height: 1rem;
+        content: '';
+        background: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E")
+            center / contain no-repeat;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        select::picker-icon {
+            transition: rotate 0.18s ease-out;
+        }
+
+        select:open::picker(select) {
+            animation: menu-muncul 0.18s ease-out;
+        }
+    }
+}

@@ -184,7 +184,7 @@
             <div class="mt-2 flex h-12 items-center rounded-full border-2 bg-[#e4eee9] transition focus-within:bg-white {{ $usageError ? 'border-[#dc2626]' : 'border-transparent focus-within:border-[#00523f]' }}">
                 <input id="usage_period_amount" name="usage_period_amount" type="number" inputmode="numeric" min="1" max="99" step="1" value="{{ $usageAmount }}" placeholder="Contoh: 6" class="h-full min-w-0 flex-1 rounded-l-full border-0 bg-transparent pl-5 text-[15px] outline-none focus:ring-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" @if ($usageError) aria-invalid="true" @endif>
                 <label for="usage_period_unit" class="sr-only">Satuan lama pemakaian</label>
-                <select id="usage_period_unit" name="usage_period_unit" class="h-9 shrink-0 cursor-pointer rounded-full border-0 bg-white py-0 pr-8 pl-3.5 text-[14px] font-bold text-[#00523f] shadow-[0_0_0_1px_#cfe0d7] outline-none focus:ring-2 focus:ring-[#00523f]/30 mr-1.5">
+                <select id="usage_period_unit" name="usage_period_unit" class="h-9 shrink-0 cursor-pointer rounded-full border-0 bg-white py-0 pr-8 pl-3.5 supports-[appearance:base-select]:pr-3 text-[14px] font-bold text-[#00523f] shadow-[0_0_0_1px_#cfe0d7] outline-none focus:ring-2 focus:ring-[#00523f]/30 mr-1.5">
                     @foreach (config('seklov.products.usage_units') as $unit)
                         <option value="{{ $unit }}" @selected($usageUnit === $unit)>{{ ucfirst($unit) }}</option>
                     @endforeach
