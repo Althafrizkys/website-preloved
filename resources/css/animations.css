@@ -90,6 +90,49 @@
     .animasi-geser {
         animation: geser 0.2s ease-out;
     }
+
+    /*
+     * Banner Beranda. Garis di titik yang aktif sekaligus jadi penghitung waktu: begitu
+     * penuh, home-banner.js pindah ke slide berikutnya. Karena itu tanpa animasi tidak ada geser otomatis.
+     */
+    [data-banner-berjalan] [data-banner-dot][aria-current='true'] [data-banner-isi] {
+        animation: banner-isi 6s linear;
+    }
+
+    [data-banner]:is(:active, :has(:focus-visible)) [data-banner-isi] {
+        animation-play-state: paused !important;
+    }
+
+    @media (hover: hover) {
+        [data-banner]:hover [data-banner-isi] {
+            animation-play-state: paused !important;
+        }
+    }
+
+    /* Gambar menyusul sedikit di belakang teks saat slide masuk. */
+    [data-banner-gambar] {
+        transition: translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    [data-banner-siap] [data-banner-slide]:not([data-aktif]) [data-banner-gambar] {
+        translate: 5rem 0;
+    }
+
+    [data-aktif] [data-banner-pin] {
+        animation: banner-pin 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+}
+
+@keyframes banner-isi {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes banner-pin {
+    from {
+        transform: translateY(-3.75rem);
+    }
 }
 
 @keyframes menu-muncul {
