@@ -21,7 +21,7 @@
                 </div>
             </div>
             <img data-banner-gambar src="{{ asset('images/karakter-mahasiswa.png') }}" alt="Dua mahasiswa berbagi buku" width="544" height="459" draggable="false" fetchpriority="high"
-                class="absolute right-1.5 bottom-0 h-auto w-[142px] max-[379px]:w-[118px] sm:right-8 sm:w-[230px] lg:right-[96px] lg:w-[272px]">
+                class="absolute right-1.5 bottom-0 h-auto w-[126px] max-[379px]:w-[108px] sm:right-8 sm:w-[230px] lg:right-[96px] lg:w-[272px]">
         </div>
 
         <div data-banner-slide class="{{ $slide }}" role="group" aria-roledescription="slide" aria-label="2 dari 3">
@@ -77,7 +77,7 @@
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
     </button>
 
-    <div class="absolute bottom-0 left-[15px] z-20 flex items-center sm:left-[35px] lg:left-[87px]">
+    <div class="absolute bottom-0 left-1/2 z-20 flex -translate-x-1/2 items-center">
         @foreach (['Marketplace preloved', 'Wishlist', 'Titik COD'] as $label)
             <button type="button" data-banner-dot aria-label="Slide {{ $loop->iteration }}: {{ $label }}" aria-current="{{ $loop->first ? 'true' : 'false' }}" class="group flex h-11 cursor-pointer items-center px-[5px] focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-[#f5c842]">
                 <span class="block h-2.5 w-2.5 overflow-hidden rounded-full bg-white/38 transition-[width] duration-300 group-aria-[current=true]:w-11">
@@ -85,9 +85,5 @@
                 </span>
             </button>
         @endforeach
-        <button type="button" data-banner-toggle aria-label="Hentikan geser otomatis" class="grid size-11 cursor-pointer place-items-center text-[#dcefe6] focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-[#f5c842] motion-reduce:hidden">
-            <svg class="hidden size-[18px] in-data-banner-berjalan:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
-            <svg class="size-[18px] in-data-banner-berjalan:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>
-        </button>
     </div>
 </section>
