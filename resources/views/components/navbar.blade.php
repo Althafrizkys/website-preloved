@@ -184,7 +184,7 @@
 {{-- Drawer menu mobile (dibuka-tutup oleh resources/js/mobile-navigation.js) --}}
 <div data-mobile-navigation class="pointer-events-none fixed inset-0 z-[60] font-jakarta lg:hidden" aria-hidden="true">
     <button type="button" data-mobile-navigation-overlay tabindex="-1" aria-label="Tutup menu navigasi" class="absolute inset-0 h-full w-full bg-[#001e16]/55 opacity-0 transition-opacity duration-300 ease-out"></button>
-    <aside id="mobile-navigation" data-mobile-navigation-drawer role="dialog" aria-modal="true" aria-label="Menu navigasi Seklov" class="absolute inset-y-0 left-0 flex w-[min(21rem,85vw)] -translate-x-full flex-col overflow-y-auto rounded-r-[28px] bg-[#f3f8f5] text-[#1f2933] shadow-[0_16px_40px_rgba(0,30,22,0.35)] transition-transform duration-300 ease-out">
+    <aside id="mobile-navigation" data-mobile-navigation-drawer role="dialog" aria-modal="true" aria-label="Menu navigasi Seklov" class="absolute inset-y-0 left-0 flex w-[min(21rem,85vw)] -translate-x-full flex-col overflow-y-auto rounded-r-[28px] bg-[#f3f8f5] text-[#1f2933] shadow-[0_16px_40px_rgba(0,30,22,0.35)] in-aria-hidden:shadow-none transition-[translate,box-shadow] duration-300 ease-out">
         <div class="flex items-center justify-between bg-[#00523f] py-3.5 pl-[18px] pr-3.5 text-white">
             <a href="{{ route('home') }}" data-mobile-navigation-close class="flex items-center gap-2" aria-label="Seklov, beranda">
                 <img src="{{ asset('images/logo-seklov.png') }}" alt="" class="size-[34px] rounded-[10px] ring-1 ring-white/30">
