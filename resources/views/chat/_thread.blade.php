@@ -234,8 +234,10 @@
             @elseif ($active->negotiations->contains('status', 'diterima'))
                 <p class="text-[13px] text-[#5b6770]">Kesepakatan sudah dibuat untuk wishlist ini.</p>
             @else
-                <form method="POST" action="{{ route('wishlist-deals.store', $active) }}" class="flex flex-wrap items-end gap-2">
+                <form data-wishlist-offer-form method="POST" action="{{ route('wishlist-deals.store', $active) }}" class="flex flex-wrap items-end gap-2">
                     @csrf
+                    {{-- Diisi chat.js dengan pesan yang sudah diketik di kolom chat. --}}
+                    <input type="hidden" name="message_text">
                     <label class="min-w-0 flex-1 text-[13px] font-bold text-[#1f2933] sm:min-w-[180px]">
                         Nama barang yang ditawarkan
                         <input type="text" value="{{ $wishlist?->item_name }}" readonly class="mt-1 h-11 w-full rounded-full border-0 bg-[#e4eee9] px-4 text-[14px] text-[#1f2933]">
@@ -268,7 +270,7 @@
             <div class="flex items-center gap-2">
                 <label class="min-w-0 flex-1">
                     <span class="sr-only">Tulis pesan</span>
-                    <input type="text" name="message_text" maxlength="1000" autocomplete="off" required placeholder="Tulis pesan..." class="h-12 w-full rounded-full border-2 border-transparent bg-[#e4eee9] px-5 text-[15px] text-[#1f2933] outline-none placeholder:text-[#6b7a82] focus:border-[#00523f] focus:bg-white">
+                    <input type="text" name="message_text" value="{{ old('message_text') }}" maxlength="1000" autocomplete="off" required placeholder="Tulis pesan..." class="h-12 w-full rounded-full border-2 border-transparent bg-[#e4eee9] px-5 text-[15px] text-[#1f2933] outline-none placeholder:text-[#6b7a82] focus:border-[#00523f] focus:bg-white">
                 </label>
                 <button type="submit" aria-label="Kirim pesan" class="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] text-white transition hover:brightness-110 disabled:opacity-60">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>

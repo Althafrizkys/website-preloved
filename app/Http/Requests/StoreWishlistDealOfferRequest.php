@@ -21,6 +21,7 @@ class StoreWishlistDealOfferRequest extends FormRequest
     {
         return [
             'offered_price' => ['required', 'integer', 'min:1', 'max:9999999999'],
+            'message_text' => ['nullable', 'string', 'max:1000'],
         ];
     }
 

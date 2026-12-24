@@ -87,6 +87,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const emptyInitial = context.querySelector('[data-notification-empty-initial]');
             let visibleCount = 0;
 
+            // Angka di tombol peran, supaya notifikasi di sisi yang tidak sedang dibuka tetap ketahuan.
+            context.querySelectorAll('[data-role-unread]').forEach((badge) => {
+                const unread = context.querySelectorAll(`[data-notification-item][data-role="${badge.dataset.roleUnread}"][data-read="false"]`).length;
+                badge.textContent = unread > 9 ? '9+' : String(unread);
+                badge.classList.toggle('hidden', unread === 0);
+                badge.classList.toggle('flex', unread > 0);
+            });
+
             context.querySelectorAll('[data-notification-item]').forEach((item) => {
                 const itemRole = item.dataset.role || 'penjual';
                 const isRead = item.dataset.read === 'true';
