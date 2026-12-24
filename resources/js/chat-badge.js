@@ -28,6 +28,8 @@ if (badges.length) {
         try {
             const { data } = await window.axios.get(url, { params: { terbuka: openConversation } });
             show(data.unread_count);
+            // Lonceng ikut diperbarui dari pengecekan yang sama (lihat notification.js).
+            window.dispatchEvent(new CustomEvent('seklov:notifikasi', { detail: data.notification_count }));
         } catch (error) {
             // Sesi login sudah habis: berhenti. Gangguan lain dicoba lagi pada siklus berikutnya.
             if (error.response?.status === 401) return;

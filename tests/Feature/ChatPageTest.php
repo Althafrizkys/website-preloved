@@ -234,7 +234,7 @@ class ChatPageTest extends TestCase
         $message = $conversation->messages()->create(['sender_id' => $seller->user_id, 'message_text' => 'Halo']);
 
         $this->getJson('/chat/belum-dibaca')->assertUnauthorized();
-        $this->actingAs($buyer)->getJson('/chat/belum-dibaca')->assertOk()->assertExactJson(['unread_count' => 1]);
+        $this->actingAs($buyer)->getJson('/chat/belum-dibaca')->assertOk()->assertExactJson(['unread_count' => 1, 'notification_count' => 0]);
         $this->assertNull($message->fresh()->read_at);
     }
 
@@ -247,7 +247,7 @@ class ChatPageTest extends TestCase
 
         $this->actingAs($buyer)
             ->getJson('/chat/belum-dibaca?terbuka='.$conversation->conversation_id)
-            ->assertExactJson(['unread_count' => 1]);
+            ->assertExactJson(['unread_count' => 1, 'notification_count' => 0]);
     }
 
     /**

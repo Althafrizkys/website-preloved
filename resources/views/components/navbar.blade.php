@@ -73,7 +73,7 @@
                 <svg class="size-[22px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
                 </svg>
-                <span data-notification-badge class="{{ ($unreadNotificationCount ?? 0) > 0 ? '' : 'hidden ' }}{{ $countBadge }}">
+                <span data-notification-badge data-count="{{ $unreadNotificationCount ?? 0 }}" class="{{ ($unreadNotificationCount ?? 0) > 0 ? '' : 'hidden ' }}{{ $countBadge }}">
                     {{ ($unreadNotificationCount ?? 0) > 9 ? '9+' : ($unreadNotificationCount ?? 0) }}
                 </span>
             </button>
@@ -160,6 +160,10 @@
                 <svg class="size-[22px]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-linecap="round" stroke-width="2"/>
                 </svg>
+                @auth
+                    {{-- Di HP lonceng ada di dalam menu, jadi angkanya juga tampil di tombol menu. --}}
+                    <span data-notification-badge class="{{ $unreadNotificationCount > 0 ? '' : 'hidden ' }}{{ $countBadge }}">{{ $unreadNotificationCount > 9 ? '9+' : $unreadNotificationCount }}</span>
+                @endauth
             </button>
         </div>
     </div>
@@ -236,7 +240,7 @@
                     <button type="button" data-notification-trigger data-mobile-navigation-close aria-label="Buka notifikasi" class="{{ $drawerItem }} w-full cursor-pointer text-left">
                         <span class="{{ $drawerIcon }}"><svg class="size-[19px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></svg></span>
                         <span class="flex-1">Notifikasi</span>
-                        <span data-notification-badge class="{{ ($unreadNotificationCount ?? 0) > 0 ? '' : 'hidden ' }}flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#00523f] px-1.5 text-[11px] font-extrabold text-white">
+                        <span data-notification-badge data-count="{{ $unreadNotificationCount ?? 0 }}" class="{{ ($unreadNotificationCount ?? 0) > 0 ? '' : 'hidden ' }}flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#00523f] px-1.5 text-[11px] font-extrabold text-white">
                             {{ ($unreadNotificationCount ?? 0) > 9 ? '9+' : ($unreadNotificationCount ?? 0) }}
                         </span>
                     </button>

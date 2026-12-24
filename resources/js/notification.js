@@ -1,4 +1,4 @@
-import { slideIn } from './animations';
+import { playAnimation, slideIn } from './animations';
 
 document.addEventListener('DOMContentLoaded', () => {
     const dialogs = document.querySelectorAll('[data-notification-dialog]');
@@ -71,22 +71,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Filter popup notifikasi. Halaman /notifikasi difilter di server.
     const contexts = [...dialogs];
+    const refreshers = [];
 
     contexts.forEach((context) => {
         let currentTab = 'semua';
-        let currentRole = 'penjual';
 
         const tabButtons = context.querySelectorAll('[data-notification-tab]');
         const roleRadios = context.querySelectorAll('[data-notification-role-radio]');
-        const items = context.querySelectorAll('[data-notification-item]');
         const list = context.querySelector('[data-notification-list]');
-        const emptyState = context.querySelector('[data-notification-empty]');
-        const emptyInitial = context.querySelector('[data-notification-empty-initial]');
+        // Pilihan awal ditentukan server (notifications/_modal.blade.php).
+        let currentRole = [...roleRadios].find((radio) => radio.checked)?.value ?? 'penjual';
 
         const applyFilter = () => {
+            const emptyState = context.querySelector('[data-notification-empty]');
+            const emptyInitial = context.querySelector('[data-notification-empty-initial]');
             let visibleCount = 0;
 
-            items.forEach((item) => {
+            context.querySelectorAll('[data-notification-item]').forEach((item) => {
                 const itemRole = item.dataset.role || 'penjual';
                 const isRead = item.dataset.read === 'true';
 
@@ -168,6 +169,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Jalankan filter awal
         applyFilter();
+
+        // Isi popup diganti saat ada notifikasi baru. Popup yang sedang dibuka tetap di sisi yang dipilih.
+        refreshers.push((page) => {
+            const freshList = page.querySelector('[data-notification-dialog] [data-notification-list]');
+            const freshRole = page.querySelector('[data-notification-dialog] [data-notification-role-radio]:checked')?.value;
+            if (!freshList) return;
+
+            list.replaceChildren(...freshList.childNodes);
+            if (!context.open && freshRole) {
+                currentRole = freshRole;
+                roleRadios.forEach((radio) => { radio.checked = radio.value === freshRole; });
+            }
+            applyFilter();
+        });
     });
 
     // Handle mark as read saat klik chat link
@@ -219,7 +234,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    let knownCount = Number(document.querySelector('[data-notification-badge]')?.dataset.count ?? 0);
+
+    // Angka dari pengecekan berkala di chat-badge.js.
+    window.addEventListener('seklov:notifikasi', async (event) => {
+        const count = Number(event.detail);
+        const increased = count > knownCount;
+        updateBadges(count);
+        if (!increased) return;
+
+        document.querySelectorAll('[data-notification-badge]').forEach((badge) => playAnimation(badge, 'animasi-pantul'));
+        try {
+            const { data } = await window.axios.get('/notifikasi', { headers: { Accept: 'text/html', 'X-Requested-Full-Page': '1' } });
+            const page = new DOMParser().parseFromString(data, 'text/html');
+            refreshers.forEach((refresh) => refresh(page));
+        } catch (error) {
+            console.error('Gagal memuat notifikasi baru', error);
+        }
+    });
+
     function updateBadges(unreadCount) {
+        knownCount = Number(unreadCount ?? 0);
         document.querySelectorAll('[data-notification-badge]').forEach((badge) => {
             const count = Number(unreadCount ?? 0);
             if (count > 0) {

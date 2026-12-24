@@ -6,7 +6,7 @@ if (thread && form) {
     const myId = Number(thread.dataset.me);
     let lastId = Number(thread.dataset.lastId || 0);
     let offerState = thread.dataset.offerState || '';
-    const watchOffers = thread.dataset.watchOffers === 'true';
+    const isWishlist = thread.dataset.wishlist === 'true';
     const input = form.querySelector('input[name="message_text"]');
     const button = form.querySelector('button[type="submit"]');
     let polling = false;
@@ -48,6 +48,20 @@ if (thread && form) {
         lastId = Math.max(lastId, Number(message.message_id));
     };
 
+    // Tawaran baru atau jawaban nego: ambil ulang isi chat tanpa menghapus pesan yang sedang diketik.
+    const refreshThread = async () => {
+        const { data } = await window.axios.get(window.location.href, { headers: { Accept: 'text/html' } });
+        const fresh = new DOMParser().parseFromString(data, 'text/html').querySelector('[data-chat-thread]');
+        if (!fresh) {
+            window.location.reload();
+            return;
+        }
+        thread.replaceChildren(...fresh.childNodes);
+        lastId = Number(fresh.dataset.lastId || 0);
+        offerState = fresh.dataset.offerState || '';
+        scrollToBottom();
+    };
+
     // Cek pesan baru tiap 3 detik, lalu makin jarang sampai 15 detik selama percakapan sepi.
     const minDelay = 3000;
     const maxDelay = 15000;
@@ -66,11 +80,15 @@ if (thread && form) {
         polling = true;
         try {
             const { data } = await window.axios.get(messagesUrl, { params: { after: lastId } });
-            if (watchOffers && data.latest_offer_state !== offerState) {
-                window.location.reload();
-                return;
-            }
-            if (data.messages.length) {
+            if (data.latest_offer_state !== offerState) {
+                // Chat wishlist juga punya formulir dan kartu di luar daftar pesan yang ikut berubah.
+                if (isWishlist) {
+                    window.location.reload();
+                    return;
+                }
+                await refreshThread();
+                delay = minDelay;
+            } else if (data.messages.length) {
                 data.messages.forEach(appendMessage);
                 scrollToBottom();
                 delay = minDelay;

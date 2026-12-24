@@ -80,7 +80,7 @@ class ChatController extends Controller
         return redirect()->route('chat.show', Conversation::findOrStartDirect($request->user(), $user));
     }
 
-    /** Angka di ikon chat. Percakapan yang sedang terbuka di layar tidak ikut dihitung. */
+    /** Angka di ikon chat dan lonceng. Percakapan yang sedang terbuka di layar tidak ikut dihitung. */
     public function unreadCount(Request $request): JsonResponse
     {
         return response()->json([
@@ -88,6 +88,7 @@ class ChatController extends Controller
                 ->unreadFor($request->user())
                 ->where('conversation_id', '!=', (int) $request->text('terbuka'))
                 ->count(),
+            'notification_count' => $request->user()->notifications()->unread()->count(),
         ]);
     }
 
@@ -114,7 +115,7 @@ class ChatController extends Controller
 
         return response()->json([
             'messages' => $messages,
-            'latest_offer_state' => $conversation->wishlist_request_id !== null && $latestOffer
+            'latest_offer_state' => $latestOffer
                 ? $latestOffer->negotiation_id.':'.$latestOffer->status
                 : '',
         ]);
@@ -219,9 +220,16 @@ class ChatController extends Controller
                 || $offer->status === 'menunggu'
                 || $offer->created_at >= $oldestShown);
 
+            // Jawaban penjual tampil sebagai pesan otomatis pada waktu tawaran itu dijawab.
+            $responses = $active->wishlist_request_id !== null ? collect() : $active->negotiations
+                ->filter(fn ($offer) => $offer->responded_at !== null
+                    && in_array($offer->status, ['diterima', 'ditolak'], true)
+                    && ($oldestShown === null || $offer->responded_at >= $oldestShown));
+
             $timeline = $active->messages
                 ->map(fn ($message) => ['type' => 'message', 'at' => $message->sent_at, 'item' => $message])
                 ->concat($offers->map(fn ($offer) => ['type' => 'offer', 'at' => $offer->created_at, 'item' => $offer]))
+                ->concat($responses->map(fn ($offer) => ['type' => 'offer_response', 'at' => $offer->responded_at, 'item' => $offer]))
                 ->sortBy(fn ($entry) => $entry['at']?->getTimestamp() ?? 0)
                 ->values();
         }

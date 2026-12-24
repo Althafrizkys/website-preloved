@@ -92,7 +92,7 @@ class NegotiationFlowTest extends TestCase
 
         $this->actingAs($seller)
             ->post(route('negotiations.reject', $firstOffer))
-            ->assertRedirect(route('products.edit', $product));
+            ->assertRedirect(route('chat.show', $firstOffer->conversation_id));
 
         $this->assertNotNull($firstOffer->fresh()->responded_at);
         $this->assertSame('ditolak', $firstOffer->fresh()->status);
@@ -121,7 +121,7 @@ class NegotiationFlowTest extends TestCase
 
         $this->actingAs($seller)
             ->post(route('negotiations.accept', $offer))
-            ->assertRedirect(route('products.edit', $product))
+            ->assertRedirect(route('chat.show', $offer->conversation_id))
             ->assertSessionHas('success', 'Tawaran berhasil diterima.');
 
         $acceptedOffer = $offer->fresh();
@@ -319,6 +319,71 @@ class NegotiationFlowTest extends TestCase
             $this->post(route('negotiations.reject', $offer))->assertSessionHasNoErrors();
             $this->assertSame('ditolak', $offer->fresh()->status);
         }
+    }
+
+    public function test_penjual_tetap_di_halaman_tempat_ia_menjawab_tawaran(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($seller);
+
+        foreach (['accept' => 100000, 'reject' => 110000] as $action => $price) {
+            foreach (['chat', 'edit'] as $page) {
+                Negotiation::query()->delete();
+                $offer = $this->sendOffer($buyer, $product, $price);
+                $url = $page === 'chat' ? route('chat.show', $offer->conversation_id) : route('products.edit', $product);
+
+                $this->actingAs($seller)->from($url)
+                    ->post(route('negotiations.'.$action, $offer))
+                    ->assertRedirect($url);
+            }
+        }
+    }
+
+    public function test_jawaban_nego_tampil_sebagai_pesan_otomatis_di_chat_kedua_pihak(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($seller);
+
+        $rejected = $this->sendOffer($buyer, $product, 100000);
+        $chat = route('chat.show', $rejected->conversation_id);
+        $this->get($chat)->assertDontSee('data-offer-response', false);
+
+        $this->actingAs($seller)->post(route('negotiations.reject', $rejected));
+        $this->get($chat)->assertSee('Nego ditolak')->assertSee('Kamu menolak tawaran Rp100.000 dari Pembeli.')->assertDontSee('Tawar lagi');
+        $this->actingAs($buyer)->get($chat)->assertSee('Penjual menolak tawaranmu Rp100.000.')->assertSee('Tawar lagi');
+
+        $accepted = $this->sendOffer($buyer, $product, 120000);
+        $this->get($chat)->assertDontSee('Tawar lagi');
+        $this->getJson(route('chat.messages', $rejected->conversation_id))
+            ->assertJson(['latest_offer_state' => $accepted->negotiation_id.':menunggu']);
+
+        $this->actingAs($seller)->post(route('negotiations.accept', $accepted));
+        $this->get($chat)->assertSee('Nego diterima')->assertSee('Kamu menerima tawaran Rp120.000 dari Pembeli.')->assertDontSee('Beli dengan harga nego');
+        $this->actingAs($buyer)->get($chat)->assertSee('Penjual menerima tawaranmu Rp120.000.')->assertSee('Beli dengan harga nego');
+        $this->getJson(route('chat.messages', $rejected->conversation_id))
+            ->assertJson(['latest_offer_state' => $accepted->negotiation_id.':diterima']);
+
+        // Barang sudah terjual: pesannya tetap ada, tombol belinya hilang.
+        $product->update(['status' => 'terjual']);
+        $this->get($chat)->assertSee('Nego diterima')->assertDontSee('Beli dengan harga nego');
+    }
+
+    public function test_lonceng_pembeli_menghitung_dan_langsung_menampilkan_jawaban_nego(): void
+    {
+        $seller = $this->createUser('Penjual');
+        $buyer = $this->createUser('Pembeli');
+        $product = $this->createProduct($seller);
+        // Pembeli ini juga berjualan dan punya notifikasi lama sebagai penjual.
+        UserNotification::create(['user_id' => $buyer->user_id, 'role' => 'penjual', 'notification_type' => 'negosiasi', 'title' => 'Lama', 'message' => 'Lama', 'is_read' => true]);
+        $offer = $this->sendOffer($buyer, $product, 120000);
+
+        $this->actingAs($seller)->post(route('negotiations.accept', $offer));
+
+        $this->actingAs($buyer)->getJson(route('chat.unread'))->assertJson(['notification_count' => 1]);
+        $this->assertMatchesRegularExpression('/value="pembeli"\s+checked/', $this->get(route('home'))->getContent());
+        $this->get(route('notifications.index'))->assertViewHas('filters', fn (array $filters) => $filters['peran'] === 'pembeli');
     }
 
     private function sendOffer(User $buyer, Product $product, int $price): Negotiation
