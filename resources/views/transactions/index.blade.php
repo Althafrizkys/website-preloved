@@ -143,9 +143,10 @@
                                     @if ($reached > 0)
                                         <ol class="mt-3.5 flex items-center gap-2" aria-label="Progres pesanan">
                                             @foreach ($steps as $i => $step)
-                                                <li class="flex items-center gap-1.5 text-[12px] font-bold {{ $i < $reached ? 'text-[#00382a]' : 'text-[#6b7a82]' }}">
-                                                    <span class="size-3 rounded-full {{ $i < $reached ? 'bg-[#00523f]' : 'bg-[#cfe0d7]' }}"></span>
-                                                    {{ $step }}
+                                                <li class="relative flex items-center gap-1.5 text-[12px] font-bold {{ $i < $reached ? 'text-[#00382a]' : 'text-[#6b7a82]' }}">
+                                                    <span class="size-3 shrink-0 rounded-full {{ $i < $reached ? 'bg-[#00523f]' : 'bg-[#cfe0d7]' }}"></span>
+                                                    {{-- Di HP hanya langkah terakhir yang tercapai yang bertulisan, supaya barisnya muat. --}}
+                                                    <span class="whitespace-nowrap {{ $i + 1 === $reached ? '' : 'max-sm:sr-only' }}">{{ $step }}</span>
                                                 </li>
                                                 @if (! $loop->last)
                                                     <li class="h-[3px] min-w-4 flex-1 rounded-full {{ $i + 1 < $reached ? 'bg-[#00523f]' : 'bg-[#e1ece6]' }}" aria-hidden="true"></li>
