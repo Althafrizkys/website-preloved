@@ -80,6 +80,17 @@ class ChatController extends Controller
         return redirect()->route('chat.show', Conversation::findOrStartDirect($request->user(), $user));
     }
 
+    /** Angka di ikon chat. Percakapan yang sedang terbuka di layar tidak ikut dihitung. */
+    public function unreadCount(Request $request): JsonResponse
+    {
+        return response()->json([
+            'unread_count' => Message::query()
+                ->unreadFor($request->user())
+                ->where('conversation_id', '!=', (int) $request->text('terbuka'))
+                ->count(),
+        ]);
+    }
+
     public function messages(Request $request, Conversation $conversation): JsonResponse
     {
         Gate::authorize('view', $conversation);

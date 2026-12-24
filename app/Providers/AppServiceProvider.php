@@ -67,12 +67,14 @@ class AppServiceProvider extends ServiceProvider
                     'notifications' => $latest('penjual')->concat($latest('pembeli')),
                     'unreadNotificationCount' => $user->notifications()->unread()->count(),
                     'cartCount' => \App\Models\CartItem::query()->where('user_id', $user->user_id)->count(),
+                    'unreadChatCount' => \App\Models\Message::query()->unreadFor($user)->count(),
                 ]);
             } else {
                 $view->with([
                     'notifications' => collect(),
                     'unreadNotificationCount' => 0,
                     'cartCount' => 0,
+                    'unreadChatCount' => 0,
                 ]);
             }
         });

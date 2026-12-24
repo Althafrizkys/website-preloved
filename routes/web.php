@@ -180,6 +180,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:kirim-pesan')
         ->name('chat.direct.start');
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+    Route::get('/chat/belum-dibaca', [ChatController::class, 'unreadCount'])->name('chat.unread');
     Route::get('/chat/{conversation}', [ChatController::class, 'show'])
         ->whereNumber('conversation')
         ->name('chat.show');
