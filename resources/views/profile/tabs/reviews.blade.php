@@ -6,7 +6,7 @@
 <div class="space-y-3">
     @forelse ($items as $rating)
         @php $reviewer = $reviewers[$rating->reviewer_id] ?? null; @endphp
-        <article class="flex gap-4 rounded-[24px] border border-[#e1ece6] bg-white p-4 sm:p-5">
+        <article class="kartu-muncul flex gap-4 rounded-[24px] border border-[#e1ece6] bg-white p-4 sm:p-5">
             @if ($reviewer)
                 <x-avatar :user="$reviewer" size="size-11" text="text-base" />
             @endif

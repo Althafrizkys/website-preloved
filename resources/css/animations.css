@@ -82,6 +82,66 @@
         animation: menu-muncul 0.18s ease-out;
     }
 
+    /* Panah menu akun dan filter berputar saat dibuka. */
+    :is([data-account-menu], [name='filter-menu']) > summary > svg {
+        transition: rotate 0.18s ease-out;
+    }
+
+    :is([data-account-menu], [name='filter-menu'])[open] > summary > svg {
+        rotate: 180deg;
+    }
+
+    /* Kartu muncul berurutan saat halaman dibuka. Isi tab yang diganti di tempat sudah bergeser sendiri. */
+    .kartu-muncul:not([data-swapped] *) {
+        animation: kartu-muncul 0.25s ease-out backwards;
+
+        &:nth-child(2) {
+            animation-delay: 0.04s;
+        }
+
+        &:nth-child(3) {
+            animation-delay: 0.08s;
+        }
+
+        &:nth-child(n + 4) {
+            animation-delay: 0.12s;
+        }
+    }
+
+    /* Pesan berhasil/gagal di bagian atas halaman. */
+    main :is([role='status'], [role='alert']) {
+        animation: pesan-muncul 0.25s ease-out;
+    }
+
+    /* Isi tab diganti di tempat (resources/js/swap.js). */
+    [data-swap-content] {
+        transition: opacity 0.15s ease-out 0.15s;
+    }
+
+    [data-swap-content][aria-busy='true'] {
+        opacity: 0.55;
+    }
+
+    ::view-transition-old(isi-tab) {
+        animation: 0.12s ease-out both tab-keluar;
+    }
+
+    ::view-transition-new(isi-tab) {
+        animation: 0.22s ease-out both geser;
+    }
+
+    /* Foto kartu membesar menjadi foto di halaman barang (animations.js). */
+    ::view-transition-group(foto-barang) {
+        animation-duration: 0.25s;
+        animation-timing-function: ease-out;
+    }
+
+    ::view-transition-old(foto-barang),
+    ::view-transition-new(foto-barang) {
+        height: 100%;
+        object-fit: cover;
+    }
+
     /* Dipasang sesaat oleh playAnimation() di animations.js. */
     .animasi-pantul {
         animation: pantul 0.25s ease-out;
@@ -139,6 +199,26 @@
     from {
         opacity: 0;
         transform: translateY(0.5rem);
+    }
+}
+
+@keyframes kartu-muncul {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+}
+
+@keyframes pesan-muncul {
+    from {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+    }
+}
+
+@keyframes tab-keluar {
+    to {
+        opacity: 0;
     }
 }
 

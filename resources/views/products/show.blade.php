@@ -89,7 +89,7 @@
             <div class="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-6">
                 {{-- Galeri foto --}}
                 <section class="min-w-0 lg:col-start-1 lg:row-start-1" aria-label="Foto barang">
-                    <div class="relative overflow-hidden rounded-[24px] bg-[#dcefe6] sm:rounded-[28px]">
+                    <div data-product-photo style="view-transition-name: foto-barang" class="relative overflow-hidden rounded-[24px] bg-[#dcefe6] sm:rounded-[28px]">
                         @if ($cover)
                             <img data-gallery-main src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($cover->media_url) }}" alt="{{ $product->product_name }}" class="aspect-square max-h-[560px] w-full object-contain">
                             <span class="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#001e16]/70 px-3 py-1.5 text-[13px] font-semibold text-white">

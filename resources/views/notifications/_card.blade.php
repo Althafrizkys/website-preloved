@@ -24,7 +24,7 @@
     data-role="{{ $notification->effective_role }}"
     data-type="{{ $kind }}"
     data-read="{{ $notification->is_read ? 'true' : 'false' }}"
-    class="relative flex flex-wrap items-center gap-3.5 rounded-[24px] border border-[#e1ece6] p-4 sm:flex-nowrap sm:gap-4 sm:p-5 {{ $tone['bar'] }} {{ $notification->is_read ? 'bg-white' : 'bg-[#f0f8f4]' }}"
+    class="kartu-muncul relative flex flex-wrap items-center gap-3.5 rounded-[24px] border border-[#e1ece6] p-4 sm:flex-nowrap sm:gap-4 sm:p-5 {{ $tone['bar'] }} {{ $notification->is_read ? 'bg-white' : 'bg-[#f0f8f4]' }}"
 >
     <div class="relative shrink-0">
         @if ($notification->product_cover_url)

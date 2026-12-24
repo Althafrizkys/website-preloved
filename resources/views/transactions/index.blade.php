@@ -40,7 +40,7 @@
                     <h1 class="text-[26px] leading-tight font-extrabold tracking-[-0.02em] sm:text-[30px]">Daftar Transaksi COD</h1>
                     <p class="mt-1.5 text-[14px] text-white/85 sm:text-[15px]">Pantau pesananmu dari dipesan sampai COD selesai.</p>
 
-                    <div class="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between" data-swap-region="tab">
                         <div class="grid grid-cols-3 gap-2 sm:flex sm:gap-2.5">
                             @foreach ($summary as $box)
                                 <div class="rounded-[18px] bg-white/14 px-4 py-2.5">
@@ -51,9 +51,9 @@
                         </div>
 
                         <div class="flex w-full rounded-full bg-white/14 p-1.5 sm:w-fit" role="tablist" aria-label="Jenis transaksi">
-                            <a href="{{ route('transactions.index', ['tab' => 'pembelian']) }}" role="tab" aria-selected="{{ $currentTab === 'pembelian' ? 'true' : 'false' }}" @if ($currentTab === 'pembelian') style="view-transition-name: tab-transaksi" @endif
+                            <a href="{{ route('transactions.index', ['tab' => 'pembelian']) }}" role="tab" data-swap-link aria-selected="{{ $currentTab === 'pembelian' ? 'true' : 'false' }}" @if ($currentTab === 'pembelian') style="view-transition-name: tab-transaksi" @endif
                                 class="flex h-10 flex-1 items-center justify-center rounded-full px-5 text-[14px] font-bold transition sm:flex-none {{ $tabClass($currentTab === 'pembelian') }}">Pembelian Saya</a>
-                            <a href="{{ route('transactions.index', ['tab' => 'penjualan']) }}" role="tab" aria-selected="{{ $currentTab === 'penjualan' ? 'true' : 'false' }}" @if ($currentTab === 'penjualan') style="view-transition-name: tab-transaksi" @endif
+                            <a href="{{ route('transactions.index', ['tab' => 'penjualan']) }}" role="tab" data-swap-link aria-selected="{{ $currentTab === 'penjualan' ? 'true' : 'false' }}" @if ($currentTab === 'penjualan') style="view-transition-name: tab-transaksi" @endif
                                 class="flex h-10 flex-1 items-center justify-center rounded-full px-5 text-[14px] font-bold transition sm:flex-none {{ $tabClass($currentTab === 'penjualan') }}">Penjualan Saya</a>
                         </div>
                     </div>
@@ -61,7 +61,7 @@
             </div>
         </section>
 
-        <main class="mx-auto max-w-[1184px] px-4 pt-5 pb-16 sm:px-6">
+        <main class="mx-auto max-w-[1184px] px-4 pt-5 pb-16 sm:px-6" data-swap-region="isi" data-swap-content>
             @if ($currentTab === 'penjualan')
                 @if ($errors->any())
                     <p class="mb-4 rounded-[18px] bg-[#fdecec] px-4 py-3 text-[14px] font-medium text-[#9b3434]" role="alert">{{ $errors->first() }}</p>
@@ -116,7 +116,7 @@
                             };
                             $extraItems = $transaction->items->count() - 1;
                         @endphp
-                        <article class="flex flex-col gap-4 rounded-[24px] border border-[#e1ece6] bg-white p-4 sm:flex-row sm:items-center sm:gap-5 sm:rounded-[28px] sm:p-5">
+                        <article class="kartu-muncul flex flex-col gap-4 rounded-[24px] border border-[#e1ece6] bg-white p-4 sm:flex-row sm:items-center sm:gap-5 sm:rounded-[28px] sm:p-5">
                             <div class="flex min-w-0 flex-1 gap-4">
                                 <div class="size-[76px] shrink-0 overflow-hidden rounded-[20px] bg-[#e4eee9] sm:size-[92px] sm:rounded-[22px]">
                                     @if ($cover)

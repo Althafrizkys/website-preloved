@@ -82,6 +82,26 @@ class PublicRoutesTest extends TestCase
         }
     }
 
+    public function test_halaman_bertab_punya_penanda_untuk_ganti_isi_di_tempat(): void
+    {
+        $user = User::forceCreate([
+            'name' => 'Pengguna',
+            'email' => 'pengguna@example.test',
+            'password' => bcrypt('password'),
+            'is_verified' => true,
+            'role' => 'user',
+            'is_active' => true,
+        ]);
+
+        // Dipakai resources/js/swap.js. Tanpa salah satunya, tab kembali memuat ulang halaman.
+        foreach (['profile.me', 'transactions.index', 'notifications.index'] as $route) {
+            $html = $this->actingAs($user)->get(route($route))->assertOk()->getContent();
+            $this->assertSame(1, substr_count($html, 'data-swap-content'), $route);
+            $this->assertSame(2, substr_count($html, 'data-swap-region='), $route);
+            $this->assertGreaterThan(1, substr_count($html, 'data-swap-link'), $route);
+        }
+    }
+
     public function test_wishlist_dan_ulasan_toko_perlu_login(): void
     {
         $seller = User::forceCreate([

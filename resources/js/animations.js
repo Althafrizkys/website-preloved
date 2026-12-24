@@ -27,6 +27,18 @@ document.addEventListener('submit', (event) => {
     }
 });
 
+// Foto kartu yang ditekan membesar menjadi foto di halaman barang. Dalam satu halaman hanya boleh ada satu foto
+// bernama "foto-barang", jadi nama di foto lain dilepas dulu.
+document.addEventListener('click', (event) => {
+    const photo = event.target instanceof Element ? event.target.closest('a[href]')?.querySelector('[data-product-photo]') : null;
+
+    if (photo) {
+        document.querySelectorAll('[data-product-photo]').forEach((other) => {
+            other.style.viewTransitionName = other === photo ? 'foto-barang' : '';
+        });
+    }
+});
+
 // Menambah ke keranjang memuat ulang halaman, jadi angka lamanya diingat supaya badge memantul saat bertambah.
 document.addEventListener('DOMContentLoaded', () => {
     const badges = document.querySelectorAll('[data-cart-badge]');
