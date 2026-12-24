@@ -38,43 +38,7 @@
         </header>
 
         <main class="mx-auto w-full flex-1 max-w-[1320px] px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
-            {{-- Hero: gradasi dan pola titik sama dengan halaman login --}}
-            <section class="relative overflow-hidden rounded-[26px] text-white shadow-[0_12px_32px_rgba(0,47,35,0.16)] sm:rounded-[32px]"
-                style="background:
-                    radial-gradient(circle at 12% 12%, rgba(159, 225, 203, 0.40), transparent 40%),
-                    radial-gradient(circle at 90% 92%, rgba(20, 214, 160, 0.55), transparent 48%),
-                    linear-gradient(135deg, #002f23 0%, #00523f 50%, #0b8f6c 100%);">
-                <div class="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(255,255,255,0.10)_1px,transparent_1px)] [background-size:18px_18px]" aria-hidden="true"></div>
-                <div class="relative flex flex-col gap-2 px-[22px] pt-[26px] sm:px-10 sm:pt-10 lg:flex-row lg:items-end lg:px-12 lg:pt-12">
-                    <div class="lg:flex-1 lg:pb-12">
-                        <h1 class="max-w-[560px] text-[30px] leading-[1.12] font-extrabold tracking-[-0.03em] sm:text-[40px] lg:text-[48px] lg:leading-[1.08]">Seklov, marketplace preloved untuk mahasiswa UNSIKA dan UBP Karawang. Jual beli barang bekas dengan COD di titik temu kampus.</h1>
-                        <p class="mt-3 max-w-[470px] text-[15px] leading-relaxed text-white/88 sm:mt-4 sm:text-[17px]">Transaksi aman bisa COD di Kampus.</p>
-                        <div class="mt-5 flex gap-2 sm:mt-7 sm:gap-3">
-                            <x-sell-button label="Mulai Jual" class="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-[#f3f8f5] px-6 text-[15px] font-bold text-[#00382a] shadow-[0_8px_20px_rgba(0,30,22,0.25)] transition hover:bg-white sm:h-[50px] sm:flex-none sm:px-[26px]" />
-                            <a href="{{ route('wishlist.index') }}" class="inline-flex h-12 flex-1 items-center justify-center rounded-full border-[1.5px] border-white/45 px-6 text-[15px] font-semibold text-white transition hover:bg-white/10 sm:h-[50px] sm:flex-none">Lihat wishlist</a>
-                        </div>
-                        <div class="mt-5 flex flex-wrap gap-1.5 sm:mt-7 sm:gap-2">
-                            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/14 px-3 py-1.5 text-[12px] sm:text-[13px]">
-                                <x-auth.icon name="map-pin" class="size-4 text-[#b7f0dc]" />
-                                COD di kampus
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/14 px-3 py-1.5 text-[12px] sm:text-[13px]">
-                                <x-auth.icon name="message" class="size-4 text-[#b7f0dc]" />
-                                Nego langsung
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/14 px-3 py-1.5 text-[12px] sm:text-[13px]">
-                                <x-auth.icon name="school" class="size-4 text-[#b7f0dc]" />
-                                Khusus mahasiswa
-                            </span>
-                        </div>
-                    </div>
-                    <img
-                        src="{{ asset('images/karakter-mahasiswa.png') }}"
-                        alt="Dua mahasiswa berbagi buku"
-                        class="relative -mr-1.5 ml-auto block h-auto w-[230px] sm:w-[320px] lg:mr-0 lg:w-[420px]"
-                    >
-                </div>
-            </section>
+            <x-home-banner />
 
             @php
                 $pillBase = 'flex h-11 shrink-0 cursor-pointer select-none list-none items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[14px] transition [&::-webkit-details-marker]:hidden';

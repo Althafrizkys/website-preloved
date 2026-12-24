@@ -1,6 +1,7 @@
 import './bootstrap';
 import './animations';
 import './swap';
+import './home-banner';
 import './forms';
 import './product-upload';
 import './negotiation';
