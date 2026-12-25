@@ -27,6 +27,9 @@
                 @if ($rating->review)
                     <p class="mt-2 break-words text-[14px] leading-6 text-[#3f5249]">{{ $rating->review }}</p>
                 @endif
+                @foreach ($rating->transaction?->items ?? [] as $item)
+                    <x-reviewed-item :item="$item" />
+                @endforeach
             </div>
         </article>
     @empty
