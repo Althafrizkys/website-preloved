@@ -8,8 +8,8 @@
             </p>
             <a href="{{ route('home') }}" class="mt-6 inline-flex h-12 items-center rounded-full bg-linear-to-r from-[#00523f] to-[#0b8f6c] px-6 text-[15px] font-extrabold text-white shadow-[0_8px_20px_rgba(0,82,63,0.25)] transition hover:brightness-110">Ke Beranda</a>
         </div>
-        <div class="hidden justify-center rounded-[26px] bg-[#dcefe6] px-4 pt-6 md:flex">
-            <img src="{{ asset('images/karakter-mahasiswa.png') }}" alt="" class="w-full max-w-[300px]">
+        <div class="hidden rounded-[26px] bg-[#dcefe6] px-4 pt-6 md:block">
+            <img src="{{ asset('images/karakter-mahasiswa.png') }}" alt="" class="mx-auto w-full max-w-[300px]">
         </div>
     </section>
 
