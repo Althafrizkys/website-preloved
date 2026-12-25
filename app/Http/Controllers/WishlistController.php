@@ -26,8 +26,7 @@ class WishlistController extends Controller
         $selectedCondition = in_array($condition, config('seklov.products.conditions'), true) ? $condition : '';
 
         $wishlists = WishlistRequest::query()
-            ->where('status', 'aktif')
-            ->where('expired_at', '>', now())
+            ->open()
             ->whereHas('user', fn ($user) => $user->where('is_active', true))
             ->with(['category', 'user:user_id,name,campus,profile_photo'])
             ->when($search !== '', fn ($q) => $q->where('item_name', 'like', '%'.$search.'%'))
@@ -53,10 +52,10 @@ public function create(): View
     public function store(Request $request, PhotoService $photos): RedirectResponse
     {
         $data = $this->parseBudget($request)->validate($this->rules() + [
-            'durasi' => ['required', 'in:7,14,30'],
+            'durasi' => ['required', 'in:7,14,30,selamanya'],
         ]);
 
-        $durasi = (int) $data['durasi'];
+        $durasi = $data['durasi'];
         unset($data['durasi'], $data['image']);
 
         if ($request->hasFile('image')) {
@@ -64,7 +63,7 @@ public function create(): View
         }
 
         $request->user()->wishlistRequests()->create($data + [
-            'expired_at' => now()->addDays($durasi),
+            'expired_at' => $durasi === 'selamanya' ? null : now()->addDays((int) $durasi),
             'status' => 'aktif',
         ]);
 

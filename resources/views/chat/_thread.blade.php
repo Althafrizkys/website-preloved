@@ -24,7 +24,7 @@
         default => 'Harga penawaran',
     };
     $agreedOffer = $isWishlistConversation ? null : $active->agreedOffer();
-    $wishlistIsOpen = $wishlist?->status === 'aktif' && $wishlist->expired_at?->isFuture();
+    $wishlistIsOpen = (bool) $wishlist?->isOpen();
 @endphp
 <section class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] border border-[#e1ece6] bg-white sm:rounded-[28px]" aria-label="Percakapan">
     @if (session('success'))

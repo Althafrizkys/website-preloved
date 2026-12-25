@@ -80,7 +80,7 @@
         <div>
             <label for="durasi" class="{{ $label }}">Berlaku selama</label>
             <select id="durasi" name="durasi" class="{{ $input }}">
-                @foreach ([7 => '7 hari', 14 => '14 hari', 30 => '30 hari'] as $value => $text)
+                @foreach ([7 => '7 hari', 14 => '14 hari', 30 => '30 hari', 'selamanya' => 'Selamanya'] as $value => $text)
                     <option value="{{ $value }}" @selected((string) old('durasi', 30) === (string) $value)>{{ $text }}</option>
                 @endforeach
             </select>

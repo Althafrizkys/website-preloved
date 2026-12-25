@@ -1,8 +1,8 @@
 @props(['wishlist', 'isOwner' => false, 'showUser' => false])
 
 @php
-    $isOpen = $wishlist->status === 'aktif' && $wishlist->expired_at?->isFuture();
-    $daysLeft = $isOpen ? (int) ceil(now()->floatDiffInDays($wishlist->expired_at)) : null;
+    $isOpen = $wishlist->isOpen();
+    $daysLeft = $isOpen && $wishlist->expired_at ? (int) ceil(now()->floatDiffInDays($wishlist->expired_at)) : null;
 @endphp
 
 <article class="kartu-muncul flex h-full flex-col rounded-[24px] border border-[#e1ece6] bg-white p-2 font-jakarta text-[#1f2933] shadow-[0_6px_18px_rgba(0,47,35,0.05)] transition motion-safe:hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(0,47,35,0.10)] sm:p-2.5">
@@ -19,11 +19,11 @@
             </div>
         @endif
 
-        @if ($isOpen)
+        @if ($daysLeft !== null)
             <span class="absolute top-2 left-2 rounded-full px-2.5 py-1 text-[11px] font-bold sm:top-2.5 sm:left-2.5 sm:text-[12px] {{ $daysLeft <= 3 ? 'bg-[#fff3d6] text-[#7a5600]' : 'bg-white/92 text-[#00382a]' }}">
                 {{ $daysLeft <= 1 ? 'Berakhir hari ini' : $daysLeft.' hari lagi' }}
             </span>
-        @elseif ($isOwner)
+        @elseif ($isOwner && ! $isOpen)
             <span class="absolute top-2 left-2 rounded-full bg-[#3f5249] px-2.5 py-1 text-[12px] font-bold text-white capitalize sm:top-2.5 sm:left-2.5">{{ $wishlist->status === 'aktif' ? 'Kedaluwarsa' : $wishlist->status }}</span>
         @endif
     </div>
@@ -40,7 +40,7 @@
 
         <p class="mt-1 text-[12px] text-[#5b6770]">Budget</p>
         <p class="-mt-1 text-[17px] font-extrabold text-[#00523f] sm:text-[19px]">Rp {{ number_format((float) $wishlist->budget, 0, ',', '.') }}</p>
-        <p class="text-[12px] text-[#6b7a82]">Berlaku sampai {{ $wishlist->expired_at->format('d/m/Y') }}</p>
+        <p class="text-[12px] text-[#6b7a82]">{{ $wishlist->expired_at ? 'Berlaku sampai '.$wishlist->expired_at->format('d/m/Y') : 'Berlaku selamanya' }}</p>
 
         @if ($showUser && $wishlist->user)
             <a href="{{ route('store.show', $wishlist->user) }}" class="mt-auto flex min-h-11 items-center gap-2 border-t border-dashed border-[#d5e2db] pt-2.5 transition hover:opacity-80">
