@@ -120,7 +120,14 @@ class ProfileController extends Controller
                 ->latest('created_at')
                 ->paginate(12)
                 ->withQueryString(),
-            'reviews' => $ratingsQuery()->orderByDesc('created_at')->get(),
+            'reviews' => $ratingsQuery()
+                ->with([
+                    'transaction.items.product.media' => fn ($q) => $q->where('media_type', 'foto'),
+                    'transaction.items.product.seller:user_id,is_active',
+                    'transaction.items.wishlistRequest:request_id,image',
+                ])
+                ->orderByDesc('created_at')
+                ->get(),
         };
 
         $reviewers = $tab === 'reviews'
