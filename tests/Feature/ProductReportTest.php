@@ -117,7 +117,7 @@ class ProductReportTest extends TestCase
         $transaction = app(TransactionService::class)->createCodTransaction($buyer, $product, $point, 2);
 
         $this->actingAs($admin)->delete(route('admin.products.destroy', $product));
-        $this->actingAs($seller)->post(route('transactions.cancel', $transaction))->assertSessionHasNoErrors();
+        $this->actingAs($seller)->post(route('transactions.cancel', $transaction), ['cancel_reason' => 'jadwal'])->assertSessionHasNoErrors();
 
         $this->assertSame('dibatalkan', $transaction->fresh()->transaction_status);
         $this->assertSame('diarsipkan', $product->fresh()->status);

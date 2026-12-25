@@ -1,5 +1,5 @@
-// Popup laporan: barang (halaman produk) dan pengguna (halaman chat).
-const setupReportDialog = (prefix) => {
+// Popup pilihan alasan: laporan barang (halaman produk), laporan pengguna (halaman chat), dan pembatalan pesanan.
+const setupReasonDialog = (prefix) => {
     const dialog = document.querySelector(`[data-${prefix}-dialog]`);
     if (!dialog) {
         return;
@@ -27,6 +27,13 @@ const setupReportDialog = (prefix) => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    setupReportDialog('report');
-    setupReportDialog('user-report');
+    setupReasonDialog('report');
+    setupReasonDialog('user-report');
+    setupReasonDialog('cancel');
+
+    // Alasan "Lainnya" wajib ditulis sebelum pesanan bisa dibatalkan.
+    const cancelForm = document.querySelector('[data-cancel-dialog] form');
+    cancelForm?.addEventListener('change', () => {
+        cancelForm.elements.cancel_note.required = cancelForm.elements.cancel_reason.value === 'lainnya';
+    });
 });

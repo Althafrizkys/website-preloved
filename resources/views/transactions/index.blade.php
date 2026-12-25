@@ -140,6 +140,10 @@
                                         {{ $contact?->name ? ($currentTab === 'penjualan' ? 'Pembeli' : 'Penjual').': '.$contact->name.' · ' : '' }}COD {{ $transaction->meetingPoint?->campus }}, {{ $transaction->meetingPoint?->point_name }}
                                     </p>
 
+                                    @if ($transaction->cancel_reason)
+                                        <p class="mt-2 text-[13px] break-words text-[#9b3434]"><span class="font-bold">{{ $transaction->cancelled_by_label }}:</span> {{ $transaction->cancel_reason }}</p>
+                                    @endif
+
                                     @if ($reached > 0)
                                         <ol class="mt-3.5 flex items-center gap-2" aria-label="Progres pesanan">
                                             @foreach ($steps as $i => $step)

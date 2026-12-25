@@ -16,6 +16,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -383,6 +385,7 @@ class TransactionController extends Controller
             'transaction' => $transaction,
             'isBuyer' => $isBuyer,
             'isSeller' => $isSeller,
+            'cancelRole' => $transaction->roleOf($user),
             'hasRated' => $hasRated,
         ]);
     }
@@ -430,7 +433,25 @@ class TransactionController extends Controller
 
     public function cancel(Request $request, Transaction $transaction): RedirectResponse
     {
-        $this->transactionService->cancelTransaction($request->user(), $transaction);
+        $role = $transaction->roleOf($request->user());
+        abort_if($role === null, 403, 'Akses tidak diizinkan.');
+
+        $reasons = config("seklov.cancel_reasons.{$role}");
+        $validated = $request->validate([
+            'cancel_reason' => ['required', 'string', Rule::in(array_keys($reasons))],
+            'cancel_note' => ['nullable', 'string', 'max:200', 'required_if:cancel_reason,lainnya'],
+        ], [
+            'cancel_reason.required' => 'Pilih alasan pembatalan.',
+            'cancel_reason.*' => 'Alasan pembatalan tidak valid.',
+            'cancel_note.required_if' => 'Tulis alasanmu dulu.',
+            'cancel_note.max' => 'Alasan maksimal 200 karakter.',
+        ]);
+
+        $reason = $validated['cancel_reason'] === 'lainnya'
+            ? Str::squish($validated['cancel_note'])
+            : $reasons[$validated['cancel_reason']];
+
+        $this->transactionService->cancelTransaction($request->user(), $transaction, $reason);
 
         return redirect()
             ->route('transactions.show', $transaction)

@@ -77,6 +77,13 @@
                         </div>
                     </div>
 
+                    @if ($transaction->cancel_reason)
+                        <div class="mt-4 rounded-[16px] bg-[#fdecec] px-4 py-3 text-[14px] text-[#9b3434]">
+                            <p class="font-bold">{{ $transaction->cancelled_by_label }}</p>
+                            <p class="mt-0.5 break-words">Alasan: {{ $transaction->cancel_reason }}</p>
+                        </div>
+                    @endif
+
                     @if ($transaction->buyer_notes)
                         <p class="mt-4 rounded-[16px] bg-[#f3f8f5] px-4 py-3 text-[14px] text-[#3f5249]">
                             <span class="font-bold text-[#1f2933]">Catatan untuk Penjual:</span> "{{ $transaction->buyer_notes }}"
@@ -250,12 +257,13 @@
                 </a>
 
                 @if (in_array($transaction->transaction_status, ['menunggu', 'dijadwalkan'], true))
-                    <form method="POST" action="{{ route('transactions.cancel', $transaction) }}" class="sm:col-span-2" data-confirm="Yakin ingin membatalkan pesanan COD ini?">
-                        @csrf
-                        <button type="submit" class="h-12 w-full cursor-pointer rounded-full border-[1.5px] border-[#e8c9c9] bg-white text-[15px] font-bold text-[#a12b2b] transition hover:bg-[#fdf3f3]">Batalkan Pesanan</button>
-                    </form>
+                    <button type="button" data-cancel-open class="h-12 w-full cursor-pointer rounded-full border-[1.5px] border-[#e8c9c9] bg-white text-[15px] font-bold text-[#a12b2b] transition hover:bg-[#fdf3f3] sm:col-span-2">Batalkan Pesanan</button>
                 @endif
             </div>
+
+            @if (in_array($transaction->transaction_status, ['menunggu', 'dijadwalkan'], true))
+                @include('transactions._cancel-modal')
+            @endif
         </main>
 
     </body>

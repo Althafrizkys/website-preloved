@@ -32,6 +32,33 @@ return [
         'lainnya' => ['Lainnya', 'Jelaskan di catatan.'],
     ],
 
+    // Alasan pembatalan pesanan per pihak: kunci => label. Label ikut terkirim ke pihak lain.
+    // 'lainnya' memakai teks yang ditulis sendiri.
+    'cancel_reasons' => [
+        'pembeli' => [
+            'berubah_pikiran' => 'Berubah pikiran',
+            'jadwal' => 'Jadwal atau titik COD tidak cocok',
+            'barang_lain' => 'Sudah dapat barang lain',
+            'salah_pesan' => 'Salah pesan atau ingin mengubah pesanan',
+            'tidak_membalas' => 'Penjual tidak membalas',
+            'lainnya' => 'Lainnya',
+        ],
+        'penjual' => [
+            'sudah_terjual' => 'Barang sudah terjual di tempat lain',
+            'rusak' => 'Barang rusak atau tidak layak dijual',
+            'jadwal' => 'Jadwal atau titik COD tidak cocok',
+            'salah_info' => 'Harga atau info barang salah',
+            'tidak_membalas' => 'Pembeli tidak membalas',
+            'lainnya' => 'Lainnya',
+        ],
+        'admin' => [
+            'melanggar' => 'Barang atau pesanan melanggar aturan Seklov',
+            'laporan' => 'Ada laporan yang sedang ditinjau',
+            'permintaan' => 'Atas permintaan pembeli atau penjual',
+            'lainnya' => 'Lainnya',
+        ],
+    ],
+
     'products' => [
         // Satuan untuk kolom "Lama pemakaian" di form jual barang.
         'usage_units' => ['hari', 'minggu', 'bulan', 'tahun'],

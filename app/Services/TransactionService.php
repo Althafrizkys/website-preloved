@@ -434,14 +434,10 @@ class TransactionService
         return $transaction;
     }
 
-    public function cancelTransaction(User $user, Transaction $transaction): Transaction
+    public function cancelTransaction(User $user, Transaction $transaction, string $reason): Transaction
     {
-        if ((int) $transaction->seller_id !== (int) $user->user_id
-            && (int) $transaction->buyer_id !== (int) $user->user_id
-            && ! $user->isAdmin()
-        ) {
-            throw new AccessDeniedHttpException('Akses tidak diizinkan.');
-        }
+        $cancelledBy = $transaction->roleOf($user)
+            ?? throw new AccessDeniedHttpException('Akses tidak diizinkan.');
 
         if ($transaction->transaction_status === 'selesai') {
             throw ValidationException::withMessages([
@@ -449,7 +445,7 @@ class TransactionService
             ]);
         }
 
-        return DB::transaction(function () use ($user, $transaction): Transaction {
+        return DB::transaction(function () use ($user, $transaction, $reason, $cancelledBy): Transaction {
             $lockedTransaction = Transaction::query()
                 ->where('transaction_id', $transaction->transaction_id)
                 ->lockForUpdate()
@@ -477,6 +473,8 @@ class TransactionService
 
             $lockedTransaction->update([
                 'transaction_status' => 'dibatalkan',
+                'cancelled_by' => $cancelledBy,
+                'cancel_reason' => $reason,
             ]);
 
             $relisted = false;
@@ -515,10 +513,7 @@ class TransactionService
 
             $item = $items->first();
             $productName = $item?->item_name_snapshot ?? $item?->product?->product_name ?? 'Barang';
-            $canceller = match ((int) $user->user_id) {
-                (int) $lockedTransaction->buyer_id, (int) $lockedTransaction->seller_id => $user->name,
-                default => 'Admin Seklov',
-            };
+            $canceller = $cancelledBy === 'admin' ? 'Admin Seklov' : $user->name;
 
             // Pihak yang tidak membatalkan harus tahu, supaya tidak tetap datang ke titik COD.
             foreach (['penjual' => $lockedTransaction->seller_id, 'pembeli' => $lockedTransaction->buyer_id] as $role => $userId) {
@@ -540,7 +535,7 @@ class TransactionService
                     'role' => $role,
                     'notification_type' => 'transaksi',
                     'title' => 'Pesanan dibatalkan — '.$productName,
-                    'message' => $canceller.' membatalkan pesanan untuk "'.$productName.'".'.$extra,
+                    'message' => $canceller.' membatalkan pesanan untuk "'.$productName.'". Alasan: '.rtrim($reason, '.').'.'.$extra,
                 ]);
             }
 
