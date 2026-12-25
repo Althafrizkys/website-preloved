@@ -295,7 +295,7 @@ class TransactionCodTest extends TestCase
         ];
 
         $this->actingAs($buyer)->post(route('transactions.store'), $data);
-        $this->actingAs($buyer)->post(route('transactions.cancel', Transaction::firstOrFail()));
+        $this->actingAs($buyer)->post(route('transactions.cancel', Transaction::firstOrFail()), ['cancel_reason' => 'berubah_pikiran']);
         $this->assertSame('dibatalkan', Transaction::firstOrFail()->transaction_status);
 
         $this->actingAs($buyer)->post(route('transactions.store'), $data)->assertSessionHasNoErrors();
@@ -621,7 +621,7 @@ class TransactionCodTest extends TestCase
         ]);
 
         $this->actingAs($buyer)
-            ->post(route('transactions.cancel', $transaction))
+            ->post(route('transactions.cancel', $transaction), ['cancel_reason' => 'jadwal'])
             ->assertRedirect(route('transactions.show', $transaction));
 
         $this->assertSame('dibatalkan', $transaction->fresh()->transaction_status);
@@ -640,7 +640,7 @@ class TransactionCodTest extends TestCase
             ->assertOk()
             ->assertSee('Pesanan dibatalkan — '.$product->product_name);
 
-        $this->post(route('transactions.cancel', $transaction))
+        $this->post(route('transactions.cancel', $transaction), ['cancel_reason' => 'jadwal'])
             ->assertSessionHasErrors('transaction');
         $this->assertSame(1, $product->fresh()->stock);
     }
@@ -648,20 +648,20 @@ class TransactionCodTest extends TestCase
     public function test_pihak_lain_diberi_tahu_saat_pesanan_dibatalkan(): void
     {
         [$transaction, $seller, $buyer] = $this->createTransactionWithStatus('dijadwalkan');
-        $this->actingAs($seller)->post(route('transactions.cancel', $transaction))->assertSessionHasNoErrors();
+        $this->actingAs($seller)->post(route('transactions.cancel', $transaction), ['cancel_reason' => 'rusak'])->assertSessionHasNoErrors();
 
         $this->assertDatabaseCount('notifications', 1);
         $this->assertDatabaseHas('notifications', [
             'user_id' => $buyer->user_id,
             'transaction_id' => $transaction->transaction_id,
             'role' => 'pembeli',
-            'message' => 'Penjual membatalkan pesanan untuk "Barang". Kamu tidak perlu datang ke titik COD.',
+            'message' => 'Penjual membatalkan pesanan untuk "Barang". Alasan: Barang rusak atau tidak layak dijual. Kamu tidak perlu datang ke titik COD.',
         ]);
 
         [$transaction, $seller, $buyer] = $this->createTransactionWithStatus('menunggu');
         $admin = $this->createUser('Nama Admin');
         $admin->forceFill(['role' => 'admin'])->save();
-        $this->actingAs($admin)->post(route('transactions.cancel', $transaction));
+        $this->actingAs($admin)->post(route('transactions.cancel', $transaction), ['cancel_reason' => 'laporan']);
 
         $messages = UserNotification::where('transaction_id', $transaction->transaction_id)->pluck('message', 'user_id');
         $this->assertEqualsCanonicalizing([$seller->user_id, $buyer->user_id], $messages->keys()->all());
@@ -673,13 +673,72 @@ class TransactionCodTest extends TestCase
         [$seller, $buyer, $product, $transaction] = $this->buatTransaksiLewatCheckout();
         $this->assertSame('terjual', $product->fresh()->status);
 
-        $this->actingAs($buyer)->post(route('transactions.cancel', $transaction));
+        $this->actingAs($buyer)->post(route('transactions.cancel', $transaction), ['cancel_reason' => 'jadwal']);
 
         $this->assertSame('tersedia', $product->fresh()->status);
         $this->assertStringEndsWith(
             'Stoknya dikembalikan dan barangnya tayang lagi.',
             UserNotification::where('user_id', $seller->user_id)->latest('notification_id')->firstOrFail()->message,
         );
+    }
+
+    public function test_pembatalan_wajib_memakai_alasan_yang_sesuai_perannya(): void
+    {
+        [$transaction, $seller, $buyer] = $this->createTransactionWithStatus('dijadwalkan');
+        $url = route('transactions.cancel', $transaction);
+
+        $this->actingAs($buyer)->post($url)->assertSessionHasErrors('cancel_reason');
+        $this->post($url, ['cancel_reason' => 'sudah_terjual'])->assertSessionHasErrors('cancel_reason');
+        $this->post($url, ['cancel_reason' => ['jadwal']])->assertSessionHasErrors('cancel_reason');
+        $this->post($url, ['cancel_reason' => 'lainnya', 'cancel_note' => '   '])->assertSessionHasErrors('cancel_note');
+        $this->post($url, ['cancel_reason' => 'lainnya', 'cancel_note' => str_repeat('a', 201)])->assertSessionHasErrors('cancel_note');
+        $this->actingAs($this->createUser('Orang Luar'))->post($url, ['cancel_reason' => 'jadwal'])->assertForbidden();
+
+        $this->assertSame('dijadwalkan', $transaction->fresh()->transaction_status);
+        $this->assertDatabaseCount('notifications', 0);
+    }
+
+    public function test_alasan_pembatalan_terlihat_oleh_pihak_lain(): void
+    {
+        [$transaction, $seller, $buyer] = $this->createTransactionWithStatus('menunggu');
+        $this->actingAs($buyer)->get(route('transactions.show', $transaction))
+            ->assertSee('Penjual tidak membalas')
+            ->assertDontSee('Barang sudah terjual di tempat lain');
+
+        $this->post(route('transactions.cancel', $transaction), [
+            'cancel_reason' => 'lainnya',
+            'cancel_note' => "Ada <b>keperluan</b>\n mendadak.",
+        ])->assertSessionHasNoErrors();
+
+        $transaction->refresh();
+        $this->assertSame('pembeli', $transaction->cancelled_by);
+        $this->assertSame('Ada <b>keperluan</b> mendadak.', $transaction->cancel_reason);
+        $this->assertStringContainsString(
+            'Alasan: Ada <b>keperluan</b> mendadak. ',
+            UserNotification::where('user_id', $seller->user_id)->firstOrFail()->message.' ',
+        );
+
+        $this->actingAs($seller);
+        foreach ([route('transactions.show', $transaction), route('transactions.index', ['tab' => 'penjualan'])] as $page) {
+            $this->get($page)->assertOk()
+                ->assertSee('Dibatalkan oleh pembeli')
+                ->assertSee('Ada <b>keperluan</b> mendadak.');
+        }
+
+        $admin = $this->createUser('Admin');
+        $admin->forceFill(['role' => 'admin'])->save();
+        $this->actingAs($admin)->get(route('admin.dashboard', ['bagian' => 'transaksi']))
+            ->assertOk()
+            ->assertSee('Dibatalkan oleh pembeli: Ada <b>keperluan</b> mendadak.');
+    }
+
+    public function test_pesanan_lama_yang_batal_tanpa_alasan_tetap_bisa_dibuka(): void
+    {
+        [$transaction, , $buyer] = $this->createTransactionWithStatus('dibatalkan');
+
+        $this->actingAs($buyer)->get(route('transactions.show', $transaction))
+            ->assertOk()
+            ->assertDontSee('Alasan:');
     }
 
     public function test_tombol_batal_tetap_ada_setelah_jadwal_dikonfirmasi(): void

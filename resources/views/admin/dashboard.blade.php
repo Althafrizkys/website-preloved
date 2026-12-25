@@ -365,7 +365,12 @@
                                             <p class="font-semibold">{{ $tx->meetingPoint->point_name ?? ($tx->custom_meeting_point ?? 'Belum ditentukan') }}</p>
                                             <p class="text-[12px] text-[#5b6770]">{{ $tx->cod_schedule ? \Carbon\Carbon::parse($tx->cod_schedule)->format('d M Y, H:i') : ($tx->created_at?->format('d M Y, H:i') ?? '-') }}</p>
                                         </td>
-                                        <td class="{{ $td }}"><span class="{{ $chipClass }}">{{ $chipText }}</span></td>
+                                        <td class="{{ $td }}">
+                                            <span class="{{ $chipClass }}">{{ $chipText }}</span>
+                                            @if ($tx->cancel_reason)
+                                                <p class="mt-1 max-w-[220px] text-[12px] break-words text-[#5b6770]">{{ $tx->cancelled_by_label }}: {{ $tx->cancel_reason }}</p>
+                                            @endif
+                                        </td>
                                     </tr>
                                 @empty
                                     <tr><td colspan="4" class="py-8 text-center text-[14px] text-[#5b6770]">Belum ada transaksi COD yang tercatat.</td></tr>

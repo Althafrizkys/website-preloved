@@ -142,7 +142,7 @@ class WishlistDealFlowTest extends TestCase
             ->assertOk()
             ->assertSee($wishlist->item_name);
 
-        $this->post(route('transactions.cancel', $transaction))
+        $this->post(route('transactions.cancel', $transaction), ['cancel_reason' => 'berubah_pikiran'])
             ->assertRedirect(route('transactions.show', $transaction));
 
         $this->assertSame('aktif', $wishlist->fresh()->status);

@@ -33,6 +33,8 @@ class Transaction extends Model
         'total_price',
         'payment_method',
         'transaction_status',
+        'cancelled_by',
+        'cancel_reason',
         'buyer_notes',
         'scheduled_at',
         'cod_reminder_sent_at',
@@ -88,6 +90,27 @@ class Transaction extends Model
     public function canBeCompleted(): bool
     {
         return $this->transaction_status === 'dijadwalkan' && ! $this->completableAt()?->isFuture();
+    }
+
+    /** Peran pengguna di pesanan ini, atau null kalau tidak punya akses. */
+    public function roleOf(User $user): ?string
+    {
+        return match (true) {
+            (int) $this->buyer_id === (int) $user->user_id => 'pembeli',
+            (int) $this->seller_id === (int) $user->user_id => 'penjual',
+            $user->isAdmin() => 'admin',
+            default => null,
+        };
+    }
+
+    /** Contoh: "Dibatalkan oleh penjual". Pesanan lama tidak mencatat siapa yang membatalkan. */
+    public function getCancelledByLabelAttribute(): ?string
+    {
+        return match ($this->cancelled_by) {
+            'pembeli', 'penjual' => 'Dibatalkan oleh '.$this->cancelled_by,
+            'admin' => 'Dibatalkan oleh admin Seklov',
+            default => null,
+        };
     }
 
     /** Contoh: "Kamis, 24 Desember 2026 pukul 13.30 WIB". */
