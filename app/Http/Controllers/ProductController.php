@@ -9,7 +9,9 @@ use App\Models\Conversation;
 use App\Models\Product;
 use App\Services\ProductService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Session;
 
@@ -40,9 +42,11 @@ class ProductController extends Controller
             ->with('success', 'Barang berhasil dipublikasikan.');
     }
 
-    public function show(Product $product): View
+    public function show(Product $product): View|Response
     {
-        abort_unless(Gate::allows('view', $product), 404);
+        if (! Gate::allows('view', $product)) {
+            return $this->unavailable($product);
+        }
 
         if (request()->query('nego') === 'open') {
             Session::keep(['errors', '_old_input', 'success']);
@@ -54,19 +58,8 @@ class ProductController extends Controller
             'seller:user_id,name,campus,cohort,profile_photo',
         ]);
 
-        $relatedProducts = Product::query()
-            ->available()
-            ->where('product_id', '!=', $product->product_id)
+        $relatedProducts = $this->otherAvailableProducts($product)
             ->where('category_id', $product->category_id)
-            ->with([
-                'media' => fn ($query) => $query
-                    ->where('media_type', 'foto')
-                    ->orderBy('display_order')
-                    ->limit(1),
-                'category',
-                'seller:user_id,name,campus',
-            ])
-            ->withBoostFlag()
             ->boostedFirst()
             ->latest('created_at')
             ->limit(4)
@@ -79,6 +72,38 @@ class ProductController extends Controller
             && $product->reports()->where('reporter_id', request()->user()->user_id)->where('status', 'baru')->exists();
 
         return view('products.show', compact('product', 'relatedProducts', 'isFavorited', 'favoriteCount', 'hasOpenReport'));
+    }
+
+    /**
+     * Barang yang diarsipkan atau milik akun nonaktif: jelaskan bahwa barangnya tidak dijual lagi tanpa
+     * membuka detailnya (bisa jadi dihapus admin karena laporan). Status tetap 404 supaya tidak diindeks.
+     */
+    private function unavailable(Product $product): Response
+    {
+        $otherProducts = $this->otherAvailableProducts($product)
+            ->orderByRaw('category_id = ? desc', [$product->category_id])
+            ->latest('created_at')
+            ->limit(4)
+            ->get();
+
+        return response()->view('products.unavailable', compact('otherProducts'), 404);
+    }
+
+    /** Barang lain yang masih bisa dibeli, lengkap dengan data untuk kartu barang. */
+    private function otherAvailableProducts(Product $product): Builder
+    {
+        return Product::query()
+            ->available()
+            ->where('product_id', '!=', $product->product_id)
+            ->with([
+                'media' => fn ($query) => $query
+                    ->where('media_type', 'foto')
+                    ->orderBy('display_order')
+                    ->limit(1),
+                'category',
+                'seller:user_id,name,campus',
+            ])
+            ->withBoostFlag();
     }
 
     public function edit(Product $product): View

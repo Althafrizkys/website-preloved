@@ -75,6 +75,15 @@
 
             @if ($product->status === 'diarsipkan')
                 <p role="status" class="mt-4 rounded-[18px] bg-[#fff3d6] px-4 py-3 text-[14px] font-medium text-[#7a5600]">Barang ini diarsipkan dan tidak tampil untuk pengguna lain. Riwayatnya tetap tersimpan.</p>
+            @elseif ($product->status !== 'tersedia' || $product->stock < 1)
+                <div role="status" class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[18px] bg-[#fdecec] px-4 py-3 text-[14px] text-[#9b3434]">
+                    <p class="font-bold">{{ $product->status === 'terjual' ? 'Barang ini sudah terjual.' : 'Stok barang ini sedang habis.' }}</p>
+                    @if ($relatedProducts->isNotEmpty())
+                        <a href="#related-title" class="font-bold text-[#00523f] underline">Lihat barang serupa</a>
+                    @else
+                        <a href="{{ route('home') }}" class="font-bold text-[#00523f] underline">Cari barang lain</a>
+                    @endif
+                </div>
             @endif
             @if (session('error'))
                 <p role="alert" class="mt-4 rounded-[18px] bg-[#fdecec] px-4 py-3 text-[14px] font-medium text-[#9b3434]">{{ session('error') }}</p>
